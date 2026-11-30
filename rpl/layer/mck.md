@@ -69,9 +69,9 @@ The deadline trace anchors what must hold; the agent plans how to meet it.
 **Example.**
 
 ```rpl
-sync-job("nightly") ^:config {:retention-days ?days}
+job(:nightly) ^:config {:retention ?days}
 ```
 
-The relation name does not determine `retention-days`; the agent asks the user, and the answer becomes `?days`.
+The relation name does not determine `:retention`; the agent asks the user, and the answer becomes `?days`.
 
 **Not.** A requirement to attach metadata on every binding.

@@ -2,7 +2,7 @@
 
 Extends RPL ([rpl.md](rpl.md)). Defines only the delta. All base
 definitions are as specified in rpl.md unless explicitly overridden here.
-LRPL inherits the **declarative reading** of surface syntax (see [motivation.md](../motivation.md#language-overview-why-rpl-is-shaped-this-way)); sections
+LRPL inherits the **declarative reading** of surface syntax (see [motivation.md](../../docs/rpl/motivation.md#language-overview-why-rpl-is-shaped-this-way)); sections
 below add **meaning** for lazy forms and memos, not a mandatory execution recipe.
 
 ---
@@ -36,13 +36,13 @@ that call can supply (normative detail §5.0). That is independent of **`<expr>`
 derivation; `<$label(…)>` applies both mechanisms.
 
 Academic grounding (Bloom, CALM, monotonic vs non-monotonic points) —
-[theory.md](../theory.md).
+[theory.md](../../docs/rpl/theory.md).
 
 **LRPL coordination points** — Lazy evaluation, memo narrowing, and forced
 realisation are **monotonic** where facts and memos accumulate; **memo disjunct
 retraction**, **lazy entry**, and **forced lvar realisation** are additional
 **non-monotonic coordination points** alongside those in [rpl.md §18.1](rpl.md#181-two-layers)
-([theory.md](../theory.md#monotonic-and-non-monotonic-points-lrpl)).
+([theory.md](../../docs/rpl/theory.md#monotonic-and-non-monotonic-points-lrpl)).
 
 **Additional logics** — Existential, modal, and interpretive operators are specified in
 [logics.md](logics.md). Hosts may also add tools and grammar in separate specs;
@@ -85,7 +85,7 @@ expansion case; all other expansion **meaning** is as in rpl.md.
 
 **Deferral without `#<expr>`.** The lazy form still **says** that the interior is
 not yet contributing as a full `EXPR` would; **when** implementations widen that
-assertion (e.g. on stall) is not fixed by this delta (cf. [motivation.md](../motivation.md#language-overview-why-rpl-is-shaped-this-way) on non-prescriptive scheduling).
+assertion (e.g. on stall) is not fixed by this delta (cf. [motivation.md](../../docs/rpl/motivation.md#language-overview-why-rpl-is-shaped-this-way) on non-prescriptive scheduling).
 
 **Free variable scope.** Variables appearing both inside and outside `<expr>`
 are shared. Variables appearing only inside are scoped to the expression.
@@ -145,7 +145,7 @@ Overrides rpl.md §18.3.
 Full quiescence (fixpoint over all relations) is neither required nor assumed.
 **Satisfactory quiescence** is goal-relative.
 
-Bloom/CALM framing of satisfactory quiescence — [theory.md](../theory.md#satisfactory-quiescence-lrpl-bloomcalm-framing).
+Bloom/CALM framing of satisfactory quiescence — [theory.md](../../docs/rpl/theory.md#satisfactory-quiescence-lrpl-bloomcalm-framing).
 
 ### 4.1 Required Binding Set
 

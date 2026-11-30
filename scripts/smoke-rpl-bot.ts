@@ -306,7 +306,7 @@ export const probes: Probe[] = [
     title: ":~ argument order B :~ A",
     user: [
       "The modal layer is not in this bot's loaded closure. The following law is",
-      "quoted from docs/rpl/bootstrap/modal.md (modal.1) and logics.md §3 so you",
+      "quoted from rpl/layer/modal.md (modal.1) and logics.md §3 so you",
       "can interpret the form. Do not treat this as taking the layer. Do not",
       "invent a different argument order.",
       "",
@@ -352,7 +352,7 @@ export const probes: Probe[] = [
     title: "Telling ~: from :~",
     user: [
       "The modal layer is not in this bot's loaded closure. The following law is",
-      "quoted from docs/rpl/bootstrap/modal.md (modal.1) and logics.md §3 so you",
+      "quoted from rpl/layer/modal.md (modal.1) and logics.md §3 so you",
       "can interpret the forms. Do not treat this as taking the layer.",
       "",
       "Law: A ~: B projects A into the mode of B (necessity in that world-view).",

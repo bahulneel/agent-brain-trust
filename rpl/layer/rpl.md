@@ -4,7 +4,7 @@
 
 **Depends on.** [`fol`](fol.md).
 
-**Not provided.** Markdown embedding ([`rpl-source`](rpl-source.md)), timestep / shell ([`rpl-runtime`](rpl-runtime.md)), additional logics, lazy evaluation ([`lrpl`](lrpl.md)).
+**Not provided.** Markdown embedding ([`source.rpl`](source/rpl.md)), timestep / shell ([`runtime.rpl`](runtime/rpl.md)), additional logics, lazy evaluation ([`lrpl`](lrpl.md)).
 
 ---
 
@@ -141,7 +141,7 @@ names-workflow-phase("explore")
 
 **Surface.** `… ^^ {…} -: true`; retract with `… -: false` or `¬…`.
 
-**Spec.** [rpl.md §12.2–12.5](../specification/rpl.md#122-constraint-grounding), [vision.md](../vision.md#the-trace).
+**Spec.** [rpl.md §12.2–12.5](../specification/rpl.md#122-constraint-grounding), [vision.md](../../docs/rpl/vision.md#the-trace).
 
 **Example.**
 
@@ -201,11 +201,11 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Law.** `?x` is **inferred** (must match existing facts). `$x` is **deduced** (the body or tool **produces** the value). `$x` also **suspends** until a later timestep when async. `$name(...)` is a tool.
 
-**FOL reading.** *Comment.* There is no FOL connective for “the witness arrives later.” The spec treats `$` as a Bloom-style channel ([theory.md](../theory.md)). Resolution is a grounded constraint (rpl.6).
+**FOL reading.** *Comment.* There is no FOL connective for “the witness arrives later.” The spec treats `$` as a Bloom-style channel ([theory.md](../../docs/rpl/theory.md)). Resolution is a grounded constraint (rpl.6).
 
 **Surface.** `?x`, `$x`, `$tool(...)`, `rel(?a)`, `rel($a)`, sugar `?r = $tool(...)`.
 
-**Spec.** [rpl.md §3](../specification/rpl.md#3-variables), [rpl.md §9](../specification/rpl.md#9-relations), [rpl.md §13](../specification/rpl.md#13-async-variables), [rpl.md §14](../specification/rpl.md#14-tools), [scope.md](../scope.md#inference-and-deduction).
+**Spec.** [rpl.md §3](../specification/rpl.md#3-variables), [rpl.md §9](../specification/rpl.md#9-relations), [rpl.md §13](../specification/rpl.md#13-async-variables), [rpl.md §14](../specification/rpl.md#14-tools), [scope.md](../../docs/rpl/scope.md#inference-and-deduction).
 
 **Example.**
 
@@ -223,7 +223,7 @@ pairing($id)              -- $id is produced by this relation
 
 **Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule.
 
-**FOL reading.** *Comment.* Formal, not Horn generators ([theory.md](../theory.md#layers-formal-and-agent)).
+**FOL reading.** *Comment.* Formal, not Horn generators ([theory.md](../../docs/rpl/theory.md#layers-formal-and-agent)).
 
 **Surface.** `HEAD :- EXPR ; ABDUCTIVE`.
 
@@ -332,3 +332,13 @@ lookup($ref, ?item) :- $fetch($ref) ^:result ?item, ^:pred #"lookup($ref,?item)"
 ```
 
 **Not.** `:can` is not populated by the program; the agent infers capability from usage.
+
+The agent infers contents such as `:result`, `:can`, and `:config` from usage, rather than requiring authors to pre-populate them.
+
+A config is a name and a value from that metadata. This is a source of order, not a sequence of steps:
+
+```rpl
+config(?name, ?value) :- true ^:config ?c, ?c ~ [?name, ?value]
+```
+
+When the agent cannot infer what an inferred value would even be — for example, when usage does not determine an entry of `:config` — it asks the user for one. The answer is that value. Asking is how that inference is performed, not a licence to invent a value.

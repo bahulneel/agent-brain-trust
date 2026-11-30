@@ -87,7 +87,7 @@ parent(?x, ?y), ancestor(?y, ?z)
 parent(?x, ?y) | mentor(?x, ?y)
 ```
 
-**Not.** Which eligible alternative is tried first is not a theorem of `fol`. That is [`agent`](agent.md) plus [`rpl-runtime`](rpl-runtime.md).
+**Not.** Which eligible alternative is tried first is not a theorem of `fol`. That is [`agent`](agent.md) plus [`runtime.rpl`](runtime/rpl.md).
 
 ---
 
@@ -180,7 +180,7 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Surface.** None.
 
-**Spec.** [theory.md](../theory.md).
+**Spec.** [theory.md](../../docs/rpl/theory.md).
 
 **Example.** The same facts and clauses yield the same `ancestor` tuples for any reader.
 

@@ -6,7 +6,7 @@
 
 **Not provided.** A new relational core. Every valid `rpl` program remains valid.
 
-Hosts that *run* LRPL also take [`rpl-runtime`](rpl-runtime.md) (and usually [`rpl-source`](rpl-source.md), [`agent`](agent.md)). Those are not dependencies of this layer’s *meaning*.
+Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`source.rpl`](source/rpl.md), [`agent`](agent.md)). Those are not dependencies of this layer’s *meaning*.
 
 ---
 
@@ -46,7 +46,7 @@ Hosts that *run* LRPL also take [`rpl-runtime`](rpl-runtime.md) (and usually [`r
 
 **Law.** Work may stop at the monotonic frontier of the current goal, rather than a full fixpoint.
 
-**FOL reading.** *Comment.* The largest coordination-free prefix of the goal ([theory.md](../theory.md#satisfactory-quiescence-lrpl-bloomcalm-framing)).
+**FOL reading.** *Comment.* The largest coordination-free prefix of the goal ([theory.md](../../docs/rpl/theory.md#satisfactory-quiescence-lrpl-bloomcalm-framing)).
 
 **Surface.** None. Host evaluation.
 

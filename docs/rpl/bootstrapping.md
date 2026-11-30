@@ -3,7 +3,7 @@
 > **Status — incomplete, not a language source.**
 > This file is a sketch of *agent* pedagogy. It is probably incorrect or incomplete.
 > It must not be used to define RPL.
-> The language bootstrap is [language-bootstrap.md](language-bootstrap.md), derived from the specifications under `docs/`.
+> The language bootstrap is [language-bootstrap.md](language-bootstrap.md); layer source and normative specs live under `rpl/`.
 
 ## The Pedagogical Tradition
 The bootstrap for a hardened agent is not a technical manual or a flat list of rules. Instead, it is inspired by the pedagogical tradition of the "Little" series (*The Little Lisper*, *The Reasoned Schemer*). This format uses a Socratic, table-driven approach to define logic through examples, isomorphisms, and intent.

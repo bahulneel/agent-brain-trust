@@ -6,10 +6,10 @@ The language is offered as **named layers**. A layer depends on zero or more oth
 
 ## Authority
 
-Language **layers** live under [`rpl/layer/`](../../rpl/layer/). **Normative specifications** live under [`rpl/specification/`](../../rpl/specification/).
+Language **layers** live under [`rpl/layer/`](../../rpl/layer/). **Normative specifications** live under [`docs/rpl/specification/`](specification/).
 
-- **Normative:** [rpl.md](../../rpl/specification/rpl.md), and [lrpl.md](../../rpl/specification/lrpl.md) where a host adopts `lrpl`.
-- **Optional logics:** [logics.md](../../rpl/specification/logics.md) — layers `existential`, `modal`, `interpretive`.
+- **Normative:** [rpl.md](specification/rpl.md), and [lrpl.md](specification/lrpl.md) where a host adopts `lrpl`.
+- **Optional logics:** [logics.md](specification/logics.md) — layers `existential`, `modal`, `interpretive`.
 - **Grounding (non-normative):** [theory.md](theory.md), [motivation.md](motivation.md), [vision.md](vision.md), [scope.md](scope.md).
 
 If a layer and a normative section disagree, the specification wins.
@@ -30,15 +30,15 @@ Each law uses: **Law**, **FOL reading** (or *comment*), **Surface**, **Spec**, *
 
 | Layer | Provides | Depends on | Spec |
 | --- | --- | --- | --- |
-| [`fol`](../../rpl/layer/fol.md) | Horn / FOL fragment: truth, atoms, `,` `\|` `not`, `:-`, `?x`, `=` | — | [rpl.md](../../rpl/specification/rpl.md) §2, §3, §5.5, §10; [theory.md](theory.md) |
-| [`rpl`](../../rpl/layer/rpl.md) | Base RPL: relations, `-:`, traces, `%`, `$`, matching, abductives | `fol` | [rpl.md](../../rpl/specification/rpl.md) |
-| [`source.rpl`](../../rpl/layer/source/rpl.md) | Markdown source format; prose materialisation | `rpl` | [rpl.md](../../rpl/specification/rpl.md) §17 |
-| [`runtime.rpl`](../../rpl/layer/runtime/rpl.md) | Timestep rhythm; RPL shell mode | `rpl` | [rpl.md](../../rpl/specification/rpl.md) §15.9, §18 |
+| [`fol`](../../rpl/layer/fol.md) | Horn / FOL fragment: truth, atoms, `,` `\|` `not`, `:-`, `?x`, `=` | — | [rpl.md](specification/rpl.md) §2, §3, §5.5, §10; [theory.md](theory.md) |
+| [`rpl`](../../rpl/layer/rpl.md) | Base RPL: relations, `-:`, traces, `%`, `$`, matching, abductives | `fol` | [rpl.md](specification/rpl.md) |
+| [`source.rpl`](../../rpl/layer/source/rpl.md) | Markdown source format; prose materialisation | `rpl` | [rpl.md](specification/rpl.md) §17 |
+| [`runtime.rpl`](../../rpl/layer/runtime/rpl.md) | Timestep rhythm; RPL shell mode | `rpl` | [rpl.md](specification/rpl.md) §15.9, §18 |
 | [`agent`](../../rpl/layer/agent.md) | Judgment remainder; no new syntax | `rpl` | [theory.md](theory.md); [vision.md](vision.md) |
-| [`existential`](../../rpl/layer/existential.md) | Lifecycle `:%` `%:` | `rpl` | [logics.md](../../rpl/specification/logics.md) §2 |
-| [`modal`](../../rpl/layer/modal.md) | Perspective `~:` `:~` | `rpl` | [logics.md](../../rpl/specification/logics.md) §3 |
-| [`interpretive`](../../rpl/layer/interpretive.md) | Languages `:@` `@:` | `rpl` | [logics.md](../../rpl/specification/logics.md) §4 |
-| [`lrpl`](../../rpl/layer/lrpl.md) | Lazy evaluation, memos, satisfactory quiescence, lazy stdlib | `rpl` | [lrpl.md](../../rpl/specification/lrpl.md) |
+| [`existential`](../../rpl/layer/existential.md) | Lifecycle `:%` `%:` | `rpl` | [logics.md](specification/logics.md) §2 |
+| [`modal`](../../rpl/layer/modal.md) | Perspective `~:` `:~` | `rpl` | [logics.md](specification/logics.md) §3 |
+| [`interpretive`](../../rpl/layer/interpretive.md) | Languages `:@` `@:` | `rpl` | [logics.md](specification/logics.md) §4 |
+| [`lrpl`](../../rpl/layer/lrpl.md) | Lazy evaluation, memos, satisfactory quiescence, lazy stdlib | `rpl` | [lrpl.md](specification/lrpl.md) |
 
 ```mermaid
 flowchart BT
@@ -53,7 +53,7 @@ flowchart BT
   lrpl --> rpl
 ```
 
-`fol` is not full classical first-order logic. It is the definite Horn / Datalog-shaped fragment the specs write. `not` is negation by absence (failure to prove); `¬A` is stated retraction, sugar for `A -: false` ([fol.5](../../rpl/layer/fol.md), [rpl.md §12.4](../../rpl/specification/rpl.md#124-trace-retraction)).
+`fol` is not full classical first-order logic. It is the definite Horn / Datalog-shaped fragment the specs write. `not` is negation by absence (failure to prove); `¬A` is stated retraction, sugar for `A -: false` ([fol.5](../../rpl/layer/fol.md), [rpl.md §12.4](specification/rpl.md#124-trace-retraction)).
 
 ## Instantiations
 
@@ -95,7 +95,7 @@ ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
 ## Related documents
 
 - Layer files: [`rpl/layer/`](../../rpl/layer/)
-- [rpl.md](../../rpl/specification/rpl.md), [lrpl.md](../../rpl/specification/lrpl.md), [logics.md](../../rpl/specification/logics.md)
+- [rpl.md](specification/rpl.md), [lrpl.md](specification/lrpl.md), [logics.md](specification/logics.md)
 - [theory.md](theory.md), [motivation.md](motivation.md), [README.md](README.md)
 - [bootstrapping.md](bootstrapping.md) — not a layer
 - [bots/rpl-bot.md](bots/rpl-bot.md) — test-bot brief for the metacognitive kernel; not a layer

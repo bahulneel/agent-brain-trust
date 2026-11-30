@@ -18,7 +18,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Surface.** `<expr>`, `#<expr>`.
 
-**Spec.** [lrpl.md §2](../specification/lrpl.md#2-lazy-expressions).
+**Spec.** [lrpl.md §2](../../docs/rpl/specification/lrpl.md#2-lazy-expressions).
 
 **Example.** An avar inside `<expr>` is not dispatched until the expression is entered.
 
@@ -34,7 +34,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Surface.** `?x ^ {:memo DNF-EXPR}`, `?x ^:memo ?dnf`.
 
-**Spec.** [lrpl.md §3](../specification/lrpl.md#3-constraint-memos).
+**Spec.** [lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos).
 
 **Example.** Incompatible constraints on `?x` surface before either rule fires.
 
@@ -50,7 +50,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Surface.** None. Host evaluation.
 
-**Spec.** [lrpl.md](../specification/lrpl.md) (satisfactory quiescence).
+**Spec.** [lrpl.md](../../docs/rpl/specification/lrpl.md) (satisfactory quiescence).
 
 **Example.** Bindings not required by the active goal stay unrealised.
 
@@ -66,7 +66,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Surface.** `$index(...)`, `$read(...)`, `.rplrc`.
 
-**Spec.** [lrpl.md §1](../specification/lrpl.md#1-overview), [lrpl.md §5](../specification/lrpl.md), [lrpl.md §7](../specification/lrpl.md).
+**Spec.** [lrpl.md §1](../../docs/rpl/specification/lrpl.md#1-overview), [lrpl.md §5](../../docs/rpl/specification/lrpl.md), [lrpl.md §7](../../docs/rpl/specification/lrpl.md).
 
 **Example.** `<$label(...)>` is lazy expression plus lazy tool dispatch.
 

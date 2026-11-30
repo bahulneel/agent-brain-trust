@@ -16,7 +16,7 @@
 
 **Surface.** `name(?first, ?last)`, not `collect-name(...)`.
 
-**Spec.** [rpl.md §9](../specification/rpl.md#9-relations).
+**Spec.** [rpl.md §9](../../docs/rpl/specification/rpl.md#9-relations).
 
 **Example.**
 
@@ -36,7 +36,7 @@ locked-ingredient-line($ingredient, $qtyNote)
 
 **Surface.** `?x`, `#?x`, `#"…"`, `#&`, `#&[& ?x]`.
 
-**Spec.** [rpl.md §3](../specification/rpl.md#3-variables), [rpl.md §5.7](../specification/rpl.md#57-expansion-and-collection-splice).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.7](../../docs/rpl/specification/rpl.md#57-expansion-and-collection-splice).
 
 **Example.**
 
@@ -56,7 +56,7 @@ outer(?r, ?y) :- ... -: ?r -: inner(?x)
 
 **Surface.** `_prose`, `:@ _prose`.
 
-**Spec.** [rpl.md §3](../specification/rpl.md#3-variables).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables).
 
 **Example.**
 
@@ -76,7 +76,7 @@ sketch-lang(?id) :@ _prose
 
 **Surface.** `?x = ~ {:key ?val}`, `[?a ?b]`, `#{?a ?b}`, `{?k ?v}`.
 
-**Spec.** [rpl.md §4](../specification/rpl.md#4-collections), [rpl.md §6](../specification/rpl.md#6-in-place-matching).
+**Spec.** [rpl.md §4](../../docs/rpl/specification/rpl.md#4-collections), [rpl.md §6](../../docs/rpl/specification/rpl.md#6-in-place-matching).
 
 **Example.**
 
@@ -96,7 +96,7 @@ sketch-lang(?id) :@ _prose
 
 **Surface.** `… -: CONSTRAINT`.
 
-**Spec.** [rpl.md §12](../specification/rpl.md#12-constraints-and-tracing).
+**Spec.** [rpl.md §12](../../docs/rpl/specification/rpl.md#12-constraints-and-tracing).
 
 **Example.**
 
@@ -105,7 +105,7 @@ edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)
 rel1(?x), rel2(?x) -: false
 ```
 
-**Not.** `-:` is not the `%` namespace. [logics.md](../specification/logics.md) sometimes calls `-:` “Goals” in the fact/proof sense. That is this invariant. It is not `%`.
+**Not.** `-:` is not the `%` namespace. [logics.md](../../docs/rpl/specification/logics.md) sometimes calls `-:` “Goals” in the fact/proof sense. That is this invariant. It is not `%`.
 
 ---
 
@@ -121,7 +121,7 @@ true :- expr -: true
 
 **Surface.** A bare `expr`.
 
-**Spec.** [logics.md §1](../specification/logics.md#1-motivation-and-base-logic), [rpl.md §10](../specification/rpl.md#10-rules-and-implication).
+**Spec.** [logics.md §1](../../docs/rpl/specification/logics.md#1-motivation-and-base-logic), [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication).
 
 **Example.**
 
@@ -141,7 +141,7 @@ names-workflow-phase("explore")
 
 **Surface.** `… ^^ {…} -: true`; retract with `… -: false` or `¬…`.
 
-**Spec.** [rpl.md §12.2–12.5](../specification/rpl.md#122-constraint-grounding), [vision.md](../../docs/rpl/vision.md#the-trace).
+**Spec.** [rpl.md §12.2–12.5](../../docs/rpl/specification/rpl.md#122-constraint-grounding), [vision.md](../../docs/rpl/vision.md#the-trace).
 
 **Example.**
 
@@ -163,7 +163,7 @@ editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
 
 **Surface.** `rel(…)`, `%goal(…)`, `$tool(…)`.
 
-**Spec.** [rpl.md §1](../specification/rpl.md#1-overview), [rpl.md §14](../specification/rpl.md#14-tools), [rpl.md §15](../specification/rpl.md#15-goals).
+**Spec.** [rpl.md §1](../../docs/rpl/specification/rpl.md#1-overview), [rpl.md §14](../../docs/rpl/specification/rpl.md#14-tools), [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals).
 
 **Example.**
 
@@ -171,7 +171,7 @@ editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
 ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 ```
 
-**Not.** A tool is not a derived relation. Hide it behind a relation when you want a stable interface ([rpl.md §13.3](../specification/rpl.md#133-resolution-as-grounded-constraint)).
+**Not.** A tool is not a derived relation. Hide it behind a relation when you want a stable interface ([rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint)).
 
 ---
 
@@ -183,7 +183,7 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Surface.** `% :- tail`, `%name :- tail`, `%name(?a, ?b) :- tail`.
 
-**Spec.** [rpl.md §15](../specification/rpl.md#15-goals).
+**Spec.** [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals).
 
 **Example.**
 
@@ -205,7 +205,7 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Surface.** `?x`, `$x`, `$tool(...)`, `rel(?a)`, `rel($a)`, sugar `?r = $tool(...)`.
 
-**Spec.** [rpl.md §3](../specification/rpl.md#3-variables), [rpl.md §9](../specification/rpl.md#9-relations), [rpl.md §13](../specification/rpl.md#13-async-variables), [rpl.md §14](../specification/rpl.md#14-tools), [scope.md](../../docs/rpl/scope.md#inference-and-deduction).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §9](../../docs/rpl/specification/rpl.md#9-relations), [rpl.md §13](../../docs/rpl/specification/rpl.md#13-async-variables), [rpl.md §14](../../docs/rpl/specification/rpl.md#14-tools), [scope.md](../../docs/rpl/scope.md#inference-and-deduction).
 
 **Example.**
 
@@ -227,7 +227,7 @@ pairing($id)              -- $id is produced by this relation
 
 **Surface.** `HEAD :- EXPR ; ABDUCTIVE`.
 
-**Spec.** [rpl.md §16](../specification/rpl.md#16-activation-clause--abductives).
+**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation-clause--abductives).
 
 **Example.**
 
@@ -235,7 +235,7 @@ pairing($id)              -- $id is produced by this relation
 %needs-edit(?d) :- edit-brief(?d, ?g) ; @when(?g != "unknown")
 ```
 
-**Not.** Nested `HEAD :- HEAD :- TAIL` is a permitted idiom, not the execution model ([rpl.md §10](../specification/rpl.md#10-rules-and-implication)).
+**Not.** Nested `HEAD :- HEAD :- TAIL` is a permitted idiom, not the execution model ([rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication)).
 
 ---
 
@@ -247,7 +247,7 @@ pairing($id)              -- $id is produced by this relation
 
 **Surface.** `:-`, `:%`, `%:`, `%`.
 
-**Spec.** [rpl.md §10](../specification/rpl.md#10-rules-and-implication) (Inference modes), [logics.md §2](../specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication) (Inference modes), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
 
 **Example.**
 
@@ -267,7 +267,7 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Surface.** `+ - * /`, `< > <= >=`, `union` `intersect` `difference` `in`, `before` `after` `within` `between`, `|rel(?x)|`.
 
-**Spec.** [rpl.md §5](../specification/rpl.md#5-operators).
+**Spec.** [rpl.md §5](../../docs/rpl/specification/rpl.md#5-operators).
 
 **Example.**
 
@@ -287,7 +287,7 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Surface.** `$json(?x)` — exactly one lvar argument. The call dispatches only when `?x` is bound.
 
-**Spec.** [rpl.md §14.2](../specification/rpl.md#142-built-in-tools), [rpl.md §14.2.1](../specification/rpl.md#1421-user-contract-examples-closed-pure-rpl-programs).
+**Spec.** [rpl.md §14.2](../../docs/rpl/specification/rpl.md#142-built-in-tools), [rpl.md §14.2.1](../../docs/rpl/specification/rpl.md#1421-user-contract-examples-closed-pure-rpl-programs).
 
 **Example.** A `^^` binding map serialises keys as lvars; several bindings yield one NDJSON line each.
 
@@ -323,7 +323,7 @@ user('foo')
 
 **Surface.** `^:result ?r`, `^^ {?a ?b}`, `^:pred #"rel(?x,?y)"`, `-: ^:can :notify`.
 
-**Spec.** [rpl.md §11](../specification/rpl.md#11-metadata).
+**Spec.** [rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata).
 
 **Example.**
 

@@ -69,9 +69,9 @@ The deadline trace anchors what must hold; the agent plans how to meet it.
 **Example.**
 
 ```rpl
-ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
+sync-job("nightly") ^:config {:retention-days ?days}
 ```
 
-The `^ ~` marks async output the agent cannot guess from the relation name alone.
+The relation name does not determine `retention-days`; the agent asks the user, and the answer becomes `?days`.
 
 **Not.** A requirement to attach metadata on every binding.

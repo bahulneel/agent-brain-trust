@@ -19,9 +19,9 @@ reasoning state is easier to inspect, question, and improve.
 | [bootstrapping.md](bootstrapping.md) | Incomplete agent-habit sketch — not a language source; see the status note there |
 | [agent-mck.md](agent-mck.md) | RPL as metacognitive kernel: intent tracking, context stack, invariants |
 | [bots/rpl-bot.md](bots/rpl-bot.md) | Starting brief for the RPL test bot: closure, kernel probes, gaps |
-| [specification/rpl.md](specification/rpl.md) | Normative base spec: syntax, semantics, runtime, grammar |
-| [specification/lrpl.md](specification/lrpl.md) | Normative LRPL delta (lazy expressions, memos, stdlib) |
-| [specification/logics.md](specification/logics.md) | Additional logics: existential, modal, interpretive (`:@`, `@:`) |
+| [rpl spec](../../rpl/specification/rpl.md) | Normative base spec: syntax, semantics, runtime, grammar |
+| [lrpl spec](../../rpl/specification/lrpl.md) | Normative LRPL delta (lazy expressions, memos, stdlib) |
+| [logics.md](../../rpl/specification/logics.md) | Additional logics: existential, modal, interpretive (`:@`, `@:`) |
 | [glyphs.md](glyphs.md) | Presentation glyphs for the logic-pair connectives (ASCII stays canonical) |
 | [tutorial/](tutorial/) | Continuations of the worked example (full recipe protocol, cook mode, kitchen context, scheduling, handoff) |
 
@@ -33,8 +33,8 @@ project** instructions so Markdown in scope **materialises** as RPL; relation
 heads on the task prompt appear only where a named fact addresses a concrete
 failure mode. Relation names stay concrete
 (who/when/what) rather than vague validators—see
-[specification/rpl.md](specification/rpl.md#9-relations) and
-[bootstrap/rpl.md](bootstrap/rpl.md) (`rpl.1`).
+[rpl spec](../../rpl/specification/rpl.md#9-relations) and
+[rpl layer](../../rpl/layer/rpl.md) (`rpl.1`).
 They are not a substitute for the specifications.
 
 ---
@@ -136,7 +136,7 @@ a serve time, a recipe **locks** ingredient lines.
 
 Two different “bootstraps” appear in these docs. Do not mix them.
 
-**Language bootstrap** — named layers for what the notation means. Start at [language-bootstrap.md](language-bootstrap.md). Take the **RPL** closure for the base language, **LRPL** to add lazy evaluation, and `existential` / `modal` / `interpretive` as needed. Normative detail stays in [specification/rpl.md](specification/rpl.md) (shell mode is §15.9; `$json` is §14.2).
+**Language bootstrap** — named layers for what the notation means. Start at [language-bootstrap.md](language-bootstrap.md). Take the **RPL** closure for the base language, **LRPL** to add lazy evaluation, and `existential` / `modal` / `interpretive` as needed. Normative detail stays in [rpl spec](../../rpl/specification/rpl.md) (shell mode is §15.9; `$json` is §14.2).
 
 **Session bootstrap** — turning RPL on in **system or project** instructions so Markdown in scope is the RPL surface: structure and prose **materialise** into relations as they are encountered (see [motivation.md](motivation.md) on prose-first authoring). Shell turns, signatures on headings, and fenced `rpl` blocks then behave as specified without an extra “how to read this” layer.
 
@@ -226,9 +226,9 @@ one capability.
 | [tutorial/03-scheduling.md](tutorial/03-scheduling.md) | Serve-time targets and stage-shaped prep |
 | [tutorial/04-handoff.md](tutorial/04-handoff.md) | Trace parking and continuation in a new session |
 
-`$json` is a base RPL built-in ([specification/rpl.md](specification/rpl.md) §14.2; [`rpl.12`](bootstrap/rpl.md)). LRPL builtins such as `$write` and `$index` are specified in
-[specification/lrpl.md](specification/lrpl.md). Optional interpretive and modal
-operators are in [specification/logics.md](specification/logics.md).
+`$json` is a base RPL built-in ([rpl spec](../../rpl/specification/rpl.md) §14.2; [`rpl.12`](../../rpl/layer/rpl.md)). LRPL builtins such as `$write` and `$index` are specified in
+[lrpl spec](../../rpl/specification/lrpl.md). Optional interpretive and modal
+operators are in [logics.md](../../rpl/specification/logics.md).
 
 ---
 
@@ -282,9 +282,9 @@ RPL is a protocol language, not a programming language:
 
 ## Further reading
 
-- [specification/rpl.md](specification/rpl.md) — Base specification: syntax, semantics, execution model, grammar.
-- [specification/lrpl.md](specification/lrpl.md) — LRPL delta: lazy evaluation, memos, satisfactory quiescence, stdlib.
-- [specification/logics.md](specification/logics.md) — Additional logic frameworks: existential, modal, and interpretive operators.
+- [rpl spec](../../rpl/specification/rpl.md) — Base specification: syntax, semantics, execution model, grammar.
+- [lrpl spec](../../rpl/specification/lrpl.md) — LRPL delta: lazy evaluation, memos, satisfactory quiescence, stdlib.
+- [logics.md](../../rpl/specification/logics.md) — Additional logic frameworks: existential, modal, and interpretive operators.
 - [glyphs.md](glyphs.md) — Presentation glyphs for the logic-pair connectives; ASCII remains canonical.
 - [tutorial/](tutorial/) — Full recipe protocol, cook mode, kitchen context, scheduling, handoff.
 - [scope.md](scope.md) — Scope, boundaries, and document map.

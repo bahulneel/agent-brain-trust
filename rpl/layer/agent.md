@@ -16,7 +16,7 @@
 
 **Surface.** None.
 
-**Spec.** [vision.md](../vision.md#design-principles), [scope.md](../scope.md#what-rpl-is-not), [README.md](../README.md#what-rpl-does-not-do).
+**Spec.** [vision.md](../../docs/rpl/vision.md#design-principles), [scope.md](../../docs/rpl/scope.md#what-rpl-is-not), [README.md](../../docs/rpl/README.md#what-rpl-does-not-do).
 
 **Example.** Planning, error recovery, and interpretation of ambiguous prose.
 
@@ -32,7 +32,7 @@
 
 **Surface.** `-: false` and host choices. No extra operator.
 
-**Spec.** [theory.md](../theory.md).
+**Spec.** [theory.md](../../docs/rpl/theory.md).
 
 **Example.** Two eligible named goals and no root `%` ([rpl.md §15.3](../specification/rpl.md#153-named-goals-and-agent-choice)).
 
@@ -48,7 +48,7 @@
 
 **Surface.** None.
 
-**Spec.** This bootstrap’s worked example on [language-bootstrap.md](../language-bootstrap.md).
+**Spec.** This bootstrap’s worked example on [language-bootstrap.md](../../docs/rpl/language-bootstrap.md).
 
 **Example.** `ancestor` is transitive closure of `parent`. Nothing else.
 

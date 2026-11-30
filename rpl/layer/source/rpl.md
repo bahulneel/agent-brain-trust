@@ -83,7 +83,7 @@ Inferred RPL:
 
 **Law.** Body prose is instruction and, after materialisation, part of the rule. `__word__` marks a variable site, normalized to kebab-case.
 
-**FOL reading.** *Comment.* Two eligible materialisations of the same prose are possible. Choice is [`agent`](../agent.md).
+**FOL reading.** *Comment.* Two eligible materialisations of the same prose are possible. Choice is [`mck`](../mck.md).
 
 **Surface.** `__first name__` → `?first-name`. In a goal heading, emphasis is advisory.
 

@@ -21,7 +21,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HEADER = `# RPL bot system prompt
 
 This file is assembled from the **RPL** language closure
-(\`fol\`, \`rpl\`, \`source.rpl\`, \`runtime.rpl\`, \`agent\`) and the
+(\`mck\` and its front-matter closure) and the
 metacognitive kernel essay. It is a generated prompt, not a language
 source. If a layer and a normative section disagree, the specification
 wins. See docs/rpl/bots/rpl-bot.md and docs/rpl/language-bootstrap.md.
@@ -53,7 +53,7 @@ export function assembleRplBotSystemPrompt(): string {
       "rpl/layer/rpl.md",
       "rpl/layer/source/rpl.md",
       "rpl/layer/runtime/rpl.md",
-      "rpl/layer/agent.md",
+      "rpl/layer/mck.md",
     ];
     return order.indexOf(a) - order.indexOf(b);
   });

@@ -5,14 +5,20 @@ import { fileURLToPath } from "node:url";
 import type { PromptContentBundle, PromptContentKey } from "@test/support/types";
 
 import { bundles } from "./content/bundles.config.js";
+import { expandLayerBundleEntries } from "./content/layer-resolve.js";
 
 export { bundles };
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..", "..");
+const RPL_ROOT = join(REPO_ROOT, "rpl");
 
 function loadBundle(label: PromptContentKey): PromptContentBundle {
-  const files = bundles.byLabel[label];
+  const files = expandLayerBundleEntries(
+    RPL_ROOT,
+    bundles.byLabel[label],
+    (filename) => readFileSync(join(REPO_ROOT, bundles.basePath, filename), "utf-8")
+  );
   const out: Record<string, string> = {};
 
   for (const relPath of files) {

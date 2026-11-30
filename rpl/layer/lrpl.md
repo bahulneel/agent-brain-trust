@@ -6,7 +6,7 @@
 
 **Not provided.** A new relational core. Every valid `rpl` program remains valid.
 
-Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`source.rpl`](source/rpl.md), [`agent`](agent.md)). Those are not dependencies of this layer’s *meaning*.
+Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`source.rpl`](source/rpl.md), [`mck`](mck.md)). Those are not dependencies of this layer’s *meaning*.
 
 ---
 
@@ -30,7 +30,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Law.** Before an lvar is bound, candidate worlds may be recorded as a DNF memo on its metadata. Unsatisfiable disjuncts retract.
 
-**FOL reading.** *Comment.* Tracked disjunctions of constraints. Retraction is non-monotonic ([`agent`](agent.md)).
+**FOL reading.** *Comment.* Tracked disjunctions of constraints. Retraction is non-monotonic ([`mck`](mck.md)).
 
 **Surface.** `?x ^ {:memo DNF-EXPR}`, `?x ^:memo ?dnf`.
 

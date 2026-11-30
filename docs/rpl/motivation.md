@@ -90,7 +90,7 @@ precision matters.
 ## Where to go next
 
 - [Scope](scope.md) — what RPL is for, what it is not, and use cases.
-- [Theory](theory.md) — Bloom, CALM, monotonicity, formal vs agent layer.
+- [Theory](theory.md) — Bloom, CALM, monotonicity, formal vs mck layer.
 - [Vision](vision.md) — central ideas, trace, lazy extension summary, design principles.
 - [Enterprise](enterprise.md) — boundary guidance for enterprise contexts.
 - [Base specification](specification/rpl.md) — normative syntax, semantics, runtime, grammar.

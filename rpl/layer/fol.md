@@ -87,7 +87,7 @@ parent(?x, ?y), ancestor(?y, ?z)
 parent(?x, ?y) | mentor(?x, ?y)
 ```
 
-**Not.** Which eligible alternative is tried first is not a theorem of `fol`. That is [`agent`](agent.md) plus [`runtime.rpl`](runtime/rpl.md).
+**Not.** Which eligible alternative is tried first is not a theorem of `fol`. That is [`mck`](mck.md) plus [`runtime.rpl`](runtime/rpl.md).
 
 ---
 
@@ -184,4 +184,4 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Example.** The same facts and clauses yield the same `ancestor` tuples for any reader.
 
-**Not.** Retraction, forced choice, and lazy entry are not theorems of `fol`. They appear in [`rpl`](rpl.md), [`lrpl`](lrpl.md), and [`agent`](agent.md).
+**Not.** Retraction, forced choice, and lazy entry are not theorems of `fol`. They appear in [`rpl`](rpl.md), [`lrpl`](lrpl.md), and [`mck`](mck.md).

@@ -7,7 +7,7 @@ Language (RPL): syntax, semantics, runtime operating model, and grammar.
 
 - **Motivation** (problem framing and how to read RPL in prose) —
   [motivation.md](../motivation.md).
-- **Theory** (Bloom, CALM, monotonicity, formal vs agent layer) —
+- **Theory** (Bloom, CALM, monotonicity, formal vs mck layer) —
   [theory.md](../theory.md).
 - **Vision** (central ideas, trace, lazy extension summary, design principles) —
   [vision.md](../vision.md).
@@ -563,7 +563,8 @@ head to tail or from tail to head.
 **Metadata space** belongs to the **agent**. Programs attach metadata with `^` and
 `^^`; the agent **owns** the meta map, may add keys the program never mentions, and
 **infers** contents such as `:result`, `:can`, and `:config` from usage rather than
-requiring authors to pre-populate them ([agent design](../agent-mck.md)).
+requiring authors to pre-populate them ([`mck.3`](../../rpl/layer/mck.md);
+[agent-mck.md](../agent-mck.md)).
 
 In **`clause ^ VAR`** and **`clause ^^ VAR`**, the **meaning** is access to
 **metadata** on the immediately preceding form, or to the **`bindings`**
@@ -1422,17 +1423,16 @@ Timestep:
 
 ```
 Formal layer     rules, constraints, abductives, quiescence, dispatch
-Agent layer      interpretation, ambiguity, non-monotonic change, planning,
-                 error recovery
+McK layer        cognitive anchors; coordination at non-monotonic steps
 ```
 
 The **monotonic core** — fact accumulation, relational derivation, trace growth —
 yields the **same conclusions** from the **same facts**, regardless of evaluation
 order. **Non-monotonic** steps — retractions, forced choices, conflict resolution,
-schema change, and related commitments — are **coordination points** where agent
-judgment applies ([theory.md](../theory.md#bloom-calm-and-monotonicity-rpl) for
+schema change, and related commitments — are **coordination points** governed by the
+[`mck`](../../rpl/layer/mck.md) layer ([theory.md](../theory.md#bloom-calm-and-monotonicity-rpl) for
 Bloom/CALM background; normative split in
-[theory.md § Layers](../theory.md#layers-formal-and-agent)).
+[theory.md § Layers](../theory.md#layers-formal-and-mck)).
 
 With **LRPL**, additional coordination points include **lazy expression
 realisation**, **memo disjunct retraction**, and **forced lvar realisation**

@@ -151,7 +151,7 @@ editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
 
 **Not.** The trace is not optional debug output.
 
-**Comment.** Retraction is non-monotonic. Coordination is [`agent`](agent.md).
+**Comment.** Retraction is non-monotonic. Coordination is [`mck`](mck.md).
 
 ---
 
@@ -193,7 +193,7 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Not.** A goal is not an imperative script.
 
-**Comment.** Named-goal choice with no root `%` is [`agent`](agent.md).
+**Comment.** Named-goal choice with no root `%` is [`mck`](mck.md).
 
 ---
 
@@ -223,7 +223,7 @@ pairing($id)              -- $id is produced by this relation
 
 **Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule.
 
-**FOL reading.** *Comment.* Formal, not Horn generators ([theory.md](../../docs/rpl/theory.md#layers-formal-and-agent)).
+**FOL reading.** *Comment.* Formal, not Horn generators ([theory.md](../../docs/rpl/theory.md#layers-formal-and-mck)).
 
 **Surface.** `HEAD :- EXPR ; ABDUCTIVE`.
 

@@ -340,8 +340,8 @@ By treating existential, modal, and interpretive constructs as **additional logi
 
 ## 8. Related Documents
 
-- [../../docs/rpl/README.md](../../docs/rpl/README.md) — RPL entry point and worked example.
+- [../README.md](../README.md) — RPL entry point and worked example.
 - [rpl.md](rpl.md) — Base normative specification (syntax, semantics, runtime).
 - [lrpl.md](lrpl.md) — Lazy extension delta.
-- [../../docs/rpl/theory.md](../../docs/rpl/theory.md) — Bloom/CALM grounding and formal-vs-agent layer.
-- [../../docs/rpl/vision.md](../../docs/rpl/vision.md) — Central ideas and design principles.
+- [../theory.md](../theory.md) — Bloom/CALM grounding and formal-vs-agent layer.
+- [../vision.md](../vision.md) — Central ideas and design principles.

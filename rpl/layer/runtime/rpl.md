@@ -16,7 +16,7 @@
 
 **Surface.** None. Host behaviour.
 
-**Spec.** [rpl.md §18](../../specification/rpl.md#18-runtime--operating-model), [theory.md](../../docs/rpl/theory.md#layers-formal-and-agent).
+**Spec.** [rpl.md §18](../../../docs/rpl/specification/rpl.md#18-runtime--operating-model), [theory.md](../../../docs/rpl/theory.md#layers-formal-and-agent).
 
 **Example.** Quiesce derives the `fol`+`rpl` theory to fixpoint (or to [`lrpl`](../lrpl.md) satisfactory quiescence if that layer is taken).
 
@@ -32,7 +32,7 @@
 
 **Surface.** A final line `% :- …` or `%name(?x) :- …`.
 
-**Spec.** [rpl.md §15.9](../../specification/rpl.md#159-rpl-shell-mode-user-message-convention), [rpl.md §14.2](../../specification/rpl.md#142-built-in-tools).
+**Spec.** [rpl.md §15.9](../../../docs/rpl/specification/rpl.md#159-rpl-shell-mode-user-message-convention), [rpl.md §14.2](../../../docs/rpl/specification/rpl.md#142-built-in-tools).
 
 **Example.**
 
@@ -41,7 +41,7 @@ parent("ann", "bob")
 % :- parent("ann", ?c)
 ```
 
-When the goal tail calls `$json`, the NDJSON is the reply ([rpl.md §15.9](../../specification/rpl.md#159-rpl-shell-mode-user-message-convention) tool output; [rpl.md §14.2.1](../../specification/rpl.md#1421-user-contract-examples-closed-pure-rpl-programs) B):
+When the goal tail calls `$json`, the NDJSON is the reply ([rpl.md §15.9](../../../docs/rpl/specification/rpl.md#159-rpl-shell-mode-user-message-convention) tool output; [rpl.md §14.2.1](../../../docs/rpl/specification/rpl.md#1421-user-contract-examples-closed-pure-rpl-programs) B):
 
 ```rpl
 user('foo')

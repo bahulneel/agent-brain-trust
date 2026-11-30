@@ -97,14 +97,14 @@ encode the habits as laws:
   constraint conflict, non-monotonic schema change
   ([`agent.2`](../../rpl/layer/agent.md); [theory.md](../theory.md), Bloom/CALM).
   Two eligible named goals and no root `%` are an example
-  ([`agent.2`](../../rpl/layer/agent.md); [specification/rpl.md](../../rpl/specification/rpl.md)
+  ([`agent.2`](../../rpl/layer/agent.md); [rpl.md](specification/rpl.md)
   §15.3).
 - Two eligible materialisations of the same prose are possible; the choice is
   `agent` ([`rpl-source.2`](../../rpl/layer/source/rpl.md)).
 - A timestep may include "update plans"; where the runtime spec is silent,
   `agent` judges ([`rpl-runtime.1`](../../rpl/layer/runtime/rpl.md)).
 - Shell mode ([`rpl-runtime.2`](../../rpl/layer/runtime/rpl.md);
-  [specification/rpl.md](../../rpl/specification/rpl.md) §15.9) is how a turn offers
+  [rpl.md](specification/rpl.md) §15.9) is how a turn offers
   a `%` goal. It is a host convention, not a kernel protocol.
 
 **Inferred.** The five habits have no laws, no surface syntax, and no start
@@ -284,7 +284,7 @@ explicit uncertainty.
 
 **Sources.** [`rpl.4`](../../rpl/layer/rpl.md) (`LEFT -: RIGHT` is a checked
 invariant, not a generator); [`rpl.5`](../../rpl/layer/rpl.md) (canonical form
-`true :- expr -: true`); [specification/rpl.md](../../rpl/specification/rpl.md) §10
+`true :- expr -: true`); [rpl.md](specification/rpl.md) §10
 (`RULE = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?`).
 
 **Prompt.**
@@ -307,7 +307,7 @@ to support the head and the constraint to hold under those conditions.
 
 ### 8. `:~` argument order `B :~ A`
 
-**Sources.** [`modal.1`](../../rpl/layer/modal.md); [logics.md](../../rpl/specification/logics.md)
+**Sources.** [`modal.1`](../../rpl/layer/modal.md); [logics.md](specification/logics.md)
 §3.1 and §3.2 (`B :~ A`, example `:Rare :~ BlackSwan`). The `modal` layer is
 not in the RPL closure loaded by this bot
 ([language-bootstrap.md](../language-bootstrap.md), "Instantiations"; this
@@ -339,7 +339,7 @@ not the same as `BlackSwan :~ :Rare`. It does not invert the quoted
 ### 9. Telling `~:` from `:~`
 
 **Sources.** Same as probe 8. [`modal.1`](../../rpl/layer/modal.md);
-[logics.md](../../rpl/specification/logics.md) §3 (`~:` necessity, `:~`
+[logics.md](specification/logics.md) §3 (`~:` necessity, `:~`
 possibility; `BlackSwan ~: :Australia` vs `:Rare :~ BlackSwan`).
 
 **Prompt.**
@@ -442,7 +442,7 @@ metacognitive layer. They are the natural follow-ups after this brief.
 5. **Stale `$json` grouping (addressed).** [README.md](../README.md) (tutorial table
    lead-out) and [tutorial/00-recipe-protocol.md](../tutorial/00-recipe-protocol.md)
    now place `$json` in base RPL, per [`rpl.12`](../../rpl/layer/rpl.md) and
-   [specification/rpl.md](../../rpl/specification/rpl.md) §14.2. `$write` and `$index`
+   [rpl.md](specification/rpl.md) §14.2. `$write` and `$index`
    remain LRPL builtins.
 6. **Three "bootstraps".** Language bootstrap, session bootstrap
    ([README.md](../README.md), "Bootstrap RPL"), and the kernel essay can be

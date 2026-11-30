@@ -34,7 +34,7 @@
 
 **Spec.** [theory.md](../../docs/rpl/theory.md).
 
-**Example.** Two eligible named goals and no root `%` ([rpl.md §15.3](../specification/rpl.md#153-named-goals-and-agent-choice)).
+**Example.** Two eligible named goals and no root `%` ([rpl.md §15.3](../../docs/rpl/specification/rpl.md#153-named-goals-and-agent-choice)).
 
 **Not.** A missing axiom of `rpl`. The split is deliberate.
 

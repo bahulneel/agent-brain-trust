@@ -10,7 +10,7 @@
 
 ### existential.1 — Head `:%` and tail `%:`
 
-**Law.** Empty operand sides read as `true` ([logics.md §1.1.1](../specification/logics.md#111-implicit-true)). The Log is **assertion**—`:%` records what was asserted. Four modes:
+**Law.** Empty operand sides read as `true` ([logics.md §1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true)). The Log is **assertion**—`:%` records what was asserted. Four modes:
 
 | Mode | Surface | Reading |
 | --- | --- | --- |
@@ -23,7 +23,7 @@
 
 **Surface.** `:%`, `%:`.
 
-**Spec.** [logics.md §2](../specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
 
 **Example.**
 
@@ -32,4 +32,4 @@
 BlackSwan %: true
 ```
 
-**Not.** A replacement for `:-` or `-:`. Impulses evaporate at satisfactory quiescence when [`lrpl`](lrpl.md) is also taken; that interaction is specified in [logics.md](../specification/logics.md), not here.
+**Not.** A replacement for `:-` or `-:`. Impulses evaporate at satisfactory quiescence when [`lrpl`](lrpl.md) is also taken; that interaction is specified in [logics.md](../../docs/rpl/specification/logics.md), not here.

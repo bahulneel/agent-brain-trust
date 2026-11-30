@@ -6,11 +6,11 @@ This document is the **normative** specification of the Relational Prompt
 Language (RPL): syntax, semantics, runtime operating model, and grammar.
 
 - **Motivation** (problem framing and how to read RPL in prose) —
-  [motivation.md](../../docs/rpl/motivation.md).
+  [motivation.md](../motivation.md).
 - **Theory** (Bloom, CALM, monotonicity, formal vs agent layer) —
-  [theory.md](../../docs/rpl/theory.md).
+  [theory.md](../theory.md).
 - **Vision** (central ideas, trace, lazy extension summary, design principles) —
-  [vision.md](../../docs/rpl/vision.md).
+  [vision.md](../vision.md).
 - **LRPL** (lazy extension delta) — [lrpl.md](lrpl.md).
 - **Additional logics** — Optional operators for existential, modal, and interpretive readings are specified in [logics.md](logics.md). This
   document does not restate that syntax; core-conformant RPL is
@@ -563,7 +563,7 @@ head to tail or from tail to head.
 **Metadata space** belongs to the **agent**. Programs attach metadata with `^` and
 `^^`; the agent **owns** the meta map, may add keys the program never mentions, and
 **infers** contents such as `:result`, `:can`, and `:config` from usage rather than
-requiring authors to pre-populate them ([agent design](../../docs/rpl/agent-mck.md)).
+requiring authors to pre-populate them ([agent design](../agent-mck.md)).
 
 In **`clause ^ VAR`** and **`clause ^^ VAR`**, the **meaning** is access to
 **metadata** on the immediately preceding form, or to the **`bindings`**
@@ -792,7 +792,7 @@ A **later stratum** — the next **turn**, **session**, or **document handoff** 
 does **not** restart from an empty store. It treats the **prior trace** as
 **ground**: established facts, satisfied goals, and provenance from earlier strata
 remain relations the new stratum may extend or retract under the rules above
-([vision.md](../../docs/rpl/vision.md#the-trace), [cognition.md](../../docs/rpl/cognition.md)).
+([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
 
 ---
 
@@ -1404,7 +1404,7 @@ its names are cited as `file.md#name` (§17.7), for example `robot.md#at`.
 ## 18. Runtime — Operating Model
 
 Each **timestep** runs eight **phases**. Where behaviour is unspecified, the agent
-judges ([design principles in vision.md](../../docs/rpl/vision.md#design-principles)).
+judges ([design principles in vision.md](../vision.md#design-principles)).
 
 ```
 Timestep:
@@ -1430,13 +1430,13 @@ The **monotonic core** — fact accumulation, relational derivation, trace growt
 yields the **same conclusions** from the **same facts**, regardless of evaluation
 order. **Non-monotonic** steps — retractions, forced choices, conflict resolution,
 schema change, and related commitments — are **coordination points** where agent
-judgment applies ([theory.md](../../docs/rpl/theory.md#bloom-calm-and-monotonicity-rpl) for
+judgment applies ([theory.md](../theory.md#bloom-calm-and-monotonicity-rpl) for
 Bloom/CALM background; normative split in
-[theory.md § Layers](../../docs/rpl/theory.md#layers-formal-and-agent)).
+[theory.md § Layers](../theory.md#layers-formal-and-agent)).
 
 With **LRPL**, additional coordination points include **lazy expression
 realisation**, **memo disjunct retraction**, and **forced lvar realisation**
-([lrpl.md](lrpl.md), [theory.md § Monotonic and non-monotonic points (LRPL)](../../docs/rpl/theory.md#monotonic-and-non-monotonic-points-lrpl)).
+([lrpl.md](lrpl.md), [theory.md § Monotonic and non-monotonic points (LRPL)](../theory.md#monotonic-and-non-monotonic-points-lrpl)).
 
 ### 18.2 Binding Store
 

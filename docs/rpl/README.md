@@ -12,7 +12,7 @@ reasoning state is easier to inspect, question, and improve.
 |----------|------|
 | [motivation.md](motivation.md) | Problem framing and language overview (why RPL, how to read it) |
 | [scope.md](scope.md) | Boundaries, `?` vs `$`, use cases, document index |
-| [theory.md](theory.md) | Bloom, CALM, monotonicity, formal vs agent layer |
+| [theory.md](theory.md) | Bloom, CALM, monotonicity, formal vs mck layer |
 | [vision.md](vision.md) | Central ideas, trace, lazy extension summary, design principles |
 | [cognition.md](cognition.md) | Latent biasing, trace as ground, stratified reasoning, prose-first materialisation |
 | [language-bootstrap.md](language-bootstrap.md) | Language bootstrap: named layers (`fol`, `rpl`, `lrpl`, …) with explicit dependencies |

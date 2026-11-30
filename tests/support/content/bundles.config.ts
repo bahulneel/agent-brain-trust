@@ -3,26 +3,13 @@
  * No imports from `content.ts` to avoid cycles.
  *
  * Instantiations from docs/rpl/language-bootstrap.md:
- *   RPL  = fol + rpl + source.rpl + runtime.rpl + agent
+ *   RPL  = `mck` (front matter pulls fol, rpl, source.rpl, runtime.rpl)
  *   LRPL = RPL set + lrpl
  */
 export const bundles = {
   basePath: "rpl/layer",
   byLabel: {
-    rplEager: [
-      "fol.md",
-      "rpl.md",
-      "source/rpl.md",
-      "runtime/rpl.md",
-      "agent.md",
-    ],
-    rplLazy: [
-      "fol.md",
-      "rpl.md",
-      "source/rpl.md",
-      "runtime/rpl.md",
-      "agent.md",
-      "lrpl.md",
-    ],
+    rplEager: ["mck.md"],
+    rplLazy: ["mck.md", "lrpl.md"],
   },
 } as const;

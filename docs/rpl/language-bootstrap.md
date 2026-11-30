@@ -18,9 +18,11 @@ Trees outside `rpl/` and `docs/rpl/` are non-authoritative. [bootstrapping.md](b
 
 ## How to take a layer
 
-1. Choose the named layer you want (`rpl`, `lrpl`, `modal`, …).
-2. Include every layer in its **Depends on** list, recursively, until the set is closed.
+1. Choose the named layer you want (`rpl`, `lrpl`, `mck`, `modal`, …).
+2. Include every layer in its **Depends on** list or YAML `layer` front matter, recursively, until the set is closed.
 3. Read only those layer files. Laws in an omitted layer are not in force.
+
+Some layers (notably [`mck`](../../rpl/layer/mck.md)) declare dependencies in YAML front matter at the top of the file, relative to the [`rpl/`](../../rpl/) root. A key names a folder under `rpl/layer/`; `true` means every markdown file in that folder; a string names one file or subfolder; a list names several segments. The human-readable **Depends on** line must match that declaration.
 
 A **law** is a theorem of that layer. A **comment** in a layer is in force when you take the layer, but it is not a theorem.
 
@@ -34,7 +36,7 @@ Each law uses: **Law**, **FOL reading** (or *comment*), **Surface**, **Spec**, *
 | [`rpl`](../../rpl/layer/rpl.md) | Base RPL: relations, `-:`, traces, `%`, `$`, matching, abductives | `fol` | [rpl.md](specification/rpl.md) |
 | [`source.rpl`](../../rpl/layer/source/rpl.md) | Markdown source format; prose materialisation | `rpl` | [rpl.md](specification/rpl.md) §17 |
 | [`runtime.rpl`](../../rpl/layer/runtime/rpl.md) | Timestep rhythm; RPL shell mode | `rpl` | [rpl.md](specification/rpl.md) §15.9, §18 |
-| [`agent`](../../rpl/layer/agent.md) | Judgment remainder; no new syntax | `rpl` | [theory.md](theory.md); [vision.md](vision.md) |
+| [`mck`](../../rpl/layer/mck.md) | Cognitive anchors and coordination points; no new syntax | `fol`, `rpl`, `source.rpl`, `runtime.rpl` (front matter) | [theory.md](theory.md); [agent-mck.md](agent-mck.md) |
 | [`existential`](../../rpl/layer/existential.md) | Lifecycle `:%` `%:` | `rpl` | [logics.md](specification/logics.md) §2 |
 | [`modal`](../../rpl/layer/modal.md) | Perspective `~:` `:~` | `rpl` | [logics.md](specification/logics.md) §3 |
 | [`interpretive`](../../rpl/layer/interpretive.md) | Languages `:@` `@:` | `rpl` | [logics.md](specification/logics.md) §4 |
@@ -46,7 +48,10 @@ flowchart BT
   rpl --> fol
   sourceRpl["source.rpl"] --> rpl
   runtimeRpl["runtime.rpl"] --> rpl
-  agent --> rpl
+  mck --> rpl
+  mck --> sourceRpl
+  mck --> runtimeRpl
+  mck --> fol
   existential --> rpl
   modal --> rpl
   interpretive --> rpl
@@ -61,7 +66,7 @@ These names are **closures**, not extra layers.
 
 | Instantiation | Take | Meaning |
 | --- | --- | --- |
-| **RPL** | `source.rpl`, `runtime.rpl`, `agent` | Base language as a Markdown-hosted protocol. Closure is `fol` + `rpl` + those three. |
+| **RPL** | `mck` | Base language as a Markdown-hosted protocol. Taking `mck` loads `fol`, `rpl`, `source.rpl`, and `runtime.rpl` via its front matter, then `mck`. |
 | **LRPL** | `lrpl` plus the **RPL** set | Every valid RPL program remains valid. Adds lazy forms and goal-relative quiescence. |
 | **(L)RPL + logics** | **RPL** or **LRPL**, plus any of `existential`, `modal`, `interpretive` | Additional logics are pairwise independent. Each depends only on `rpl`. |
 
@@ -83,7 +88,7 @@ ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
 
 **FOL reading** (`fol`): ∀-clauses for `ancestor`, two ground facts, query ∃d ancestor(ann, d). Witnesses `bob` and `cam`.
 
-**Not a law:** “Trace a path back to the origin of an idea.” That is an `agent` interpretation of this program.
+**Not a law:** “Trace a path back to the origin of an idea.” That reading is not in any taken layer.
 
 ## What this bootstrap is not
 

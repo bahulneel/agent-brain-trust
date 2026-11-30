@@ -10,13 +10,13 @@
 
 ### rpl-runtime.1 — The timestep is a rhythm
 
-**Law.** A timestep may run eight phases: assert avars, assert novelty, quiesce, activate goals, update plans, progress, quiesce, dispatch asyncs. Where the spec is silent, [`agent`](../agent.md) judges.
+**Law.** A timestep may run eight phases: assert avars, assert novelty, quiesce, activate goals, update plans, progress, quiesce, dispatch asyncs. Where the spec is silent, [`mck`](../mck.md) coordinates.
 
 **FOL reading.** *Comment.* Scheduling, not the semantics of a sentence.
 
 **Surface.** None. Host behaviour.
 
-**Spec.** [rpl.md §18](../../../docs/rpl/specification/rpl.md#18-runtime--operating-model), [theory.md](../../../docs/rpl/theory.md#layers-formal-and-agent).
+**Spec.** [rpl.md §18](../../../docs/rpl/specification/rpl.md#18-runtime--operating-model), [theory.md](../../../docs/rpl/theory.md#layers-formal-and-mck).
 
 **Example.** Quiesce derives the `fol`+`rpl` theory to fixpoint (or to [`lrpl`](../lrpl.md) satisfactory quiescence if that layer is taken).
 

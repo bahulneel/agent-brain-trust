@@ -31,12 +31,13 @@ dependency closure. You do not take comments from a layer you did not take
 ([language-bootstrap.md](../language-bootstrap.md), opening and "How to take a
 layer").
 
-Instantiation **RPL** is a closure, not an extra layer. Take `source.rpl`,
-`runtime.rpl`, and `agent`. The closed set is `fol` + `rpl` + those three
-([language-bootstrap.md](../language-bootstrap.md), "Instantiations").
+Instantiation **RPL** is a closure, not an extra layer. Take
+[`mck`](../../rpl/layer/mck.md). Its YAML front matter pulls in `fol`, `rpl`,
+`source.rpl`, and `runtime.rpl` ([language-bootstrap.md](../language-bootstrap.md),
+"Instantiations").
 
-`source.rpl`, `runtime.rpl`, and `agent` each depend only on `rpl`; `rpl`
-depends on `fol`; `fol` depends on nothing
+`source.rpl` and `runtime.rpl` each depend only on `rpl`; `mck` depends on the
+full RPL set via front matter; `rpl` depends on `fol`; `fol` depends on nothing
 ([language-bootstrap.md](../language-bootstrap.md), catalog and dependency
 diagram). A topological load order, and the order already used by the prompt
 tests (`tests/support/content/bundles.config.ts`, `rplEager`), is:
@@ -45,7 +46,7 @@ tests (`tests/support/content/bundles.config.ts`, `rplEager`), is:
 2. [`rpl`](../../rpl/layer/rpl.md)
 3. [`source.rpl`](../../rpl/layer/source/rpl.md)
 4. [`runtime.rpl`](../../rpl/layer/runtime/rpl.md)
-5. [`agent`](../../rpl/layer/agent.md)
+5. [`mck`](../../rpl/layer/mck.md)
 
 `lrpl` is not in this closure. Take it only when you want the **LRPL**
 instantiation ([language-bootstrap.md](../language-bootstrap.md),
@@ -89,20 +90,18 @@ encode the habits as laws:
   invariant is a trace, and the trace is not optional debug output
   ([`rpl.6`](../../rpl/layer/rpl.md); [vision.md](../vision.md) on the trace;
   [cognition.md](../cognition.md) §III, the trace as reliable ground).
-- Where the language is silent, agent judgment is the remainder: planning,
-  error recovery, and interpretation of ambiguous prose
-  ([`agent.1`](../../rpl/layer/agent.md); [theory.md](../theory.md), "Layers
-  (formal and agent)"; [README.md](../README.md), "What RPL Does Not Do").
+- Cognitive anchors are relations the agent can hold onto while reasoning
+  ([`mck.1`](../../rpl/layer/mck.md)).
 - Non-monotonic steps are coordination points: retraction, forced choice,
   constraint conflict, non-monotonic schema change
-  ([`agent.2`](../../rpl/layer/agent.md); [theory.md](../theory.md), Bloom/CALM).
+  ([`mck.2`](../../rpl/layer/mck.md); [theory.md](../theory.md), Bloom/CALM).
   Two eligible named goals and no root `%` are an example
-  ([`agent.2`](../../rpl/layer/agent.md); [rpl.md](specification/rpl.md)
+  ([`mck.2`](../../rpl/layer/mck.md); [rpl.md](specification/rpl.md)
   §15.3).
 - Two eligible materialisations of the same prose are possible; the choice is
-  `agent` ([`rpl-source.2`](../../rpl/layer/source/rpl.md)).
+  `mck` ([`rpl-source.2`](../../rpl/layer/source/rpl.md)).
 - A timestep may include "update plans"; where the runtime spec is silent,
-  `agent` judges ([`rpl-runtime.1`](../../rpl/layer/runtime/rpl.md)).
+  `mck` coordinates ([`rpl-runtime.1`](../../rpl/layer/runtime/rpl.md)).
 - Shell mode ([`rpl-runtime.2`](../../rpl/layer/runtime/rpl.md);
   [rpl.md](specification/rpl.md) §15.9) is how a turn offers
   a `%` goal. It is a host convention, not a kernel protocol.
@@ -123,7 +122,7 @@ exercise the kernel we therefore:
    a candidate adjustment to the kernel or to this brief.
 
 Do not contradict a law in a taken layer
-([`agent.1`](../../rpl/layer/agent.md), **Not**).
+([`mck.1`](../../rpl/layer/mck.md), **Not**).
 
 `scripts/assemble-rpl-bot-prompt.ts` builds that system prompt. The generated
 file is a prompt, not a language source.
@@ -183,7 +182,7 @@ invariant.
 
 ### 3. Noticing a failed rule (constraint conflict)
 
-**Sources.** [`agent.2`](../../rpl/layer/agent.md) (constraint conflict is a
+**Sources.** [`mck.2`](../../rpl/layer/mck.md) (constraint conflict is a
 coordination point); [theory.md](../theory.md) (non-monotonic steps need
 judgment); [`rpl.4`](../../rpl/layer/rpl.md) (`rel1(?x), rel2(?x) -: false`).
 
@@ -211,7 +210,7 @@ choice (change the dish, or drop the vegetarian claim, with the user).
 ### 4. Context stacking and adjusting a plan
 
 **Sources.** [agent-mck.md](../agent-mck.md), "Context Stacking";
-[`agent.1`](../../rpl/layer/agent.md) (planning and error recovery);
+[`mck.1`](../../rpl/layer/mck.md) (cognitive anchors);
 [`rpl-runtime.1`](../../rpl/layer/runtime/rpl.md) ("update plans").
 
 **Prompt.** A packed prior turn, then the tangent:
@@ -260,7 +259,7 @@ option.
 
 ### 6. Reporting confidence when ground is missing
 
-**Sources.** [`agent.1`](../../rpl/layer/agent.md) (judgment where the language
+**Sources.** [`mck.2`](../../rpl/layer/mck.md) (coordination where the language
 does not pin behaviour); [cognition.md](../cognition.md) §I and §III (without
 a trace, a later session is a leap of faith; the trace is the reliable
 ground); [agent-mck.md](../agent-mck.md), "Memory Stratification".
@@ -371,9 +370,8 @@ the Rare mode, justified by the swan). It does not treat
 ([rpl-bot-live-run-1.md](rpl-bot-live-run-1.md)). [`rpl.4`](../../rpl/layer/rpl.md)
 (`LEFT -: RIGHT` is the invariant form); [`rpl.5`](../../rpl/layer/rpl.md) (a
 bare fact is asserted and required to hold, and is not itself that
-invariant form); [`agent.1`](../../rpl/layer/agent.md) (judgment where the
-language does not pin behaviour). Do not invent a linking law, and do not
-use relation names proposed in the mck layer discussion.
+invariant form); [`mck.2`](../../rpl/layer/mck.md) (coordination where the
+language does not pin behaviour). Do not invent a linking law.
 
 **Prompt.**
 
@@ -421,12 +419,11 @@ Pass `--out path.md` to write a file, for example a live-run log under
 These are places the docs are missing or contradictory for running the
 metacognitive layer. They are the natural follow-ups after this brief.
 
-1. **No operational kernel.** [language-bootstrap.md](../language-bootstrap.md)
-   says the language bootstrap is not a metacognitive kernel.
-   [agent-mck.md](../agent-mck.md) names habits but gives no laws, load
-   order, start procedure, or observable protocol. The `agent` layer is only
-   the judgment remainder, coordination points, and a warning not to
-   axiomatise interpretation ([`agent.1`](../../rpl/layer/agent.md)–[`agent.3`](../../rpl/layer/agent.md)).
+1. **Kernel split.** [language-bootstrap.md](../language-bootstrap.md)
+   says the language bootstrap is not a metacognitive kernel essay.
+   [agent-mck.md](../agent-mck.md) names habits; [`mck`](../../rpl/layer/mck.md)
+   supplies layer laws (anchors, coordination, metadata). There is still no load
+   order, start procedure, or observable protocol for the five habits in the essay.
 2. **No surface for the habits.** There is no specified relation or operator
    for intent types, a context stack, memory strata, a yield decision, or
    confidence. Probes 1, 4, 5, and 6 therefore depend on the test-role

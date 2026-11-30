@@ -1,4 +1,9 @@
 # RPL as a Kernel for Metacognition
+
+The normative **language layer** for cognitive anchors and coordination points
+is [`mck`](../../rpl/layer/mck.md) (`layer.mck`). This essay describes habits
+and posture around that layer; it is not a substitute for the layer laws.
+
 ## The Invisible Architecture
 The evolution of the Relational Prompt Language (RPL) marks a transition from a user-facing prompting tool to an internalised system layer for agentic integrity. In this paradigm, the end user remains entirely unaware of RPL’s existence. They do not need to learn its syntax or "harden" their natural language inputs. Instead, RPL serves as the agent's invisible "nervous system" or "metacognitive kernel" that governs how it processes information, manages state, and regulates its own reasoning.
 By moving the "hardening" stance from the prompt to the agent, we shift the burden of reliability from the human operator to the system architecture. The agent is no longer just completing text; it is operating within a stable, principled cognitive framework that remains persistent across every turn of the dialogue.

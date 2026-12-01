@@ -16,7 +16,7 @@
 
 **Surface.** `Statement @: lang(Interpretation)`, `name(?spec) :@ Specification`.
 
-**Spec.** [logics.md §4](../specification/logics.md#4-additional-logic-c-interpretive).
+**Spec.** [logics.md §4](../../docs/rpl/specification/logics.md#4-additional-logic-c-interpretive).
 
 **Example.**
 
@@ -27,4 +27,4 @@
 
 **Not.** A comparison of surface strings. Shared meaning is shared `rpl` interpretation.
 
-**Comment.** The name `rpl` as a language refers to the dialect of this run (layers taken, extensions included). A bare statement is sugar for interpretation under that `rpl` ([logics.md §4.4](../specification/logics.md#44-implicit-languages)).
+**Comment.** The name `rpl` as a language refers to the dialect of this run (layers taken, extensions included). A bare statement is sugar for interpretation under that `rpl` ([logics.md §4.4](../../docs/rpl/specification/logics.md#44-implicit-languages)).

@@ -16,7 +16,7 @@
 
 **Surface.** `~:`, `:~`.
 
-**Spec.** [logics.md §3](../specification/logics.md#3-additional-logic-b-modal).
+**Spec.** [logics.md §3](../../docs/rpl/specification/logics.md#3-additional-logic-b-modal).
 
 **Example.**
 

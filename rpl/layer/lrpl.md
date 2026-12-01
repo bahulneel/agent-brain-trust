@@ -6,7 +6,7 @@
 
 **Not provided.** A new relational core. Every valid `rpl` program remains valid.
 
-Hosts that *run* LRPL also take [`rpl-runtime`](rpl-runtime.md) (and usually [`rpl-source`](rpl-source.md), [`agent`](agent.md)). Those are not dependencies of this layer’s *meaning*.
+Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`source.rpl`](source/rpl.md), [`mck`](mck.md)). Those are not dependencies of this layer’s *meaning*.
 
 ---
 
@@ -18,7 +18,7 @@ Hosts that *run* LRPL also take [`rpl-runtime`](rpl-runtime.md) (and usually [`r
 
 **Surface.** `<expr>`, `#<expr>`.
 
-**Spec.** [lrpl.md §2](../specification/lrpl.md#2-lazy-expressions).
+**Spec.** [lrpl.md §2](../../docs/rpl/specification/lrpl.md#2-lazy-expressions).
 
 **Example.** An avar inside `<expr>` is not dispatched until the expression is entered.
 
@@ -30,11 +30,11 @@ Hosts that *run* LRPL also take [`rpl-runtime`](rpl-runtime.md) (and usually [`r
 
 **Law.** Before an lvar is bound, candidate worlds may be recorded as a DNF memo on its metadata. Unsatisfiable disjuncts retract.
 
-**FOL reading.** *Comment.* Tracked disjunctions of constraints. Retraction is non-monotonic ([`agent`](agent.md)).
+**FOL reading.** *Comment.* Tracked disjunctions of constraints. Retraction is non-monotonic ([`mck`](mck.md)).
 
 **Surface.** `?x ^ {:memo DNF-EXPR}`, `?x ^:memo ?dnf`.
 
-**Spec.** [lrpl.md §3](../specification/lrpl.md#3-constraint-memos).
+**Spec.** [lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos).
 
 **Example.** Incompatible constraints on `?x` surface before either rule fires.
 
@@ -46,11 +46,11 @@ Hosts that *run* LRPL also take [`rpl-runtime`](rpl-runtime.md) (and usually [`r
 
 **Law.** Work may stop at the monotonic frontier of the current goal, rather than a full fixpoint.
 
-**FOL reading.** *Comment.* The largest coordination-free prefix of the goal ([theory.md](../theory.md#satisfactory-quiescence-lrpl-bloomcalm-framing)).
+**FOL reading.** *Comment.* The largest coordination-free prefix of the goal ([theory.md](../../docs/rpl/theory.md#satisfactory-quiescence-lrpl-bloomcalm-framing)).
 
 **Surface.** None. Host evaluation.
 
-**Spec.** [lrpl.md](../specification/lrpl.md) (satisfactory quiescence).
+**Spec.** [lrpl.md](../../docs/rpl/specification/lrpl.md) (satisfactory quiescence).
 
 **Example.** Bindings not required by the active goal stay unrealised.
 
@@ -66,7 +66,7 @@ Hosts that *run* LRPL also take [`rpl-runtime`](rpl-runtime.md) (and usually [`r
 
 **Surface.** `$index(...)`, `$read(...)`, `.rplrc`.
 
-**Spec.** [lrpl.md §1](../specification/lrpl.md#1-overview), [lrpl.md §5](../specification/lrpl.md), [lrpl.md §7](../specification/lrpl.md).
+**Spec.** [lrpl.md §1](../../docs/rpl/specification/lrpl.md#1-overview), [lrpl.md §5](../../docs/rpl/specification/lrpl.md), [lrpl.md §7](../../docs/rpl/specification/lrpl.md).
 
 **Example.** `<$label(...)>` is lazy expression plus lazy tool dispatch.
 

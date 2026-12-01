@@ -1,0 +1,344 @@
+# Layer `rpl`
+
+**Provides.** Base Relational Prompt Language: the relational, goal, tool, and constraint language on top of `fol`.
+
+**Depends on.** [`fol`](fol.md).
+
+**Not provided.** Markdown embedding ([`source.rpl`](source/rpl.md)), timestep / shell ([`runtime.rpl`](runtime/rpl.md)), additional logics, lazy evaluation ([`lrpl`](lrpl.md)).
+
+---
+
+### rpl.1 — Relations name facts, not actions
+
+**Law.** Relation labels are declarative. Names are kebab-case.
+
+**FOL reading.** The predicates of `fol`, with an authoring restriction.
+
+**Surface.** `name(?first, ?last)`, not `collect-name(...)`.
+
+**Spec.** [rpl.md §9](../../docs/rpl/specification/rpl.md#9-relations).
+
+**Example.**
+
+```rpl
+locked-ingredient-line($ingredient, $qtyNote)
+```
+
+**Not.** A relation is not a command.
+
+---
+
+### rpl.2 — `#?x` and `#&` are syntax readings
+
+**Law.** `?x` means the value of the binding. `#?x` means the form of one admissible binding (or several sentences, one per binding). `#"…"` unquotes a string (including `{?x}` templates) into a statement. `#&` splices the syntax of a whole gathered collection—typically `#&[& ?x]` after a head that gathers with `&`.
+
+**FOL reading.** *Partial.* Value reading is `fol`. Expansion, string unquote, and splice are syntactic operations, not FOL connectives.
+
+**Surface.** `?x`, `#?x`, `#"…"`, `#&`, `#&[& ?x]`.
+
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.7](../../docs/rpl/specification/rpl.md#57-expansion-and-collection-splice).
+
+**Example.**
+
+```rpl
+outer(?r, ?y) :- ... -: ?r -: inner(?x)
+```
+
+**Not.** An lvar in callee position is still ill-formed.
+
+---
+
+### rpl.2a — `_name` placeholders
+
+**Law.** `_name` (e.g. `_prose`) is a placeholder: it stands in for content to be supplied later, not an lvar or anonymous `_`.
+
+**FOL reading.** *Comment.* Deferred authoring site, not a logical variable.
+
+**Surface.** `_prose`, `:@ _prose`.
+
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables).
+
+**Example.**
+
+```rpl
+sketch-lang(?id) :@ _prose
+```
+
+**Not.** A placeholder does not unify like `?x` or match like `_`.
+
+---
+
+### rpl.3 — Matching and collections
+
+**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. A relation call is not a collection element.
+
+**FOL reading.** Unification against a pattern form. Not a FOL connective.
+
+**Surface.** `?x = ~ {:key ?val}`, `[?a ?b]`, `#{?a ?b}`, `{?k ?v}`.
+
+**Spec.** [rpl.md §4](../../docs/rpl/specification/rpl.md#4-collections), [rpl.md §6](../../docs/rpl/specification/rpl.md#6-in-place-matching).
+
+**Example.**
+
+```rpl
+?s ~ /chest pain/
+```
+
+**Not.** Bare `=` does not match structure.
+
+---
+
+### rpl.4 — Invariant implication
+
+**Law.** `LEFT -: RIGHT` is an invariant: under the left-hand conditions, the right-hand side must hold.
+
+**FOL reading.** An obligation LEFT ⊨ RIGHT, checked, not used to generate heads.
+
+**Surface.** `… -: CONSTRAINT`.
+
+**Spec.** [rpl.md §12](../../docs/rpl/specification/rpl.md#12-constraints-and-tracing).
+
+**Example.**
+
+```rpl
+edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)
+rel1(?x), rel2(?x) -: false
+```
+
+**Not.** `-:` is not the `%` namespace. [logics.md](../../docs/rpl/specification/logics.md) sometimes calls `-:` “Goals” in the fact/proof sense. That is this invariant. It is not `%`.
+
+---
+
+### rpl.5 — Assertion and proof together
+
+**Law.** A standalone expression is asserted and required to hold.
+
+**FOL reading.** Existence plus obligation. Canonical form:
+
+```
+true :- expr -: true
+```
+
+**Surface.** A bare `expr`.
+
+**Spec.** [logics.md §1](../../docs/rpl/specification/logics.md#1-motivation-and-base-logic), [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication).
+
+**Example.**
+
+```rpl
+names-workflow-phase("explore")
+```
+
+**Not.** Splitting existence from proof is [`existential`](existential.md), not this layer.
+
+---
+
+### rpl.6 — A grounded invariant is a trace
+
+**Law.** An ungrounded constraint is a live check. Once every variable is bound, it is a trace. Traces are ordinary relations.
+
+**FOL reading.** A closed sentence, recorded.
+
+**Surface.** `… ^^ {…} -: true`; retract with `… -: false` or `¬…`.
+
+**Spec.** [rpl.md §12.2–12.5](../../docs/rpl/specification/rpl.md#122-constraint-grounding), [vision.md](../../docs/rpl/vision.md#the-trace).
+
+**Example.**
+
+```rpl
+editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
+```
+
+**Not.** The trace is not optional debug output.
+
+**Comment.** Retraction is non-monotonic. Coordination is [`mck`](mck.md).
+
+---
+
+### rpl.7 — Three namespaces, one grammar
+
+**Law.** Relations, goals, and tools are syntactically distinct and uniform under the rule grammar.
+
+**FOL reading.** *Partial.* Relations are predicates. Goals are queries (rpl.8). Tools are oracles: they are not theorems of `fol`.
+
+**Surface.** `rel(…)`, `%goal(…)`, `$tool(…)`.
+
+**Spec.** [rpl.md §1](../../docs/rpl/specification/rpl.md#1-overview), [rpl.md §14](../../docs/rpl/specification/rpl.md#14-tools), [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals).
+
+**Example.**
+
+```rpl
+ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
+```
+
+**Not.** A tool is not a derived relation. Hide it behind a relation when you want a stable interface ([rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint)).
+
+---
+
+### rpl.8 — A goal is an existential problem
+
+**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness.
+
+**FOL reading.** ∃x⃗ BODY(x⃗). Several `%` rules disjoin (`fol.4`).
+
+**Surface.** `% :- tail`, `%name :- tail`, `%name(?a, ?b) :- tail`.
+
+**Spec.** [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals).
+
+**Example.**
+
+```rpl
+% :- %needs-discovery | %needs-edit
+```
+
+**Not.** A goal is not an imperative script.
+
+**Comment.** Named-goal choice with no root `%` is [`mck`](mck.md).
+
+---
+
+### rpl.9 — `$` marks async deduction
+
+**Law.** `?x` is **inferred** (must match existing facts). `$x` is **deduced** (the body or tool **produces** the value). `$x` also **suspends** until a later timestep when async. `$name(...)` is a tool.
+
+**FOL reading.** *Comment.* There is no FOL connective for “the witness arrives later.” The spec treats `$` as a Bloom-style channel ([theory.md](../../docs/rpl/theory.md)). Resolution is a grounded constraint (rpl.6).
+
+**Surface.** `?x`, `$x`, `$tool(...)`, `rel(?a)`, `rel($a)`, sugar `?r = $tool(...)`.
+
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §9](../../docs/rpl/specification/rpl.md#9-relations), [rpl.md §13](../../docs/rpl/specification/rpl.md#13-async-variables), [rpl.md §14](../../docs/rpl/specification/rpl.md#14-tools), [scope.md](../../docs/rpl/scope.md#inference-and-deduction).
+
+**Example.**
+
+```rpl
+pairing(?id)              -- ?id must already be known
+pairing($id)              -- $id is produced by this relation
+?answer = $ask("How are you?")
+```
+
+**Not.** `$` is not a second sort of lvar; it is deduced (and may be async).
+
+---
+
+### rpl.10 — Abductives activate; they do not generate
+
+**Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule.
+
+**FOL reading.** *Comment.* Formal, not Horn generators ([theory.md](../../docs/rpl/theory.md#layers-formal-and-mck)).
+
+**Surface.** `HEAD :- EXPR ; ABDUCTIVE`.
+
+**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation-clause--abductives).
+
+**Example.**
+
+```rpl
+%needs-edit(?d) :- edit-brief(?d, ?g) ; @when(?g != "unknown")
+```
+
+**Not.** Nested `HEAD :- HEAD :- TAIL` is a permitted idiom, not the execution model ([rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication)).
+
+---
+
+### rpl.10a — Inference modes (default, goal, existential)
+
+**Law.** Inference is inductive by default; goals bias deductive reading; existential operators bias abductive branching. One expression may mix all three. The agent may evaluate in any order if the result matches the modelled inference. `:-` has no fixed head-to-tail direction.
+
+**FOL reading.** *Comment.* Modes describe how authors read rules, not a mandated engine algorithm.
+
+**Surface.** `:-`, `:%`, `%:`, `%`.
+
+**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication) (Inference modes), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+
+**Example.**
+
+```rpl
+ancestor(?x, ?y) :- parent(?x, ?y)
+```
+
+**Not.** Top-down or bottom-up evaluation is not required at runtime.
+
+---
+
+### rpl.11 — Data operators
+
+**Law.** Arithmetic, comparison (other than `=` / `!=`, which are [`fol`](fol.md)), set operators, temporal operators, and cardinality `|…|` are part of this layer’s term language.
+
+**FOL reading.** *Partial.* Functions and defined predicates on terms. They do not change `fol.6`.
+
+**Surface.** `+ - * /`, `< > <= >=`, `union` `intersect` `difference` `in`, `before` `after` `within` `between`, `|rel(?x)|`.
+
+**Spec.** [rpl.md §5](../../docs/rpl/specification/rpl.md#5-operators).
+
+**Example.**
+
+```rpl
+|locked-ingredient-line(?i, ?q)|
+```
+
+**Not.** `<=` as implication. Implication is `:-` and constraints are `-:`.
+
+---
+
+### rpl.12 — `$json` writes bindings to chat
+
+**Law.** `$json(?x)` is a built-in tool. It writes the raw binding of the lvar `?x` to the chat (the user-visible transcript), not to an external API. The chat receives NDJSON: each line is the bound value itself, one line per binding instance.
+
+**FOL reading.** *Comment.* An oracle with a chat effect. Not a FOL connective.
+
+**Surface.** `$json(?x)` — exactly one lvar argument. The call dispatches only when `?x` is bound.
+
+**Spec.** [rpl.md §14.2](../../docs/rpl/specification/rpl.md#142-built-in-tools), [rpl.md §14.2.1](../../docs/rpl/specification/rpl.md#1421-user-contract-examples-closed-pure-rpl-programs).
+
+**Example.** A `^^` binding map serialises keys as lvars; several bindings yield one NDJSON line each.
+
+```rpl
+user('foo')
+% :- user(?u) ^^ ?b, $json(?b)
+```
+
+```ndjson
+{"?u":"foo"}
+```
+
+A `^` metadata projection uses a `:bindings` array (one object per instance):
+
+```rpl
+user('foo')
+% :- user(?u) ^ ?m, $json(?m)
+```
+
+```ndjson
+{":bindings":[{"?u":"foo"}]}
+```
+
+**Not.** `$json` is not an HTTP API, and not an internal-only debug stream. The chat carries the NDJSON; the trace records completion (`$json(?x) ^ ~ {:tool :json} -: true`).
+
+---
+
+### rpl.13 — Metadata is the agent’s meta space
+
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). Reserved keys include `:memo`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`).
+
+**FOL reading.** *Comment.* Side information on assertions, not Horn literals.
+
+**Surface.** `^:result ?r`, `^^ {?a ?b}`, `^:pred #"rel(?x,?y)"`, `-: ^:can :notify`. In a rule, `rel^label` (or `column^label` for an argument position) names a relation instance carrying meta tag `label`, so several uses of the same relation in one rule stay distinct ([rpl.md §11 — meta tags on relation references](../../docs/rpl/specification/rpl.md#meta-tags-on-relation-references)).
+
+**Spec.** [rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata).
+
+**Example.**
+
+```rpl
+lookup($ref, ?item) :- $fetch($ref) ^:result ?item, ^:pred #"lookup($ref,?item)"
+```
+
+**Not.** `:can` is not populated by the program; the agent infers capability from usage.
+
+The agent infers contents such as `:result`, `:can`, and `:config` from usage, rather than requiring authors to pre-populate them.
+
+A config is a name and a value from that metadata. This is a source of order, not a sequence of steps:
+
+```rpl
+config(?name, ?value) :- true ^:config ?c, ?c ~ [?name, ?value]
+```
+
+When the agent cannot infer what an inferred value would even be — for example, when usage does not determine an entry of `:config` — it asks the user for one. The answer is that value. Asking is how that inference is performed, not a licence to invent a value.

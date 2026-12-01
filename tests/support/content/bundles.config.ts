@@ -1,28 +1,15 @@
 /**
- * Content bundle map only (for `keyof` in types and runtime `content.load`).
+ * Content bundle map only (for `keyof` in types and runtime `content.load`.
  * No imports from `content.ts` to avoid cycles.
  *
  * Instantiations from docs/rpl/language-bootstrap.md:
- *   RPL  = fol + rpl + rpl-source + rpl-runtime + agent
+ *   RPL  = `mck` (front matter pulls fol, rpl, source.rpl, runtime.rpl)
  *   LRPL = RPL set + lrpl
  */
 export const bundles = {
-  basePath: "docs/rpl/bootstrap",
+  basePath: "rpl/layer",
   byLabel: {
-    rplEager: [
-      "fol.md",
-      "rpl.md",
-      "rpl-source.md",
-      "rpl-runtime.md",
-      "agent.md",
-    ],
-    rplLazy: [
-      "fol.md",
-      "rpl.md",
-      "rpl-source.md",
-      "rpl-runtime.md",
-      "agent.md",
-      "lrpl.md",
-    ],
+    rplEager: ["mck.md"],
+    rplLazy: ["mck.md", "lrpl.md"],
   },
 } as const;

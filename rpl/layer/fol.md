@@ -18,7 +18,7 @@ The fragment is first-order logic, restricted. It does not take arbitrary quanti
 
 **Surface.** `true`, `false`.
 
-**Spec.** [rpl.md §2](../specification/rpl.md#2-literals).
+**Spec.** [rpl.md §2](../../docs/rpl/specification/rpl.md#2-literals).
 
 **Example.**
 
@@ -39,7 +39,7 @@ false
 
 **Surface.** `LABEL '(' ARG,* ')'`.
 
-**Spec.** [rpl.md §9](../specification/rpl.md#9-relations).
+**Spec.** [rpl.md §9](../../docs/rpl/specification/rpl.md#9-relations).
 
 **Example.**
 
@@ -59,7 +59,7 @@ parent(?x, ?y)
 
 **Surface.** `A , B`.
 
-**Spec.** [rpl.md §5.5](../specification/rpl.md#55-logical-operators), [rpl.md §10](../specification/rpl.md#10-rules-and-implication).
+**Spec.** [rpl.md §5.5](../../docs/rpl/specification/rpl.md#55-logical-operators), [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication).
 
 **Example.**
 
@@ -79,7 +79,7 @@ parent(?x, ?y), ancestor(?y, ?z)
 
 **Surface.** `A | B`.
 
-**Spec.** [rpl.md §5.5](../specification/rpl.md#55-logical-operators), [rpl.md §10](../specification/rpl.md#10-rules-and-implication).
+**Spec.** [rpl.md §5.5](../../docs/rpl/specification/rpl.md#55-logical-operators), [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication).
 
 **Example.**
 
@@ -87,19 +87,19 @@ parent(?x, ?y), ancestor(?y, ?z)
 parent(?x, ?y) | mentor(?x, ?y)
 ```
 
-**Not.** Which eligible alternative is tried first is not a theorem of `fol`. That is [`agent`](agent.md) plus [`rpl-runtime`](rpl-runtime.md).
+**Not.** Which eligible alternative is tried first is not a theorem of `fol`. That is [`mck`](mck.md) plus [`runtime.rpl`](runtime/rpl.md).
 
 ---
 
-### fol.5 — Negation is written, not classified
+### fol.5 — `not` is negation by absence
 
 **Law.** `not A` is a well-formed operator.
 
-**FOL reading.** *Comment.* [rpl.md §5.5](../specification/rpl.md#55-logical-operators) lists `not`. It does not say classical ¬ versus failure to prove.
+**FOL reading.** *Comment.* [rpl.md §5.5](../../docs/rpl/specification/rpl.md#55-logical-operators) lists `not` as negation by absence (failure to prove). Explicit retraction is `¬A`, sugar for `A -: false` ([rpl.md §12.4](../../docs/rpl/specification/rpl.md#124-trace-retraction)).
 
-**Surface.** `not A`.
+**Surface.** `not A`. `¬A` is retraction ([rpl.md §12.4](../../docs/rpl/specification/rpl.md#124-trace-retraction)), not this operator.
 
-**Spec.** [rpl.md §5.5](../specification/rpl.md#55-logical-operators).
+**Spec.** [rpl.md §5.5](../../docs/rpl/specification/rpl.md#55-logical-operators), [rpl.md §12.4](../../docs/rpl/specification/rpl.md#124-trace-retraction).
 
 **Example.**
 
@@ -119,7 +119,7 @@ not premium-member(?user)
 
 **Surface.** `HEAD :- EXPR`.
 
-**Spec.** [rpl.md §10](../specification/rpl.md#10-rules-and-implication).
+**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication).
 
 **Example.**
 
@@ -128,7 +128,7 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
 ```
 
-**Not.** `:-` is not a procedure call. `<=` is comparison ([rpl.md §5.1](../specification/rpl.md#51-comparison-and-arithmetic)), not implication.
+**Not.** `:-` is not a procedure call. `<=` is comparison ([rpl.md §5.1](../../docs/rpl/specification/rpl.md#51-comparison-and-arithmetic)), not implication.
 
 ---
 
@@ -140,7 +140,7 @@ ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
 
 **Surface.** `?name`, `_`.
 
-**Spec.** [rpl.md §3](../specification/rpl.md#3-variables).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables).
 
 **Example.**
 
@@ -160,7 +160,7 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Surface.** `?x = ?y`, `?x != ?y`.
 
-**Spec.** [rpl.md §5.1](../specification/rpl.md#51-comparison-and-arithmetic).
+**Spec.** [rpl.md §5.1](../../docs/rpl/specification/rpl.md#51-comparison-and-arithmetic).
 
 **Example.**
 
@@ -180,8 +180,8 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Surface.** None.
 
-**Spec.** [theory.md](../theory.md).
+**Spec.** [theory.md](../../docs/rpl/theory.md).
 
 **Example.** The same facts and clauses yield the same `ancestor` tuples for any reader.
 
-**Not.** Retraction, forced choice, and lazy entry are not theorems of `fol`. They appear in [`rpl`](rpl.md), [`lrpl`](lrpl.md), and [`agent`](agent.md).
+**Not.** Retraction, forced choice, and lazy entry are not theorems of `fol`. They appear in [`rpl`](rpl.md), [`lrpl`](lrpl.md), and [`mck`](mck.md).

@@ -52,15 +52,15 @@ LRPL's evaluation model follows **Bloom** (Hellerstein, Alvaro, et al.) and the
 implementation **if and only if** it is monotonic. Work such as *Keeping CALM:
 When Distributed Consistency Is Easy* (2019/2020) extends the story. The
 relational core is monotonic — facts accumulate, memos narrow, the trace grows.
-Non-monotonic operations are the coordination points where agent judgment is
-required:
+Non-monotonic operations are the coordination points where the
+[`mck`](../../rpl/layer/mck.md) layer applies:
 
 ```
 Monotonic:
   relational derivation, constraint accumulation,
   memo narrowing, trace growth
 
-Non-monotonic (agent judgment required):
+Non-monotonic (mck coordination):
   memo disjunct retraction, constraint conflict resolution,
   lazy expression entry, goal selection under ambiguity,
   non-monotonic schema change, forced lvar realisation
@@ -68,14 +68,13 @@ Non-monotonic (agent judgment required):
 
 ---
 
-## Layers (formal and agent)
+## Layers (formal and mck)
 
 The following is taken from the base runtime section of the RPL specification.
 
 ```
 Formal layer     rules, constraints, abductives, quiescence, dispatch
-Agent layer      interpretation, ambiguity, non-monotonic change, planning,
-                 error recovery
+McK layer        cognitive anchors; coordination at non-monotonic steps
 ```
 
 ---

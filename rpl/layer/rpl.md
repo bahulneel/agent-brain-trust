@@ -321,7 +321,7 @@ user('foo')
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 
-**Surface.** `^:result ?r`, `^^ {?a ?b}`, `^:pred #"rel(?x,?y)"`, `-: ^:can :notify`.
+**Surface.** `^:result ?r`, `^^ {?a ?b}`, `^:pred #"rel(?x,?y)"`, `-: ^:can :notify`. In a rule, `rel^label` (or `column^label` for an argument position) names a relation instance carrying meta tag `label`, so several uses of the same relation in one rule stay distinct ([rpl.md §11 — meta tags on relation references](../../docs/rpl/specification/rpl.md#meta-tags-on-relation-references)).
 
 **Spec.** [rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata).
 

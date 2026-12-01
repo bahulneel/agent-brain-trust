@@ -645,6 +645,20 @@ clause ^:bindings {?a "val1", ?c "val2"}  -- same reading
 -- same reading (single-slot binding pattern)
 ```
 
+### Meta tags on relation references {#meta-tags-on-relation-references}
+
+Writing `rel^label` (or `column^label` when naming an argument position) refers
+to an instance of a relation that carries the meta tag `label`. The purpose is to
+tell apart several uses of the same relation in one rule. Once a fact instance is
+bound to a tag in a rule, that same instance cannot bind to another tag in the same
+rule, so differently tagged uses are always distinct facts.
+
+```rpl
+grandparent(?x, ?z) :- parent^up(?x, ?y), parent^down(?y, ?z)
+```
+
+The same reading applies when a heading or prose materialises tagged calls.
+
 The same **bindings** shapes attach when a **goal head** lists capture arguments
 on the tail (§15.1).
 
@@ -1298,8 +1312,7 @@ Example of what the surface language allows:
 ## 17. Source Format
 
 RPL is written in **Markdown**. Every heading that carries a **signature** in one
-of the three namespaces is an RPL definition. Plain headings without a
-signature are ignored.
+of the three namespaces is an RPL definition. A section **may** define a relation if its heading is a noun or noun phrase, and its body refers to _lvars_; otherwise it provides contextual information about the domain, or about a sub-domain if it has sections of its own.
 
 **Materialising prose** — Implementations may treat **free text** as latent RPL
 until it is **first read**: on that encounter, the agent (or tooling) **projects**
@@ -1311,6 +1324,11 @@ cleanly; explicit relational syntax is recommended when authors want portable,
 reviewable precision.
 
 ### 17.1 Heading Forms
+
+A heading containing ` - ` (space, hyphen, space) always implies a rule of some kind.
+
+Tagged relation references in materialised source (`rel^label`, `column^label`) are
+specified in [§11](#meta-tags-on-relation-references).
 
 **Head-only:**
 

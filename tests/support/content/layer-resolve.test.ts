@@ -23,12 +23,16 @@ describe("layer-resolve", () => {
       rpl: true,
       source: true,
       runtime: true,
+      modal: "modal.md",
+      lrpl: "lrpl.md",
     });
     expect(resolveLayerManifest(RPL_ROOT, manifest!)).toEqual([
       "fol.md",
       "rpl.md",
       "source/rpl.md",
       "runtime/rpl.md",
+      "lrpl.md",
+      "modal.md",
     ]);
   });
 
@@ -41,7 +45,9 @@ describe("layer-resolve", () => {
       "rpl.md",
       "source/rpl.md",
       "runtime/rpl.md",
+      "lrpl.md",
       "mck.md",
+      "modal.md",
     ]);
   });
 });

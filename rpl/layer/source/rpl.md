@@ -1,6 +1,6 @@
 # Layer `source.rpl`
 
-**Provides.** How a Markdown document denotes an RPL program. A **practice** is such a file whose goal is to extend the program with its own names and rules; the file is the namespace, cited as `robot.md#at` ([rpl.md §17.8](../../../docs/rpl/specification/rpl.md#178-practice)).
+**Provides.** How a Markdown document denotes an RPL program. A **practice** is such a file whose goal is to extend the program with its own names and rules; the file is the namespace, cited as `robot.md#at` ([rpl.md §17.8](../../../docs/rpl/specification/rpl.md#178-practice)). A section **may** define a relation if its heading is a noun or noun phrase, and its body refers to _lvars_; otherwise it provides contextual information about the domain, or about a sub-domain if it has sections of its own ([rpl.md §17](../../../docs/rpl/specification/rpl.md#17-source-format)).
 
 **Depends on.** [`rpl`](../rpl.md).
 
@@ -15,6 +15,8 @@
 **FOL reading.** *Comment.* Notation for writing the same sentences as `rpl`.
 
 **Surface.**
+
+A heading containing ` - ` (space, hyphen, space) always implies a rule of some kind.
 
 ```
 # Human Title - rel(?arg)

@@ -59,6 +59,14 @@ This logic governs **materialization and synchronization** of expressions. It in
 **Assertion.** The **Log** is **assertion**: recording in the log is asserting what
 occurred. **`:%`** on the head side materialises that assertion ([§2.1](#21-the-four-operational-modes)).
 
+**Canonical log entries.** A [canonical trace entry in the Log](rpl.md#123-trace-format)
+has shape `op SEP meta SEP sentence`. In surface RPL that is equivalently
+**`op ^ meta :% sentence`**, using metadata `^` ([rpl.md §11](rpl.md#11-metadata))
+and existential head `:%`. When existential logic is in use, the entry recorded in
+the Log is strictly **`true :% F`** (transacting *F*, asserting it holds) or
+**`false :% F`** (transacting *¬F*, asserting it is no longer true). Retractions
+are **new** append-only entries, not in-place edits to memory.
+
 ### 2.1 The Four Operational Modes
 
 By decomposing canonical forms into existential components, we find four core states.
@@ -67,7 +75,7 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 | Mode         | Syntax         | Concept             | Description                                               |
 |--------------|---------------|---------------------|-----------------------------------------------------------|
 | The Log      | `:% A` (`true :% A`) | Assertion     | Permanent history—what was asserted to have occurred      |
-| The Impulse  | `A :% true`   | Transient Trigger   | Immediate—lasts until the next quiescence                 |
+| The Impulse  | `A %: false`  | Transient Trigger   | Immediate—lasts until the next quiescence                 |
 | Consistency  | `true %: A`   | Structural Invariant| Hard constraint—logic is invalid if it contradicts A      |
 | Eventually   | `A %: true`   | Liveness Promise    | Pending—obligation until A is met                         |
 
@@ -76,7 +84,7 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 - **The Log** (`:% BlackSwan`, i.e. `true :% BlackSwan`):  
   Grounded assertion. We found a black swan—it’s part of permanent history.
 
-- **The Impulse** (`BlackSwan :% true`):  
+- **The Impulse** (`BlackSwan %: false`):  
   Momentary sighting. Immediate effect; not necessarily a permanent law.
 
 - **Consistency** (`true %: BlackSwan`):  
@@ -87,7 +95,7 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 
 ### 2.3 Reasoning: The Self-Cleaning Trace
 
-The **Impulse** is the key innovation. Using `A :% true` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
+The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. Empty operand positions default to **`true`** ([§1.1.1](#111-implicit-true)): a persistent **`F`** expands to **`true :% F %: true`**; an impulse that does not survive past quiescence therefore carries **`false`** on the tail (**`F %: false`**). When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
 
 ---
 
@@ -236,7 +244,7 @@ relation would serve the same structural role.
 combine, `:pred` signposts schema without treating an ungrounded call as fact:
 
 ```rpl
-rel(?a, ?b) :% true ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- ~ sketch-dsl(?a, ?b) ~: true
+rel(?a, ?b) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl %: false :- ~ sketch-dsl(?a, ?b) ~: true
 ```
 
 Here `:pred` records that `rel(?a,?b)` is the intended predicate shape; `~:`
@@ -253,7 +261,7 @@ These logics can be used separately or combined—yielding a "physics of informa
 ### 5.1 Composing the Impulse and the Mode
 
 - **Filtered Impulse**:  
-  `(A ~: B) :% true`  
+  `(A ~: B) %: false`  
   *Analogy*: Impulse to see a black swan under "Scientific Discovery" mode—triggers only if fact matches modal proof.
 
 - **Modal Log**:  
@@ -271,7 +279,7 @@ These logics can be used separately or combined—yielding a "physics of informa
 With existential anchors, precise assertions arise:
 
 - `true %: (BlackSwan ~: :Protected)` — Any found swan must be viewed as protected.
-- `(BlackSwan :~ :Mutation) :% true` — Immediate impulse: black swan is identified since the "Mutation" mode is seen.
+- `(BlackSwan :~ :Mutation) %: false` — Immediate impulse: black swan is identified since the "Mutation" mode is seen.
 
 ### 5.3 Interpretive with existential and modal
 
@@ -282,7 +290,7 @@ With existential anchors, precise assertions arise:
   `Sql(A) %: true` — same as **`(A @: sql) %: true`**; liveness until the **Sql** interpretation is satisfiable alongside existential quiescence.
 
 - **Impulse under a language:**  
-  `Foaf(Fact) :% true` — same as **`(fact @: foaf) :% true`**; transient **Foaf** interpretation without forcing the inner graph to be asserted as base RPL truth.
+  `Foaf(Fact) %: false` — same as **`(fact @: foaf) %: false`**; transient **Foaf** interpretation without forcing the inner graph to be asserted as base RPL truth.
 
 ---
 
@@ -300,11 +308,11 @@ This enables "reasoning machinery" that manages truth, temporal presence, modes,
 ### 6.1 The Teleological Modal Impulse
 
 **Form:**  
-`(A ~: B) :% true -: C`
+`(A ~: B) %: false -: C`
 
 Combine existential impulse, modal projection, and base relation.
 
-*Analogy*: Impulse to see black swan under "Discovery" mode `(BlackSwan ~: :Discovery :% true)`. If so, triggers `-: :UpdateLog`.
+*Analogy*: Impulse to see black swan under "Discovery" mode `(BlackSwan ~: :Discovery %: false)`. If so, triggers `-: :UpdateLog`.
 
 *Meaning*: The log is updated only for transient sightings that satisfy the modal goal and any interpretive side condition; the impulse fades, but the consequence remains.
 

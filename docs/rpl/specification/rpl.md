@@ -772,8 +772,27 @@ To relate trace keys to lvars (e.g. `?g` / `?d`), bind the map and match it (§6
 editing-goal(?g) ^^ ?b, ?b ~ {g ?g, d ?d} -: true
 ```
 
-Ordering in the trace log is **significant** — each trace holds from introduction
-onward; later traces build on earlier ones.
+The **Log** is the ordered **history of state** (**memory**): the append-only
+sequence of grounded traces and retractions the runtime treats as established
+fact. Ordering in the trace log is **significant** — each entry holds from
+introduction onward; later entries build on earlier ones ([§12.5](#125-traces-as-relations)).
+
+**Canonical trace entry.** Each append to the Log is one **canonical trace
+entry** (a **log entry**) with three fields:
+
+```
+op SEP meta SEP sentence
+```
+
+**SEP** separates the fields (the delimiter is protocol-specific; the shape is
+normative). **`op`** is **`true`** (assert the sentence holds) or **`false`**
+(assert the sentence is no longer true — a retraction). **`meta`** carries
+provenance and binding metadata ([§11](#11-metadata)). **`sentence`** is any RPL
+sentence.
+
+Most additional-logic operators apply to **sentences** inside the logic, not to
+this envelope. A single canonical trace format keeps logs consistent regardless of
+which additional logics are in play ([logics.md §2](logics.md#2-additional-logic-a-existential)).
 
 ### 12.4 Trace Retraction
 
@@ -790,7 +809,7 @@ must be correlated with lvars.)
 hall to the kitchen is an event; the previous location is retracted:
 
 ```
-move(:robot, :kitchen) :% true
+move(:robot, :kitchen) %: false
 ¬at(:robot, :hall)
 at(:robot, :kitchen)
 ```
@@ -804,9 +823,10 @@ Traces are queryable as ordinary relations. A future protocol can reason over
 prior traces without separate persistence machinery.
 
 A **later stratum** — the next **turn**, **session**, or **document handoff** —
-does **not** restart from an empty store. It treats the **prior trace** as
-**ground**: established facts, satisfied goals, and provenance from earlier strata
-remain relations the new stratum may extend or retract under the rules above
+does **not** restart from an empty store. It treats the **prior Log** — the
+ordered history built from canonical trace entries ([§12.3](#123-trace-format)) —
+as **ground**: established facts, satisfied goals, and provenance from earlier
+strata remain relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
 
 ---

@@ -41,7 +41,7 @@ locked-ingredient-line($ingredient, $qtyNote)
 **Example.**
 
 ```rpl
-outer(?r, ?y) :- ... -: ?r -: inner(?x)
+outer(?r, ?y) :- ... -: (?r -: inner(?x))
 ```
 
 **Not.** An lvar in callee position is still ill-formed.
@@ -235,7 +235,7 @@ pairing($id)              -- $id is produced by this relation
 %needs-edit(?d) :- edit-brief(?d, ?g) ; @when(?g != "unknown")
 ```
 
-**Not.** Nested `HEAD :- HEAD :- TAIL` is a permitted idiom, not the execution model ([rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication)).
+**Not.** Nested `HEAD :- (HEAD :- TAIL)` is a permitted idiom, not the execution model ([rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication)).
 
 ---
 

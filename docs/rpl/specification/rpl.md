@@ -112,7 +112,7 @@ values and forms, not how an engine **schedules** work.
 head and pin its shape with a **constraint** (§12):
 
 ```rpl
-outer(?r, ?y) :- ... -: ?r -: inner(?x)
+outer(?r, ?y) :- ... -: (?r -: inner(?x))
 ```
 
 That is equivalent (up to unification) to `outer(inner(?x), ?y)` for the same
@@ -284,14 +284,14 @@ From highest to lowest:
 8.  Logical          , (conjunction)
 9.  Logical          | (disjunction)
 10. Metadata         ^  ^^
-11. Existential      :%  %:
+11. Paired           :%  %:  :~  ~:  :@  @:
 12. Rule             :-  -:
 ```
 
-**`^` vs `%:`** — Precedence ranks **`^`** above **`%:`** / **`:%`** above
-**`:-`** / **`-:`**, so **`(op ^ meta) :% sentence`** needs no extra parentheses
-around the metadata attachment. Parenthesize an impulse nucleus when metadata
-must attach to the impulse rather than to **`false`**:
+**`^` vs `%:`** — Precedence ranks **`^`** above **`:%`** / **`%:`** / **`:~`** /
+**`~:`** / **`:@`** / **`@:`** above **`:-`** / **`-:`**, so **`op ^ meta :% sentence`**
+needs no extra parentheses around the metadata attachment. Parenthesize an impulse
+nucleus when metadata must attach to the impulse rather than to **`false`**:
 
 ```
 (rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- …
@@ -514,14 +514,22 @@ Rules combine **heads** and **tails** with `:-`. A **sentence** may be:
 - optionally followed by `;` **abductives** (§16) and/or `-:` **constraints** (§12).
 
 ```
-RULE       = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?
+RULE        = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?
 NESTED-RULE = HEAD ':-' '(' RULE ')'
-EXPR       = TAIL | HEAD ':-' EXPR | '(' EXPR ')' [ '^' VAR ]?
-HEAD       = EXPR
-TAIL       = CLAUSE | CLAUSE ',' TAIL | '(' TAIL ')' [ '^' VAR ]?
+EXPR        = HEAD
+            | EXPR ':-' HEAD
+            | EXPR ':%' HEAD
+            | EXPR '%:' HEAD
+            | EXPR ':~' HEAD
+            | EXPR '~:' HEAD
+            | EXPR ':@' HEAD
+            | EXPR '@:' HEAD
+HEAD        = TAIL | '(' EXPR ')' [ '^' VAR ]*
+CONSTRAINT  = TAIL | '(' CONSTRAINT ')' | '(' EXPR '-:' CONSTRAINT ')'
+TAIL        = CLAUSE | CLAUSE ',' TAIL | '(' TAIL ')' [ '^' VAR ]?
 ```
 
-**Head shape** — **`HEAD`** is any **`EXPR`**: a relation call alone (`rel(?x)`)
+**Head shape** — **`HEAD`** is a **`TAIL`** or a parenthesized **`EXPR`**. A relation call alone (`rel(?x)`)
 is a rule head; a bare lvar alone (`?x`) is a value with no standalone rule
 meaning until composed in a larger statement. Validity is determined by how the
 **whole** sentence is read, not by restricting heads to relation, goal, or tool
@@ -542,7 +550,7 @@ is an atom optionally annotated with `^` / `^^` (§11), **`LVAR '=' ASYNC-ATOM`*
 with the same optional annotations (async bind sugar, §13), or a parenthesised
 expression with optional metadata (see Appendix `CLAUSE`).
 
-**Double implication** — `HEAD :- HEAD :- TAIL` is **allowed**. It can express
+**Double implication** — `HEAD :- (HEAD :- TAIL)` is **allowed**. It can express
 **nested** or **method-shaped** decompositions (sometimes compared to HTN). That
 shape is **one permitted idiom**, not **the** runtime model: nothing requires
 hierarchical task networks, and planning stays agent-chosen (§18.3, §16.6).
@@ -799,6 +807,8 @@ traces build on earlier ones.
 op SEP meta SEP sentence
 ```
 
+**`SEP`** is a field separator (not an RPL token) separating the three fields of a trace entry.
+
 **`op`** is **`true`** (asserting the sentence holds) or **`false`** (asserting
 the sentence is no longer true / retracted). **`meta`** carries
 provenance/metadata ([§11](#11-metadata)). **`sentence`** is any RPL sentence.
@@ -847,7 +857,7 @@ Traces are queryable as ordinary relations. A future protocol can reason over
 prior traces without separate persistence machinery.
 
 A **later stratum** — the next **turn**, **session**, or **document handoff** —
-does **not** restart from an empty store. It treats the **prior trace** as
+does **not** restart from an empty store. It treats the **prior trace** (the Log of [§12.3](#123-trace-format)) as
 **ground**: established facts, satisfied goals, and provenance from earlier strata
 remain relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
@@ -1346,8 +1356,8 @@ HTN is a **familiar analogy**, not a **required** semantics.
 Example of what the surface language allows:
 
 ```
-%task(?a) :- method-one(?a) :- tail-one(?a) ; @when(!%task, precondition-one(?a))
-%task(?a) :- method-two(?a) :- tail-two(?a) ; @when(!%task, precondition-two(?a))
+%task(?a) :- (method-one(?a) :- tail-one(?a)) ; @when(!%task, precondition-one(?a))
+%task(?a) :- (method-two(?a) :- tail-two(?a)) ; @when(!%task, precondition-two(?a))
 ```
 
 ---
@@ -1632,11 +1642,14 @@ SENTENCE        = RULE | EXPR | NESTED-RULE
 
 RULE            = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?
 NESTED-RULE     = HEAD ':-' '(' RULE ')'
-EXPR            = TAIL
-                | HEAD ':-' EXPR
-                | EXPR ':%' EXPR
-                | EXPR '%:' EXPR
-                | '(' EXPR ')' [ '^' VAR ]?
+EXPR            = HEAD
+                | EXPR ':-' HEAD
+                | EXPR ':%' HEAD
+                | EXPR '%:' HEAD
+                | EXPR ':~' HEAD
+                | EXPR '~:' HEAD
+                | EXPR ':@' HEAD
+                | EXPR '@:' HEAD
 
 ABDUCTIVE       = WHEN-ACT
                 | CHOOSE-ACT
@@ -1651,8 +1664,8 @@ DISTINCT-ACT    = '@distinct' '(' BINDING ',' TAIL ')'
 EACH-ACT        = '@each' '(' BINDING ')'
 FOR-ACT         = '@for' '(' BINDING ',' TAIL ',' STEP ')'
 
-CONSTRAINT      = TAIL
-HEAD            = EXPR
+CONSTRAINT      = TAIL | '(' CONSTRAINT ')' | '(' EXPR '-:' CONSTRAINT ')'
+HEAD            = TAIL | '(' EXPR ')' [ '^' VAR ]*
 TAIL            = CLAUSE
                 | CLAUSE ',' TAIL
                 | '(' TAIL ')' [ '^' VAR ]?
@@ -1737,11 +1750,11 @@ when it is a surface relation call, a bare lvar (value reading), **`#?x`**, or
 **Paired logic arrows** — **`:-`/`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and
 **`:@`/`@:`** are **left-associative** ([§5.6](#56-operator-precedence)).
 **`A :- B -: C`** parses as **`(A :- B) -: C`**; **`true :% A %: true`** parses
-as **`(true :% A) %: true`**. **`:%`** and **`%:`** are the **`EXPR`**
-alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
+as **`(true :% A) %: true`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
+left-recursive **`EXPR`** alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
-call. **`HEAD`** is any **`EXPR`** (§10); relation and goal forms are §9 and §15.
+call. **`HEAD`** is a **`TAIL`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.
 
 **Reserved goal label** — `%fail` is a reserved built-in goal label. The fixed
 form is `%fail(?reason, ?explanation)` (§15.7).

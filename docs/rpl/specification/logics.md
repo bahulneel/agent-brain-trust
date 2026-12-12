@@ -97,7 +97,7 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 
 ### 2.3 Reasoning: The Self-Cleaning Trace
 
-The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. **Persistence** is [§1.1.1](#111-implicit-true); an impulse uses a **false tail** (`… %: false`) and is ephemeral—gone at quiescence. When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
+The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. Assuming `true` on an omitted side ([§1.1.1](#111-implicit-true)) gives **persistence**, while an impulse uses a **false tail** (`… %: false`) and is ephemeral—gone at quiescence. When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
 
 ---
 
@@ -212,7 +212,7 @@ an interpretive reader for **each** language the run can supply, then splice tho
 definitions into one asserted block:
 
 ```rpl
-:% #&[& ?reader] :- ?reader = #"{?lang}(~ rel(?a, ?b)) :@ _prose" :- ?lang = $generate('available languages') ; @each(?lang)
+:% #&[& ?reader] :- (?reader = #"{?lang}(~ rel(?a, ?b)) :@ _prose" :- ?lang = $generate('available languages')) ; @each(?lang)
 ```
 
 Reading this form in order:
@@ -314,7 +314,7 @@ This enables "reasoning machinery" that manages truth, temporal presence, modes,
 
 Combine existential impulse, modal projection, and base relation.
 
-*Analogy*: Impulse to see black swan under "Discovery" mode `(BlackSwan ~: :Discovery %: false)`. If so, triggers `-: :UpdateLog`.
+*Analogy*: Impulse to see black swan under "Discovery" mode `(BlackSwan ~: :Discovery) %: false`. If so, triggers `-: :UpdateLog`.
 
 *Meaning*: The log is updated only for transient sightings that satisfy the modal goal and any interpretive side condition; the impulse fades, but the consequence remains.
 

@@ -10,14 +10,14 @@
 
 ### existential.1 — Head `:%` and tail `%:`
 
-**Law.** Empty operand sides read as `true` ([logics.md §1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true)). The Log is **assertion**—`:%` records what was asserted. [rpl.md §12.3](../../docs/rpl/specification/rpl.md#123-trace-format) defines the base trace envelope as **`op SEP meta SEP sentence`**; with this layer active that is written **`op ^ meta :% sentence`** (empty **`meta`** elided). Log appends: **`true ^ meta :% A`** / **`false ^ meta :% A`**. Four modes:
+**Law.** Assuming `true` when either side is omitted is a feature of the arrows ([logics.md §1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true)). The Log is **assertion**—`:%` records what was asserted. [rpl.md §12.3](../../docs/rpl/specification/rpl.md#123-trace-format) defines the base trace envelope as **`op SEP meta SEP sentence`**, written **`op ^ meta :% sentence`** when this layer is active (empty **`meta`** elided). Canonical log entries: **`true ^ meta :% A`** / **`false ^ meta :% A`**. Four modes:
 
 | Mode | Surface | Reading |
 | --- | --- | --- |
 | Log | `true :% A` / `false :% A` | Permanent assertion or retraction |
 | Impulse | `A %: false` | Transient until next quiescence |
 | Consistency | `true %: A` | Structural invariant |
-| Eventually | `A %: true` | Pending until A holds (omitted head assumes `true` → `true :% A %: true` by [§1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true); not a Log append) |
+| Eventually | `A %: true` | Pending until A holds |
 
 **FOL reading.** *Comment.* Not Horn. An additional logic over `rpl` sentences.
 

@@ -207,8 +207,8 @@ plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
 ```
 :-   rule implication (HEAD :- TAIL)       §10
 -:   constraint (… -: CONSTRAINT)          §12
-:%   existential head (Log: true/false :% A)  logics.md §2
-%:   existential tail (Impulse, Consistency, Eventually)  logics.md §2
+:%   Log (`true :% A`, `false :% A`)          logics.md §2
+%:   Impulse (`A %: false`), Consistency (`true %: A`), Eventually (`A %: true`)  logics.md §2
 :~   modal possibility                     logics.md §3
 ~:   modal necessity                       logics.md §3
 :@   interpretive define (language)        logics.md §4
@@ -283,8 +283,8 @@ From highest to lowest:
 7.  Logical          not  ¬
 8.  Logical          , (conjunction)
 9.  Logical          | (disjunction)
-10. Metadata         ^  ^^  (binds to the sentence to its left; §11)
-11. Existential      %:  :%  ([logics.md §2](logics.md#2-additional-logic-a-existential))
+10. Metadata         ^  ^^
+11. Existential      :%  %:
 12. Rule             :-  -:
 ```
 
@@ -296,6 +296,11 @@ must attach to the impulse rather than to **`false`**:
 ```
 (rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- …
 ```
+
+**Left-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
+**`:~`/`~:`**, **`:@`/`@:`**) are **left-associative**, so **`A :- B -: C`**
+parses as **`(A :- B) -: C`** and **`true :% A %: true`** parses as
+**`(true :% A) %: true`**.
 
 Use parentheses to override.
 
@@ -784,31 +789,26 @@ To relate trace keys to lvars (e.g. `?g` / `?d`), bind the map and match it (§6
 editing-goal(?g) ^^ ?b, ?b ~ {g ?g, d ?d} -: true
 ```
 
-The **Log** is the ordered **history of state** (**memory**): the append-only
-sequence of grounded traces and retractions the runtime treats as established
-fact. Ordering in the trace log is **significant** — each entry holds from
-introduction onward; later entries build on earlier ones ([§12.5](#125-traces-as-relations)).
+The **Log** is the ordered **history of state** (**memory**). Ordering in the
+trace log is **significant** — each trace holds from introduction onward; later
+traces build on earlier ones.
 
-**Canonical trace entry.** Each append to the Log is one **canonical trace
-entry** (a **log entry**) with three fields:
+**Canonical trace / log entry:**
 
 ```
 op SEP meta SEP sentence
 ```
 
-**SEP** separates the fields (the delimiter is protocol-specific; the shape is
-normative). **`op`** is **`true`** (assert the sentence holds) or **`false`**
-(assert the sentence is no longer true — a retraction). **`meta`** carries
-provenance and binding metadata ([§11](#11-metadata)). **`sentence`** is any RPL
-sentence.
+**`op`** is **`true`** (asserting the sentence holds) or **`false`** (asserting
+the sentence is no longer true / retracted). **`meta`** carries
+provenance/metadata ([§11](#11-metadata)). **`sentence`** is any RPL sentence.
 
-Most additional-logic operators apply to **sentences** inside the logic, not to
-this envelope. A single canonical trace format keeps logs consistent regardless of
-which additional logics are in play ([logics.md §2](logics.md#2-additional-logic-a-existential)).
+Most additional-logic operators apply to sentences inside the logic rather than
+the log envelope, so a single canonical trace format keeps logs consistent
+regardless of which additional logics are in play
+([logics.md §2](logics.md#2-additional-logic-a-existential)).
 
-**Grounded traces.** Fully grounded constraints in this section use **`S ^^ M -:
-OP`**. Each maps to one canonical log entry (existential surface
-**`OP ^ M :% S`**, [logics.md §2](logics.md#2-additional-logic-a-existential)):
+A grounded trace maps to that entry:
 
 ```
 S ^^ M -: true   →   true SEP M SEP S
@@ -835,10 +835,8 @@ move(:robot, :kitchen) %: false
 at(:robot, :kitchen)
 ```
 
-**`move(:robot, :kitchen) %: false`** is an **Impulse** (transient until
-quiescence); **`¬at(:robot, :hall)`** is the **retraction** of the prior
-location (logged canonically as **`false ^ meta :% at(:robot, :hall)`** when
-grounded). **`at(:robot, :kitchen)`** asserts the new location.
+`move(:robot, :kitchen) %: false` is the impulse (evaporates at quiescence) and
+`¬at(:robot, :hall)` is the retraction.
 
 `¬` is explicit negation: a stated retraction, recorded in the trace log. `not`
 (§5.5) is negation by absence (failure to prove).
@@ -849,10 +847,9 @@ Traces are queryable as ordinary relations. A future protocol can reason over
 prior traces without separate persistence machinery.
 
 A **later stratum** — the next **turn**, **session**, or **document handoff** —
-does **not** restart from an empty store. It treats the **prior Log** — the
-ordered history built from canonical trace entries ([§12.3](#123-trace-format)) —
-as **ground**: established facts, satisfied goals, and provenance from earlier
-strata remain relations the new stratum may extend or retract under the rules above
+does **not** restart from an empty store. It treats the **prior trace** as
+**ground**: established facts, satisfied goals, and provenance from earlier strata
+remain relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
 
 ---
@@ -1737,10 +1734,11 @@ ARG             = VAR | LITERAL | COLLECTION | '_' | RELATION
 when it is a surface relation call, a bare lvar (value reading), **`#?x`**, or
 **`#&`** at a collection splice site (syntax reading, §3; precedence §5.7).
 
-**Existential connectives** — **`:%`** and **`%:`** appear in **`EXPR`** above
-([§5.6](#56-operator-precedence); [logics.md §2](logics.md#2-additional-logic-a-existential)).
-They are **left-associative**, so **`true :% A %: true`** parses as
-**`(true :% A) %: true`**.
+**Paired logic arrows** — **`:-`/`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and
+**`:@`/`@:`** are **left-associative** ([§5.6](#56-operator-precedence)).
+**`A :- B -: C`** parses as **`(A :- B) -: C`**; **`true :% A %: true`** parses
+as **`(true :% A) %: true`**. **`:%`** and **`%:`** are the **`EXPR`**
+alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
 call. **`HEAD`** is any **`EXPR`** (§10); relation and goal forms are §9 and §15.

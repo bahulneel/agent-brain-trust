@@ -23,11 +23,10 @@ The composition `true :- expr -: true` anchors the expression at both ends: as a
 Assuming **`true`** when either side of a paired connective is omitted is a
 feature of the arrows. It only matters when reasoning in a logic, and exists so
 that what would otherwise be a gap has a definite meaning—avoiding three
-interpretations for every sentence. Thus **`A %: true`** assumes **`true`** on
-the omitted head, giving **`true :% A %: true`**.
+interpretations for every sentence.
 
-Examples: standalone **`expr`** → **`true :- expr -: true`**; **`:- expr -:`**
-with no constraint → **`expr -: true`**; **`:% A`** → **`true :% A`**.
+Examples: **`:- expr -:`** with no constraint → **`expr -: true`**; **`:% A`** →
+**`true :% A`**.
 
 ### 1.2 Fact vs. Proof
 
@@ -63,14 +62,12 @@ This logic governs **materialization and synchronization** of expressions. It in
 occurred. **`:%`** on the head side materialises that assertion ([§2.1](#21-the-four-operational-modes)).
 
 **Canonical log entries.** A [canonical trace entry in the Log](rpl.md#123-trace-format)
-has shape `op SEP meta SEP sentence`. When the existential layer is active, that
-envelope is written **`op ^ meta :% sentence`**, using metadata `^`
-([rpl.md §11](rpl.md#11-metadata)) and head `:%` (empty **`meta`** may be elided).
-**`true ^ meta :% F`** asserts **`F`**, and **`false ^ meta :% F`** asserts
-**`¬F`** (equivalent to retracting **`F`**). A grounded retraction
-**`F -: false`** (including **`S ^^ M -: false`**, [rpl.md §12.3](rpl.md#123-trace-format))
-is recorded in the Log as **`false ^ meta :% F`**—one canonical write per
-retraction. Entries are **new** append-only records, not in-place edits to memory.
+(`op SEP meta SEP sentence`) is **`op ^ meta :% sentence`** in existential logic,
+using `^` metadata ([rpl.md §11](rpl.md#11-metadata)) and `:%` (empty **`meta`**
+elided). **`true ^ meta :% F`** asserts **`F`**, and **`false ^ meta :% F`**
+asserts **`¬F`** (equivalent to retracting **`F`**). A retraction **`F -: false`**
+logs as **`false ^ meta :% F`** — one canonical Log writing for retraction,
+preserving the append-only log nature of memory.
 
 ### 2.1 The Four Operational Modes
 
@@ -80,15 +77,9 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 | Mode         | Syntax                          | Concept              | Description                                                |
 |--------------|---------------------------------|----------------------|------------------------------------------------------------|
 | The Log      | `true :% A` / `false :% A`      | Assertion            | Permanent history—assertion or retraction in the Log       |
-| The Impulse  | `A %: false`                    | Transient trigger    | Immediate—lasts until the next quiescence                  |
-| Consistency  | `true %: A`                     | Structural invariant | Hard constraint—logic is invalid if it contradicts A       |
-| Eventually   | `A %: true`                     | Liveness promise     | Pending—obligation until A is met                          |
-
-**Eventually and implicit `true`.** **`A %: true`** assumes **`true`** on the
-omitted head ([§1.1.1](#111-implicit-true)), giving **`true :% A %: true`**. That
-reading is **intentional**—it is not a Log append and does not collide with
-**`true :% A`** recorded in memory; liveness obligations live in the constraint
-store until satisfied or retracted.
+| The Impulse  | `A %: false`                    | Transient Trigger    | Immediate—lasts until the next quiescence                  |
+| Consistency  | `true %: A`                     | Structural Invariant | Hard constraint—logic is invalid if it contradicts A       |
+| Eventually   | `A %: true`                     | Liveness Promise     | Pending—obligation until A is met                          |
 
 ### 2.2 Analogy: The Lifecycle of the Swan
 
@@ -106,7 +97,7 @@ store until satisfied or retracted.
 
 ### 2.3 Reasoning: The Self-Cleaning Trace
 
-The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. **`true :% … %: true`** is **persistence** ([§1.1.1](#111-implicit-true)); an impulse uses a **false tail** (**`… %: false`**) and is ephemeral—gone at quiescence. When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
+The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. **Persistence** is [§1.1.1](#111-implicit-true); an impulse uses a **false tail** (`… %: false`) and is ephemeral—gone at quiescence. When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
 
 ---
 

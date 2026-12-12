@@ -16,7 +16,7 @@ Before an lvar is bound, the agent records candidate worlds as a constraint memo
 - `?x ^ {:memo DNF-EXPR}`
 - `?x ^:memo ?dnf`
 - `DNF-EXPR = DNF-CONJ | DNF-CONJ '|' DNF-EXPR`
-- `DNF-CONJ = '(' TAIL ')'`
+- `DNF-CONJ = '(' BODY ')'`
 
 **Purpose**:
 - Defer binding while the constraint space is large.

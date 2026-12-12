@@ -459,7 +459,7 @@ Without `.` or `&`, pattern forms are as in §4:
 embed relation calls. **If** you need to collect every answer of a
 relation into a list or set **value**, do it in the **head** of an implication
 that uses destructuring (`&`), not by “inlining” the relation inside `[` … `]`
-or `#` `{` … `}` in the tail. This is a **grammar-level** requirement for that
+or `#` `{` … `}` in the body. This is a **grammar-level** requirement for that
 pattern, **not** a stylistic mandate for every rule head:
 
 ```
@@ -514,18 +514,20 @@ Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 - optionally followed by `;` **abductives** (§16) and/or `-:` **TAIL** (§12).
 
 ```
-RULE        = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+RULE        = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
 NESTED-RULE = HEAD ':-' '(' RULE ')'
 EXPR        = LOGIC-EXPR
             | EXPR ':-' LOGIC-EXPR
 LOGIC-EXPR  = HEAD
+            | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
             | LOGIC-EXPR ':%' HEAD
             | LOGIC-EXPR '%:' HEAD
             | LOGIC-EXPR ':~' HEAD
             | LOGIC-EXPR '~:' HEAD
             | LOGIC-EXPR ':@' HEAD
             | LOGIC-EXPR '@:' HEAD
-HEAD        = BODY | '(' EXPR ')' [ '^' VAR ]*
+HEAD        = BODY | '(' EXPR ')' [ META ]*
+META        = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION )
 TAIL        = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
 BODY        = CLAUSE | CLAUSE ',' BODY | '(' BODY ')' [ '^' VAR ]?
 ```
@@ -541,7 +543,7 @@ in the **body**, so conclusions are tied to support in the same rule. The rule
 applies to variables the head **concludes**, not variables the head **binds**
 (e.g. in **`?reader = #"…" :- …`**, **`?reader`** is a head **binding**, so the
 safety rule does not apply to it; **`{?var}`** slots in that template are
-supported by the same tail). When
+supported by the same body). When
 a concluding head variable cannot appear in the body, record **provenance** in
 metadata (§11) instead of leaving unexplained gaps (e.g. `:file`, `:heading`,
 `:doc`).
@@ -568,7 +570,7 @@ without parentheses are values, not tool calls (§13).
 **Deductive** inference is **top-down**: from what is asserted toward what must
 hold. **Inductive** inference is **bottom-up**: from evidence toward conclusions.
 **Abductive** inference explores **branching worlds**: alternative bindings or
-cases that could explain the tail.
+cases that could explain the body.
 
 By default, inference in a program is treated as **inductive**. A **goal** (`%…`,
 §15) shifts the surrounding work toward **deductive** reading (witness-seeking from
@@ -1000,7 +1002,7 @@ $choose(?desc, ?options, ?choice) :- $choose(?desc, ?options) ^ ~ {:result ?choi
 
 **If** a tool such as `$choose` needs a **list value** built from every answer
 of another relation, build that list via a separate rule **head** (§8)—because
-the literal list in the tail cannot embed the relation call:
+the literal list in the body cannot embed the relation call:
 
 ```
 goal-options([& ?v]) :- valid-editing-goal(?v)
@@ -1158,21 +1160,21 @@ A **goal** is a rule whose head is in the **`%`** namespace. Goals drive executi
 ### 15.1 Goal Syntax
 
 ```
-% :- tail                     -- root goal, anonymous
-%name :- tail                 -- named goal
-%name(?a, ?b) :- tail         -- named goal with capture args
+% :- body                     -- root goal, anonymous
+%name :- body                 -- named goal
+%name(?a, ?b) :- body         -- named goal with capture args
 ```
 
-Capture args attach **bindings** on the grouped tail (§11): **bare** argument
+Capture args attach **bindings** on the grouped body (§11): **bare** argument
 names as keys, **lvars** as values. Any of the §11 **bindings** spellings is fine,
 e.g.:
 
 ```
-%name(?a, ?b) :- tail
+%name(?a, ?b) :- body
 -- same reading, e.g.:
-%name :- (tail) ^^ ~ {?a ?a, ?b ?b}
-%name :- (tail) ^:bindings {?a ?a, ?b ?b}
-%name :- (tail) ^ ~ {:bindings {?a ?a, ?b ?b}}
+%name :- (body) ^^ ~ {?a ?a, ?b ?b}
+%name :- (body) ^:bindings {?a ?a, ?b ?b}
+%name :- (body) ^ ~ {:bindings {?a ?a, ?b ?b}}
 ```
 
 ### 15.2 Root Goal
@@ -1641,11 +1643,12 @@ Complete syntax (semantics in preceding sections).
 ```
 SENTENCE        = RULE | EXPR | NESTED-RULE
 
-RULE            = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+RULE            = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
 NESTED-RULE     = HEAD ':-' '(' RULE ')'
 EXPR            = LOGIC-EXPR
                 | EXPR ':-' LOGIC-EXPR
 LOGIC-EXPR      = HEAD
+                | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
                 | LOGIC-EXPR ':%' HEAD
                 | LOGIC-EXPR '%:' HEAD
                 | LOGIC-EXPR ':~' HEAD
@@ -1667,7 +1670,8 @@ EACH-ACT        = '@each' '(' BINDING ')'
 FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
 
 TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
-HEAD            = BODY | '(' EXPR ')' [ '^' VAR ]*
+HEAD            = BODY | '(' EXPR ')' [ META ]*
+META            = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION )
 BODY            = CLAUSE
                 | CLAUSE ',' BODY
                 | '(' BODY ')' [ '^' VAR ]?

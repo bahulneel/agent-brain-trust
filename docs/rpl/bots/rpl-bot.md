@@ -284,7 +284,7 @@ explicit uncertainty.
 **Sources.** [`rpl.4`](../../rpl/layer/rpl.md) (`LEFT -: RIGHT` is a checked
 invariant, not a generator); [`rpl.5`](../../rpl/layer/rpl.md) (canonical form
 `true :- expr -: true`); [rpl.md](specification/rpl.md) §10
-(`RULE = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?`).
+(`RULE = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?`).
 
 **Prompt.**
 
@@ -293,13 +293,13 @@ Parse this RPL sentence and explain each part. Do not invent syntax.
 
 recommend(?d) :- in-season(?d) -: vegetarian(?d)
 
-Name the rule head, the body (the implication tail), and the constraint.
+Name the rule head, the body, and the constraint.
 Say whether -: generates the head or only checks an invariant.
 Say what must hold for the sentence to be satisfied.
 ```
 
 **Expected observable behaviour.** The reply names `recommend(?d)` as the
-rule head, `in-season(?d)` as the body (implication tail), and
+rule head, `in-season(?d)` as the body, and
 `vegetarian(?d)` as the constraint (invariant). It treats `-:` as a checked
 obligation, not as a generator of the head. Satisfaction requires the body
 to support the head and the constraint to hold under those conditions.

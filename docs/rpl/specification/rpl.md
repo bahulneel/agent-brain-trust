@@ -289,9 +289,13 @@ From highest to lowest:
 ```
 
 **`^` vs `%:`** — Precedence ranks **`^`** above **`%:`** / **`:%`** above
-**`:-`** / **`-:`**. Write **`rel(?a, ?b) %: false ^:pred …`**: the impulse
-tail follows the relation call, then metadata attaches to that nucleus before
-rule or constraint connectives.
+**`:-`** / **`-:`**, so **`(op ^ meta) :% sentence`** needs no extra parentheses
+around the metadata attachment. Parenthesize an impulse nucleus when metadata
+must attach to the impulse rather than to **`false`**:
+
+```
+(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- …
+```
 
 Use parentheses to override.
 
@@ -1633,6 +1637,8 @@ RULE            = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?
 NESTED-RULE     = HEAD ':-' '(' RULE ')'
 EXPR            = TAIL
                 | HEAD ':-' EXPR
+                | EXPR ':%' EXPR
+                | EXPR '%:' EXPR
                 | '(' EXPR ')' [ '^' VAR ]?
 
 ABDUCTIVE       = WHEN-ACT
@@ -1730,6 +1736,11 @@ ARG             = VAR | LITERAL | COLLECTION | '_' | RELATION
 **Cardinality** — The expression between `|` and `|` in §5.2 is an `OPERAND`
 when it is a surface relation call, a bare lvar (value reading), **`#?x`**, or
 **`#&`** at a collection splice site (syntax reading, §3; precedence §5.7).
+
+**Existential connectives** — **`:%`** and **`%:`** appear in **`EXPR`** above
+([§5.6](#56-operator-precedence); [logics.md §2](logics.md#2-additional-logic-a-existential)).
+They are **left-associative**, so **`true :% A %: true`** parses as
+**`(true :% A) %: true`**.
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
 call. **`HEAD`** is any **`EXPR`** (§10); relation and goal forms are §9 and §15.

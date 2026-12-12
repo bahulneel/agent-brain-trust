@@ -17,7 +17,7 @@
 | Log | `true :% A` / `false :% A` | Permanent assertion or retraction |
 | Impulse | `A %: false` | Transient until next quiescence |
 | Consistency | `true %: A` | Structural invariant |
-| Eventually | `A %: true` | Pending until A holds (`true :% A %: true` by [§1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true); not a Log append) |
+| Eventually | `A %: true` | Pending until A holds (omitted head assumes `true` → `true :% A %: true` by [§1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true); not a Log append) |
 
 **FOL reading.** *Comment.* Not Horn. An additional logic over `rpl` sentences.
 

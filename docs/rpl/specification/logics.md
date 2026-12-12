@@ -222,7 +222,7 @@ Reading this form in order:
   ([lrpl.md](lrpl.md) for `$generate`).
 
 - **`@each(?lang)`** ([rpl.md §16.4](rpl.md#164-each)) forces **one branch per**
-  binding of `?lang`, so each language is handled separately in the tail.
+  binding of `?lang`, so each language is handled separately in the body.
 
 - Each branch equates **`?reader`** to the **syntax** of a small program:
   **`{?lang}(~ rel(?a, ?b)) :@ _prose`** — a **value** string template (§2, §6)

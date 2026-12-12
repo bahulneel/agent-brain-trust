@@ -205,8 +205,8 @@ plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
 `x:`.
 
 ```
-:-   rule implication (HEAD :- TAIL)       §10
--:   constraint (… -: CONSTRAINT)          §12
+:-   rule implication (HEAD :- BODY)       §10
+-:   constraint (… -: TAIL)                §12
 :%   Log (`true :% A`, `false :% A`)          logics.md §2
 %:   Impulse (`A %: false`), Consistency (`true %: A`), Eventually (`A %: true`)  logics.md §2
 :~   modal possibility                     logics.md §3
@@ -507,29 +507,30 @@ the callee name.
 
 ## 10. Rules and Implication
 
-Rules combine **heads** and **tails** with `:-`. A **sentence** may be:
+Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 
-- an expression (tail only),
-- `HEAD :- EXPR` (implication),
-- optionally followed by `;` **abductives** (§16) and/or `-:` **constraints** (§12).
+- an expression (body only),
+- `HEAD :- BODY` (implication),
+- optionally followed by `;` **abductives** (§16) and/or `-:` **TAIL** (§12).
 
 ```
-RULE        = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?
+RULE        = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
 NESTED-RULE = HEAD ':-' '(' RULE ')'
-EXPR        = HEAD
-            | EXPR ':-' HEAD
-            | EXPR ':%' HEAD
-            | EXPR '%:' HEAD
-            | EXPR ':~' HEAD
-            | EXPR '~:' HEAD
-            | EXPR ':@' HEAD
-            | EXPR '@:' HEAD
-HEAD        = TAIL | '(' EXPR ')' [ '^' VAR ]*
-CONSTRAINT  = TAIL | '(' CONSTRAINT ')' | '(' EXPR '-:' CONSTRAINT ')'
-TAIL        = CLAUSE | CLAUSE ',' TAIL | '(' TAIL ')' [ '^' VAR ]?
+EXPR        = LOGIC-EXPR
+            | EXPR ':-' LOGIC-EXPR
+LOGIC-EXPR  = HEAD
+            | LOGIC-EXPR ':%' HEAD
+            | LOGIC-EXPR '%:' HEAD
+            | LOGIC-EXPR ':~' HEAD
+            | LOGIC-EXPR '~:' HEAD
+            | LOGIC-EXPR ':@' HEAD
+            | LOGIC-EXPR '@:' HEAD
+HEAD        = BODY | '(' EXPR ')' [ '^' VAR ]*
+TAIL        = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
+BODY        = CLAUSE | CLAUSE ',' BODY | '(' BODY ')' [ '^' VAR ]?
 ```
 
-**Head shape** — **`HEAD`** is a **`TAIL`** or a parenthesized **`EXPR`**. A relation call alone (`rel(?x)`)
+**Head shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. A relation call alone (`rel(?x)`)
 is a rule head; a bare lvar alone (`?x`) is a value with no standalone rule
 meaning until composed in a larger statement. Validity is determined by how the
 **whole** sentence is read, not by restricting heads to relation, goal, or tool
@@ -550,7 +551,7 @@ is an atom optionally annotated with `^` / `^^` (§11), **`LVAR '=' ASYNC-ATOM`*
 with the same optional annotations (async bind sugar, §13), or a parenthesised
 expression with optional metadata (see Appendix `CLAUSE`).
 
-**Double implication** — `HEAD :- (HEAD :- TAIL)` is **allowed**. It can express
+**Double implication** — `HEAD :- (HEAD :- BODY)` is **allowed**. It can express
 **nested** or **method-shaped** decompositions (sometimes compared to HTN). That
 shape is **one permitted idiom**, not **the** runtime model: nothing requires
 hierarchical task networks, and planning stays agent-chosen (§18.3, §16.6).
@@ -1640,16 +1641,17 @@ Complete syntax (semantics in preceding sections).
 ```
 SENTENCE        = RULE | EXPR | NESTED-RULE
 
-RULE            = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?
+RULE            = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
 NESTED-RULE     = HEAD ':-' '(' RULE ')'
-EXPR            = HEAD
-                | EXPR ':-' HEAD
-                | EXPR ':%' HEAD
-                | EXPR '%:' HEAD
-                | EXPR ':~' HEAD
-                | EXPR '~:' HEAD
-                | EXPR ':@' HEAD
-                | EXPR '@:' HEAD
+EXPR            = LOGIC-EXPR
+                | EXPR ':-' LOGIC-EXPR
+LOGIC-EXPR      = HEAD
+                | LOGIC-EXPR ':%' HEAD
+                | LOGIC-EXPR '%:' HEAD
+                | LOGIC-EXPR ':~' HEAD
+                | LOGIC-EXPR '~:' HEAD
+                | LOGIC-EXPR ':@' HEAD
+                | LOGIC-EXPR '@:' HEAD
 
 ABDUCTIVE       = WHEN-ACT
                 | CHOOSE-ACT
@@ -1658,17 +1660,17 @@ ABDUCTIVE       = WHEN-ACT
                 | FOR-ACT
                 | ABDUCTIVE ',' ABDUCTIVE
 
-WHEN-ACT        = '@when' '(' TAIL ')'
-CHOOSE-ACT      = '@choose' '(' BINDING ',' TAIL ')'
-DISTINCT-ACT    = '@distinct' '(' BINDING ',' TAIL ')'
+WHEN-ACT        = '@when' '(' BODY ')'
+CHOOSE-ACT      = '@choose' '(' BINDING ',' BODY ')'
+DISTINCT-ACT    = '@distinct' '(' BINDING ',' BODY ')'
 EACH-ACT        = '@each' '(' BINDING ')'
-FOR-ACT         = '@for' '(' BINDING ',' TAIL ',' STEP ')'
+FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
 
-CONSTRAINT      = TAIL | '(' CONSTRAINT ')' | '(' EXPR '-:' CONSTRAINT ')'
-HEAD            = TAIL | '(' EXPR ')' [ '^' VAR ]*
-TAIL            = CLAUSE
-                | CLAUSE ',' TAIL
-                | '(' TAIL ')' [ '^' VAR ]?
+TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
+HEAD            = BODY | '(' EXPR ')' [ '^' VAR ]*
+BODY            = CLAUSE
+                | CLAUSE ',' BODY
+                | '(' BODY ')' [ '^' VAR ]?
 CLAUSE          = ATOM [ '^' VAR ]? [ '^^' VAR ]?
                 | LVAR '=' ASYNC-ATOM [ '^' VAR ]? [ '^^' VAR ]?
 ATOM            = RELATION | GOAL | TOOL | VAR | LITERAL | EXPANSION | SPLICE
@@ -1751,10 +1753,10 @@ when it is a surface relation call, a bare lvar (value reading), **`#?x`**, or
 **`:@`/`@:`** are **left-associative** ([§5.6](#56-operator-precedence)).
 **`A :- B -: C`** parses as **`(A :- B) -: C`**; **`true :% A %: true`** parses
 as **`(true :% A) %: true`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
-left-recursive **`EXPR`** alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
+left-recursive **`LOGIC-EXPR`** alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
-call. **`HEAD`** is a **`TAIL`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.
+call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.
 
 **Reserved goal label** — `%fail` is a reserved built-in goal label. The fixed
 form is `%fail(?reason, ?explanation)` (§15.7).

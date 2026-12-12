@@ -111,7 +111,7 @@ metadata:
 
 ```
 DNF-EXPR = DNF-CONJ | DNF-CONJ '|' DNF-EXPR
-DNF-CONJ = '(' TAIL ')'
+DNF-CONJ = '(' BODY ')'
 ```
 
 ### 3.1 Purpose
@@ -399,7 +399,7 @@ LAZY-EXPR = '<' EXPR '>'
 
 MEMO      = DNF-EXPR
 DNF-EXPR  = DNF-CONJ | DNF-CONJ '|' DNF-EXPR
-DNF-CONJ  = '(' TAIL ')'
+DNF-CONJ  = '(' BODY ')'
 
 INDEX-CALL         = '$index' '(' INDEX-LOC [ ',' STRING ]? ')'
 INDEX-LOC          = STRING | RELATION-WITH-AVAR

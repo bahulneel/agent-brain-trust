@@ -21,10 +21,15 @@ The composition `true :- expr -: true` anchors the expression at both ends: as a
 ### 1.1.1 Implicit `true`
 
 **`true` is implicit** wherever an operator or canonical form leaves an operand
-position **empty**: that side is read as **`true`**. For example a standalone
-**`expr`** expands to **`true :- expr -: true`**; **`:- expr -:`** with no
-constraint is **`expr -: true`**; existential forms use the same rule (e.g.
-**`:% A`** means **`true :% A`**).
+position **empty**: that side is read as **`true`**. Every additional logic uses
+the same default—otherwise each sentence would admit multiple unrelated readings.
+In particular, **`true :% …`** on the existential head is the default for
+assertions (“this statement holds from now”), not a special case for bare atoms.
+
+Examples: standalone **`expr`** → **`true :- expr -: true`**; **`:- expr -:`**
+with no constraint → **`expr -: true`**; **`:% A`** → **`true :% A`**; a
+fully anchored existential form **`A %: true`** → **`true :% A %: true`** (both
+omitted sides filled consistently).
 
 ### 1.2 Fact vs. Proof
 
@@ -60,24 +65,32 @@ This logic governs **materialization and synchronization** of expressions. It in
 occurred. **`:%`** on the head side materialises that assertion ([§2.1](#21-the-four-operational-modes)).
 
 **Canonical log entries.** A [canonical trace entry in the Log](rpl.md#123-trace-format)
-has shape `op SEP meta SEP sentence`. In surface RPL that is equivalently
-**`op ^ meta :% sentence`**, using metadata `^` ([rpl.md §11](rpl.md#11-metadata))
-and existential head `:%`. When existential logic is in use, the entry recorded in
-the Log is strictly **`true :% F`** (transacting *F*, asserting it holds) or
-**`false :% F`** (transacting *¬F*, asserting it is no longer true). Retractions
-are **new** append-only entries, not in-place edits to memory.
+has shape `op SEP meta SEP sentence`. When the existential layer is active, that
+envelope is written **`op ^ meta :% sentence`**, using metadata `^`
+([rpl.md §11](rpl.md#11-metadata)) and head `:%` (empty **`meta`** may be elided).
+Log appends use **`true ^ meta :% F`** (transacting *F*, asserting it holds) or
+**`false ^ meta :% F`** (transacting *¬F*, asserting it is no longer true). A
+grounded retraction **`F -: false`** (including **`S ^^ M -: false`**, [rpl.md §12.3](rpl.md#123-trace-format))
+is recorded in the Log as **`false ^ meta :% F`**—one canonical write per
+retraction. Entries are **new** append-only records, not in-place edits to memory.
 
 ### 2.1 The Four Operational Modes
 
 By decomposing canonical forms into existential components, we find four core states.
 Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 
-| Mode         | Syntax         | Concept             | Description                                               |
-|--------------|---------------|---------------------|-----------------------------------------------------------|
-| The Log      | `:% A` (`true :% A`) | Assertion     | Permanent history—what was asserted to have occurred      |
-| The Impulse  | `A %: false`  | Transient Trigger   | Immediate—lasts until the next quiescence                 |
-| Consistency  | `true %: A`   | Structural Invariant| Hard constraint—logic is invalid if it contradicts A      |
-| Eventually   | `A %: true`   | Liveness Promise    | Pending—obligation until A is met                         |
+| Mode         | Syntax                          | Concept              | Description                                                |
+|--------------|---------------------------------|----------------------|------------------------------------------------------------|
+| The Log      | `true :% A` / `false :% A`      | Assertion            | Permanent history—assertion or retraction in the Log       |
+| The Impulse  | `A %: false`                    | Transient trigger    | Immediate—lasts until the next quiescence                  |
+| Consistency  | `true %: A`                     | Structural invariant | Hard constraint—logic is invalid if it contradicts A       |
+| Eventually   | `A %: true`                     | Liveness promise     | Pending—obligation until A is met                          |
+
+**Eventually and implicit `true`.** **`A %: true`** expands to **`true :% A %: true`**
+([§1.1.1](#111-implicit-true)): the same head default as a standing assertion, with
+a **true** tail promising liveness. That expansion is **intentional**—it is not a
+Log append and does not collide with **`true :% A`** recorded in memory; liveness
+obligations live in the constraint store until satisfied or retracted.
 
 ### 2.2 Analogy: The Lifecycle of the Swan
 
@@ -95,7 +108,7 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 
 ### 2.3 Reasoning: The Self-Cleaning Trace
 
-The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. Empty operand positions default to **`true`** ([§1.1.1](#111-implicit-true)): a persistent **`F`** expands to **`true :% F %: true`**; an impulse that does not survive past quiescence therefore carries **`false`** on the tail (**`F %: false`**). When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
+The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. Operand sides that default to **`true`** ([§1.1.1](#111-implicit-true)) yield **`true :% … %: true`** for standing commitments; an impulse that does not survive past quiescence therefore carries **`false`** on the tail (**`F %: false`**, i.e. head default **`true`** with **`false`** liveness). When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
 
 ---
 
@@ -244,7 +257,7 @@ relation would serve the same structural role.
 combine, `:pred` signposts schema without treating an ungrounded call as fact:
 
 ```rpl
-rel(?a, ?b) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl %: false :- ~ sketch-dsl(?a, ?b) ~: true
+rel(?a, ?b) %: false ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- ~ sketch-dsl(?a, ?b) ~: true
 ```
 
 Here `:pred` records that `rel(?a,?b)` is the intended predicate shape; `~:`

@@ -207,8 +207,8 @@ plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
 ```
 :-   rule implication (HEAD :- TAIL)       §10
 -:   constraint (… -: CONSTRAINT)          §12
-:%   existential head (impulse / log)      logics.md §2
-%:   existential tail (invariant / liveness)  logics.md §2
+:%   existential head (Log: true/false :% A)  logics.md §2
+%:   existential tail (Impulse, Consistency, Eventually)  logics.md §2
 :~   modal possibility                     logics.md §3
 ~:   modal necessity                       logics.md §3
 :@   interpretive define (language)        logics.md §4
@@ -283,7 +283,15 @@ From highest to lowest:
 7.  Logical          not  ¬
 8.  Logical          , (conjunction)
 9.  Logical          | (disjunction)
+10. Metadata         ^  ^^  (binds to the sentence to its left; §11)
+11. Existential      %:  :%  ([logics.md §2](logics.md#2-additional-logic-a-existential))
+12. Rule             :-  -:
 ```
+
+**`^` vs `%:`** — Precedence ranks **`^`** above **`%:`** / **`:%`** above
+**`:-`** / **`-:`**. Write **`rel(?a, ?b) %: false ^:pred …`**: the impulse
+tail follows the relation call, then metadata attaches to that nucleus before
+rule or constraint connectives.
 
 Use parentheses to override.
 
@@ -794,6 +802,15 @@ Most additional-logic operators apply to **sentences** inside the logic, not to
 this envelope. A single canonical trace format keeps logs consistent regardless of
 which additional logics are in play ([logics.md §2](logics.md#2-additional-logic-a-existential)).
 
+**Grounded traces.** Fully grounded constraints in this section use **`S ^^ M -:
+OP`**. Each maps to one canonical log entry (existential surface
+**`OP ^ M :% S`**, [logics.md §2](logics.md#2-additional-logic-a-existential)):
+
+```
+S ^^ M -: true   →   true SEP M SEP S
+S ^^ M -: false  →   false SEP M SEP S
+```
+
 ### 12.4 Trace Retraction
 
 Retract by asserting the same constraint with `-: false`:
@@ -813,6 +830,11 @@ move(:robot, :kitchen) %: false
 ¬at(:robot, :hall)
 at(:robot, :kitchen)
 ```
+
+**`move(:robot, :kitchen) %: false`** is an **Impulse** (transient until
+quiescence); **`¬at(:robot, :hall)`** is the **retraction** of the prior
+location (logged canonically as **`false ^ meta :% at(:robot, :hall)`** when
+grounded). **`at(:robot, :kitchen)`** asserts the new location.
 
 `¬` is explicit negation: a stated retraction, recorded in the trace log. `not`
 (§5.5) is negation by absence (failure to prove).

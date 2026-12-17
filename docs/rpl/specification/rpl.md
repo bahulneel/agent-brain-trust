@@ -71,8 +71,9 @@ an lvar and **not** the anonymous **`_`**. The label names **what** is deferred
 (e.g. specification prose for a `:@` clause).
 
 **Bindings** — An lvar may stand for any **expression** the grammar allows at the
-binding site (§9, Appendix `ARG`): literals, collections, variables, `_`, nested
-relation calls such as `inner(?x)` inside `outer(inner(?x), ?y)`, and so on.
+binding site (§9, Appendix `ARG`): literals, collections, aggregates (§4.1),
+variables, `_`, nested relation calls such as `inner(?x)` inside
+`outer(inner(?x), ?y)`, and so on.
 
 **How a reference is read** — The same stored binding supports two different
 **claims** at an occurrence:
@@ -145,12 +146,13 @@ item-kind($k)      -- $k is produced when this relation is satisfied
 ## 4. Collections
 
 Collections are **lists**, **sets**, and **maps**. A **collection** is either a
-list, set, or map. An **element** of a collection is a **variable** (§3), a
-**literal** (§2), or a nested collection. A **relation call** (`name(?...)`) is
+list, set, or map. An **aggregate** (§4.1) is a value form beside those three,
+not a collection. An **element** of a collection is a **variable** (§3), a
+**literal** (§2), a nested collection, or an aggregate (§4.1). A **relation call** (`name(?...)`) is
 **not** a collection element — collection syntax only allows the **element**
 forms above (§4, Appendix). A nested relation call that is valid as another
-relation’s **argument** (§3) is still not a collection element: it may not appear
-inside `[` … `]` or `#` `{` … `}` as an element. When you need to **gather** multiple answers of a relation into a **list or
+relation’s **argument** (§3) is still not a collection element or an aggregate
+slot: it may not appear inside `[` … `]`, `#` `{` … `}`, or `<` … `>` (§4.1). When you need to **gather** multiple answers of a relation into a **list or
 set** value, that pattern is expressed via a rule **head** with destructuring
 (defined below). That placement is a **technical requirement** for this specific
 construct—because collection literals may only contain data-shaped elements, not
@@ -179,6 +181,71 @@ and with equality in §5):
 
 `...` denotes elision in examples and is not part of the language syntax.
 
+### 4.1 Aggregates
+
+An **aggregate** is a value written `⟪` … `⟫`, ASCII `<` … `>`. It is not a
+list (`[` … `]`), a set (`#{` … `}`), a map (`{` … `}`), or a parenthesised
+expression (`(` … `)`). Slots are separated by **commas**. Spaces around a slot
+do not change the reading. `<>` (glyph `⟪⟫`) is the empty aggregate.
+
+```
+<width, height>          -- two slots
+<?x, ?y>                 -- two slots whose elements are lvars
+<?arm, _>                -- first slot binds; second is discarded
+<>                       -- empty
+⟪width, height⟫          -- same aggregate as <width, height>
+```
+
+A slot is an **element**: a variable, a literal, a collection, or an aggregate.
+A relation call is not a slot, for the same reason it is not a collection
+element.
+
+**Vector-like and map-like.** The same container is read one way or the other
+according to the operation.
+
+- **Vector-like** operations are positional and component-wise. Matching (§6),
+  equality, and `++` with an aggregate on the right (§5.8) align slots by
+  position. Both sides must have the same number of slots.
+- **Map-like** operations are keyed and allow **partial knowledge**. `++` with
+  a named delta updates one labeled slot and leaves every other slot as it
+  stands, ground or not (§5.8).
+
+A slot written as a **name** is labeled by that name. Any other element is a
+positional value and has no label. `<width, height>` has labels `width` and
+`height`. `<?x, ?y>` is positional only.
+
+**Patterns.** `~` matches an aggregate (§6).
+
+```
+?point ~ <?x, ?y>        -- lvar form: each slot binds
+?point ~ ⟪?x, ?y⟫        -- same match, glyph brackets
+?point ~ <?arm, _>       -- value form: bind the first slot, discard the second
+?point ~ ⟪?arm, _⟫       -- same match, glyph brackets
+```
+
+`?point ~ PATTERN` is the same reading as `?point = ~ PATTERN`. In the value
+form the left-hand side is the value being matched; slots on the right may mix
+lvars with `_`.
+
+**Not comparison.** Between two operands, `<` and `>` are comparison (§5.1):
+`?x < ?y`. A `<` that **starts** an operand and is closed by a matching `>` is
+an aggregate. `<=` and `>=` are unchanged and are never brackets.
+
+**Not an LRPL lazy expression.** [lrpl.md](lrpl.md) §2 spells a lazy expression
+as `<` EXPR `>`. The ASCII brackets are the same pair. In this specification a
+matched pair whose interior is a slot list is an **aggregate**. A matched pair
+whose interior is an `EXPR` that is not a slot list — a relation call, or an
+interior that contains `:-` — remains the lazy expression where LRPL is
+adopted. Inside an aggregate the comma **separates slots**; it is not
+conjunction, so `<?x, ?y>` is two slots. The glyph form is only an aggregate.
+`#<expr>` remains LRPL expansion of a lazy expression (§3, §5.7), not an
+aggregate. LRPL’s own text is unchanged by this section; the priority here is
+the reading for base RPL.
+
+**Types.** `<` … `>` is the structural container only. An aggregate type
+defines its own invariants and operator laws in its own rules. Base RPL does
+not. Warrant, in RPL/n, is an example of such a type and is not specified here.
+
 ---
 
 ## 5. Operators
@@ -199,6 +266,11 @@ and with equality in §5):
 ```
 
 **`<=` here is comparison only** (e.g. `?x <= ?y`). It is never implication.
+
+**`<` and `>`** between operands are comparison (`?x < ?y`). The same characters
+are aggregate brackets when `<` starts an operand and a matching `>` closes it
+(§4.1). That split is the same kind of clash the colon connectives avoid:
+`<%done` reads as `< %done`, because `%name` is a goal (§15).
 
 **Paired connectives (colon rule)** — Every paired connective is spelled `:`
 plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
@@ -244,7 +316,25 @@ reading, or **`#?t`** when the operand position must be the **syntax** reading o
 ?a difference ?b         elements in ?a not in ?b
 ?x in ?collection        membership test
 ?x not in ?collection    non-membership test
+?a x ?b                  cross product
 ```
+
+**Cross product** — `?a x ?b` (glyph `×`) is the set of two-element lists
+`[?u ?v]` such that `?u in ?a` and `?v in ?b`. Both operands are sets. A
+non-set operand is **ill-formed**. The result is a set of lists, not an
+aggregate (§4.1): order inside each list is left operand then right operand,
+and order among the pairs is not significant. Either operand empty yields the
+empty set.
+
+```
+#{1 2} x #{10 20}        -- #{[1 10] [1 20] [2 10] [2 20]}
+```
+
+**Precedence inside this section** — `x` binds tighter than `intersect`, which
+binds tighter than `union` and `difference`, which bind tighter than `in` and
+`not in` (§5.6). These four combining operators are **left-associative**.
+`?x in ?a union ?b` is `?x in (?a union ?b)`. `?a union ?b x ?c` is
+`?a union (?b x ?c)`.
 
 ### 5.4 Temporal Operators
 
@@ -274,18 +364,24 @@ not A            negation by absence (failure to prove)
 From highest to lowest:
 
 ```
-1.  Arithmetic       * /
-2.  Arithmetic       + -
-3.  Comparison       = != < > <= >=
-4.  Expansion        #LVAR, #"…", #'…', #& (§5.7)
-5.  Cardinality      |expr|
-6.  Temporal         before after within between
-7.  Logical          not  ¬
-8.  Logical          , (conjunction)
-9.  Logical          | (disjunction)
-10. Metadata         ^  ^^
-11. Paired           :%  %:  :~  ~:  :@  @:
-12. Rule             :-  -:
+1.  Arithmetic           * /
+2.  Arithmetic           + -
+3.  Infix combinator     &                         (§5.9)
+4.  Delta application    ++                        (§5.8)
+5.  Comparison           = != < > <= >= ~
+6.  Expansion            #LVAR, #"…", #'…', #&     (§5.7)
+7.  Cardinality          |expr|
+8.  Set                  x                         (§5.3)
+9.  Set                  intersect
+10. Set                  union  difference
+11. Set membership       in  not in
+12. Temporal             before after within between
+13. Logical              not  ¬
+14. Logical              , (conjunction)
+15. Logical              | (disjunction)
+16. Metadata             ^  ^^
+17. Paired               :%  %:  :~  ~:  :@  @:
+18. Rule                 :-  -:
 ```
 
 **`^` vs `%:`** — Precedence ranks **`^`** above **`:%`** / **`%:`** / **`:~`** /
@@ -301,6 +397,18 @@ nucleus when metadata must attach to the impulse rather than to **`false`**:
 **`:~`/`~:`**, **`:@`/`@:`**) are **left-associative**, so **`A :- B -: C`**
 parses as **`(A :- B) -: C`** and **`true :% A %: true`** parses as
 **`(true :% A) %: true`**.
+
+**`&`**, **`++`**, **`x`**, **`intersect`**, **`union`**, and **`difference`**
+are **left-associative** as well. **`A & B & C`** is **`(A & B) & C`**.
+**`++`** is one operator, the two plus signs with no space between them.
+**`?a + + ?b`** is not **`++`**.
+
+**`++` and inline `=`** — In **`A ++ dname = expr`** the **`=`** is the delta
+binding inside the right operand (§5.8), not comparison. The application
+consumes that binding. **`?next = A ++ dname = expr`** is
+**`?next = (A ++ dname = expr)`**. Comparing the updated aggregate with a
+value that must not be read as the binding takes parentheses:
+**`(A ++ dname) = expr`**.
 
 Use parentheses to override.
 
@@ -334,7 +442,8 @@ at the splice site—for example **`#&[& ?reader]`** after a rule whose head is
 
 **Not confused with** — The character immediately after **`#`** distinguishes
 these forms from **`#{…}`** sets, **`file#name`** labels, and LRPL **`#<expr>`**
-(§3).
+(§3). Infix **`&`** (§5.9) is not **`#&`**: splice is **`#`** glued to **`&`**,
+then a collection; the combinator has an operand on each side and no **`#`**.
 
 **Shape** — If a position’s grammar requires a fixed syntactic role and the
 expanded or unquoted expression is not of an allowed shape, the sentence is
@@ -367,13 +476,139 @@ operand is **`#?t`**, not `|#` applied to `?t`.
 **Callee** — **`#?x`** does not produce a well-formed **callee**; relation calls
 stay **`label(?…)`** (§3, §9).
 
+### 5.8 Deltas
+
+A **delta** is an event. The prefix **`d`** (glyph **`Δ`**) marks one. It is
+encoded as an **Impulse** **`F %: false`** ([logics.md §2](logics.md)): **`F`**
+is the fact the event concerns, the tail is **`false`**, and the impulse is
+**ephemeral by default**. It lasts until quiescence. It is not a Log entry
+(`:%`) and it is not Eventually (`F %: true`).
+
+**`++`** (glyph **`⊕`**) applies a delta and **drops that ephemerality**. The
+impulse is consumed. The updated value remains as ordinary data. **`++`** is
+not **`union`** (§5.3). ∪ is not a spelling of **`union`** or of **`++`**.
+
+```
+?count ++ dcount = 4            -- ASCII; ?count is not an aggregate
+?count ⊕ Δcount = 4             -- same application, glyphs
+```
+
+When the left operand is **not** an aggregate, the result is the update itself.
+`?count ++ dcount = 4` is `4`. There are no slots, and there is no invariant
+left for later.
+
+**Prefix.** **`d`** or **`Δ`** is glued to the following name and means the
+delta of that name: **`dwidth`** and **`Δwidth`** are the delta of **`width`**.
+ASCII adds one leading **`d`**. The delta of a label **`done`** is **`ddone`**
+(glyph **`Δdone`**). In delta position a token that begins with **`d`** is
+always that prefix plus the remaining name, so **`done`** there is the delta of
+**`one`**. Prefer **`Δ`** when a label begins with **`d`**.
+
+**Delta position** is the right operand of **`++`**, a slot of an aggregate in
+that position, and a clause **`d`** NAME **`=`** operand. The prefix wins over
+`NAME` only there. Elsewhere the token is a name: **`duration(...)`** is the
+label **`duration`**. A clause written **`dwidth = 3`** binds the delta of
+**`width`**. The same clause shape reads **`duration = 3`** as the delta of
+**`uration`**; parenthesise a symbol that must stay a symbol,
+**`(duration) = 3`**.
+
+**On aggregates, `++` is lazy.** It updates the slot or slots and does not
+re-solve a type’s invariants at the application. **Collapse** is the later
+reading that demands the aggregate as a value: matching (§6), equality,
+cardinality (§5.2), or a constraint that grounds (§12.2). At collapse the
+updated slots are the value. Invariants of an aggregate **type** are checked
+then, and only if that type has stated them (§4.1). Base RPL adds none.
+Collapse does not retract the slot update. A failed invariant is a constraint
+failure (§18.6).
+
+**Vector-like.** An aggregate on the right updates by position. A prefixed name
+contributes the update bound to that delta. Any other element is the update
+value.
+
+```
+dwidth = 3, dheight = 4, <width, height> ++ <dwidth, dheight>
+<width, height> ++ <3, 4>
+```
+
+The two aggregates must have the same length. Where both sides are labeled, the
+right-hand label (the name under the prefix, when the component is a delta)
+must be the left-hand label in that position. A length mismatch or a label
+mismatch is **ill-formed**.
+
+**Map-like.** A single named delta updates one slot. Other slots stay as they
+are, including slots with no value yet (partial knowledge). The inline binding
+is the statement form **`dname = expr`** used as the right operand, so the
+delta need not have been bound earlier. The name under the prefix selects the
+labeled slot.
+
+```
+<width, height> ++ dwidth = 3
+<width, height> ++ dwidth = ?step
+```
+
+A name that labels no slot is **ill-formed**. **`++`** does not add a slot.
+A positional aggregate (`<?w, ?h>`, no labels) has nothing for a named delta
+to select; that application is **ill-formed**. Use a positional delta aggregate
+instead.
+
+**Sentence shape.** Head, body, and tail stay the sentence of §10. The
+application may sit in the body, and a match on the updated aggregate may sit
+in the tail:
+
+```rpl
+measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1 -: ?box ~ <?w, _>, ?w = 1
+```
+
+`,` binds tighter than `:-` and `-:` (§5.6), so this is
+**`(measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1) -: (?box ~ <?w, _>, ?w = 1)`**.
+The tail match collapses **`?box`**. `?w` is the updated first slot.
+
+An unapplied delta stays the impulse **`F %: false`** and is not a trace
+(§12.6).
+
+### 5.9 Infix combinator
+
+**`&`** (glyph **`·`**) is an infix combinator. **`A & B`** is one composite
+form whose parts are **A** and then **B**. It continues the splice metaphor of
+**`#&`** (§5.7): several forms become one form at one site. It **supersedes
+`.`** for that combination in the term language. **`.`** remains cons **inside**
+a list, set, or map (§8) and is not an operator between operands.
+**`?a . ?b`** is not a term; write **`?a & ?b`**.
+
+```
+?page = ?head & ?body
+[?a] & [?b]                  -- two lists, one composite
+?page = ?head · ?body        -- glyph
+```
+
+**`&`** does not iterate one binding at a time (that is **`#?x`**) and it does
+not capture a remainder (that is rest, §8).
+
+**Not `#&`, and not rest.** The three uses of **`&`** occupy different
+positions:
+
+| Spelling | Position | Reading |
+| --- | --- | --- |
+| `#&` | `#` glued to `&`, then a collection | collection splice (§5.7) |
+| `& VAR` | inside a list, set, or map expression | rest (§8) |
+| `A & B` | between two operands, outside that rest production | this combinator |
+
+**`#&[& ?x]`** is a splice of a collection whose inner **`&`** is rest. Neither
+**`&`** is the combinator. **`[?a & ?b]`** is rest. **`[?a] & [?b]`** is the
+combinator.
+
 ---
 
 ## 6. In-place Matching
 
 `~ PATTERN` is a **VAR** form: it stands for a variable wherever a variable is
 allowed and performs **structural matching** at that position. `PATTERN` may be a
-map, list, set, string, or regex (§4, §2).
+map, list, set, aggregate, string, or regex (§4, §4.1, §2).
+
+**`OPERAND ~ PATTERN`** is the same reading as **`OPERAND = ~ PATTERN`**. The
+infix form binds like **`=`** (§5.6). Aggregates use it in lvar form
+(`?point ~ <?x, ?y>`) and in value form (`?point ~ <?arm, _>`), glyph brackets
+included (§4.1).
 
 Matching is written with equality to an lvar or by placing `~ PATTERN` in an
 argument position:
@@ -383,6 +618,8 @@ argument position:
 ?x = ~ {:key ?val}          -- map pattern; ?val binds value
 ?x = ~ /(?P<a>\w+)/         -- regex; named capture ?a binds
 rel(~ "foo {?bar}")         -- in-place match in arg position
+?point ~ <?x, ?y>           -- aggregate, lvar form (§4.1)
+?point ~ <?arm, _>          -- aggregate, value form; _ discards one slot
 ```
 
 For regex patterns, named captures bind directly to lvars. Unnamed groups are
@@ -439,7 +676,9 @@ the same pattern.
 ## 8. Collection Destructuring
 
 `.` separates a single entry (**cons**); `&` captures all remaining entries
-(**rest**). Both operators are **uniform** across lists, sets, and maps:
+(**rest**). Both operators are **uniform** across lists, sets, and maps.
+Infix **`&`** between operands is the combinator (§5.9), not this rest marker,
+and **`.`** is not that combinator. **`#&`** remains collection splice (§5.7).
 
 ```
 [?f . ?s & ?r]           -- list: first, second, rest
@@ -864,6 +1103,15 @@ does **not** restart from an empty store. It treats the **prior trace** (the Log
 **ground**: established facts, satisfied goals, and provenance from earlier strata
 remain relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
+
+### 12.6 Deltas and the trace
+
+A delta is the impulse **`F %: false`** (§5.8, [logics.md §2](logics.md)). That
+impulse is ephemeral: it is not a canonical log entry (§12.3) and it evaporates
+at quiescence. **`++`** drops the ephemerality by applying the update. What
+remains is the updated value, not the impulse. When a constraint on that value
+becomes fully ground, the constraint is a trace (§12.2) and logs under §12.3.
+A delta that is never applied stays an impulse and does not become a trace.
 
 ---
 
@@ -1677,7 +1925,9 @@ BODY            = CLAUSE
                 | '(' BODY ')' [ '^' VAR ]?
 CLAUSE          = ATOM [ '^' VAR ]? [ '^^' VAR ]?
                 | LVAR '=' ASYNC-ATOM [ '^' VAR ]? [ '^^' VAR ]?
+                | DELTA-NAME '=' OPERAND [ '^' VAR ]? [ '^^' VAR ]?
 ATOM            = RELATION | GOAL | TOOL | VAR | LITERAL | EXPANSION | SPLICE
+                | AGGREGATE
                 | '(' EXPR ')'
 ASYNC-ATOM      = TOOL | ASYNC-VAR
 BINDING         = CLAUSE | CLAUSE ',' BINDING
@@ -1685,14 +1935,27 @@ STEP            = CLAUSE | CLAUSE ',' STEP
 
 EXPANSION       = '#' LVAR | '#' STRING
 SPLICE          = '#' '&' COLLECTION
-OPERAND         = RELATION | VAR | LITERAL | COLLECTION | EXPANSION | SPLICE
+OPERAND         = RELATION | VAR | LITERAL | COLLECTION | AGGREGATE | EXPANSION | SPLICE
                 | '(' OPERAND ')'
 
 VAR             = LVAR | ASYNC-VAR | PLACEHOLDER | '~' PATTERN
-PATTERN         = MAP | LIST | SET | STRING | REGEX
+PATTERN         = MAP | LIST | SET | AGGREGATE | STRING | REGEX
 
-ELEMENT         = VAR | LITERAL | COLLECTION
+ELEMENT         = VAR | LITERAL | COLLECTION | AGGREGATE
 COLLECTION      = LIST | SET | MAP
+
+AGGREGATE       = '<' [ AGG-SLOT [ ',' AGG-SLOT ]* ]? '>'
+AGG-SLOT        = ELEMENT
+-- Glyph brackets ⟪ ⟫ are the same production (§4.1).
+-- Commas inside AGGREGATE separate slots; they are not conjunction.
+-- A '<' between operands is comparison (§5.1), not AGGREGATE.
+-- LRPL '<' EXPR '>' stays a lazy expression when the interior is not a slot
+-- list (lrpl.md §2, §4.1). #<expr> is that expansion, not an aggregate.
+
+DELTA-NAME      = 'd' NAME
+-- Glyph Δ NAME is the same prefix (§5.8). The prefix wins over NAME only in
+-- delta position: the right operand of ++, a slot of an aggregate there, and
+-- the DELTA-NAME '=' OPERAND clause above.
 
 LIST            = '[' LIST-EXPR ']'
 LIST-EXPR       = ELEMENT [ ELEMENT ]*
@@ -1746,7 +2009,7 @@ RELATION        = LABEL '(' [ ARG [ ',' ARG ]* ]? ')'
 GOAL            = '%' LABEL? [ '(' [ ARG [ ',' ARG ]* ]? ')' ]?
 TOOL            = '$' LABEL '(' [ ARG [ ',' ARG ]* ]? ')'
 
-ARG             = VAR | LITERAL | COLLECTION | '_' | RELATION
+ARG             = VAR | LITERAL | COLLECTION | AGGREGATE | '_' | RELATION
 ```
 
 **Cardinality** — The expression between `|` and `|` in §5.2 is an `OPERAND`
@@ -1766,3 +2029,12 @@ call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation 
 form is `%fail(?reason, ?explanation)` (§15.7).
 
 **Retraction sugar** — `¬A` is sugar for `A -: false` (§12.4).
+
+**Aggregates, deltas, combinator, cross product** — `AGGREGATE` is the value
+form of §4.1. **`++`** (glyph `⊕`) applies a `DELTA-NAME` or an aggregate of
+updates (§5.8). In **`A ++ DELTA-NAME = OPERAND`** the **`=`** belongs to that
+right operand. **`&`** between operands is the infix combinator (glyph `·`,
+§5.9), not `SPLICE` and not rest **`& VAR`** inside `LIST-EXPR`, `SET-EXPR`, or
+`MAP-EXPR`. **`x`** (glyph `×`) is cross product (§5.3). Precedence and
+associativity are §5.6. Infix **`OPERAND ~ PATTERN`** is the same reading as
+**`OPERAND = ~ PATTERN`** (§6).

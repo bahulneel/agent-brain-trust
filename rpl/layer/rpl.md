@@ -70,13 +70,13 @@ sketch-lang(?id) :@ _prose
 
 ### rpl.3 — Matching and collections
 
-**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. A relation call is not a collection element.
+**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a separate slot container, vector-like or map-like by operation. A relation call is not a collection element or an aggregate slot.
 
 **FOL reading.** Unification against a pattern form. Not a FOL connective.
 
-**Surface.** `?x = ~ {:key ?val}`, `[?a ?b]`, `#{?a ?b}`, `{?k ?v}`.
+**Surface.** `?x = ~ {:key ?val}`, `[?a ?b]`, `#{?a ?b}`, `{?k ?v}`, `<width, height>`, `?point ~ <?x, ?y>`, `?point ~ <?arm, _>`.
 
-**Spec.** [rpl.md §4](../../docs/rpl/specification/rpl.md#4-collections), [rpl.md §6](../../docs/rpl/specification/rpl.md#6-in-place-matching).
+**Spec.** [rpl.md §4](../../docs/rpl/specification/rpl.md#4-collections), [rpl.md §4.1](../../docs/rpl/specification/rpl.md#41-aggregates), [rpl.md §6](../../docs/rpl/specification/rpl.md#6-in-place-matching).
 
 **Example.**
 
@@ -84,7 +84,7 @@ sketch-lang(?id) :@ _prose
 ?s ~ /chest pain/
 ```
 
-**Not.** Bare `=` does not match structure.
+**Not.** Bare `=` does not match structure. An aggregate is not a list, set, or map, and `<` `>` between operands stays comparison.
 
 ---
 
@@ -261,11 +261,11 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 ### rpl.11 — Data operators
 
-**Law.** Arithmetic, comparison (other than `=` / `!=`, which are [`fol`](fol.md)), set operators, temporal operators, and cardinality `|…|` are part of this layer’s term language.
+**Law.** Arithmetic, comparison (other than `=` / `!=`, which are [`fol`](fol.md)), set operators (including cross product `x`), the infix combinator `&`, delta application `++`, temporal operators, and cardinality `|…|` are part of this layer’s term language.
 
 **FOL reading.** *Partial.* Functions and defined predicates on terms. They do not change `fol.6`.
 
-**Surface.** `+ - * /`, `< > <= >=`, `union` `intersect` `difference` `in`, `before` `after` `within` `between`, `|rel(?x)|`.
+**Surface.** `+ - * /`, `++`, `< > <= >=`, `union` `intersect` `difference` `x` `in`, `&`, `before` `after` `within` `between`, `|rel(?x)|`.
 
 **Spec.** [rpl.md §5](../../docs/rpl/specification/rpl.md#5-operators).
 
@@ -275,7 +275,7 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 |locked-ingredient-line(?i, ?q)|
 ```
 
-**Not.** `<=` as implication. Implication is `:-` and constraints are `-:`.
+**Not.** `<=` as implication. Implication is `:-` and constraints are `-:`. Infix `&` is not rest and not `#&`. `++` is not `union`. `x` is not multiplication (`*`).
 
 ---
 
@@ -342,3 +342,23 @@ config(?name, ?value) :- true ^:config ?c, ?c ~ [?name, ?value]
 ```
 
 When the agent cannot infer what an inferred value would even be — for example, when usage does not determine an entry of `:config` — it asks the user for one. The answer is that value. Asking is how that inference is performed, not a licence to invent a value.
+
+---
+
+### rpl.14 — A delta is an ephemeral impulse until `++`
+
+**Law.** Prefix `d` / `Δ` denotes a delta: an event encoded as the impulse `F %: false`, ephemeral by default. `++` / `⊕` applies that delta and drops the ephemerality. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. The impulse is not the trace. An aggregate type’s own laws are not this rule.
+
+**FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
+
+**Surface.** `dwidth`, `Δwidth`, `<width, height> ++ <dwidth, dheight>`, `<width, height> ++ dwidth = 3`, `?box ⊕ Δwidth = 3`.
+
+**Spec.** [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+
+**Example.**
+
+```rpl
+measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1 -: ?box ~ <?w, _>, ?w = 1
+```
+
+**Not.** `++` is not `union`, and it does not log the impulse. An unapplied delta evaporates at quiescence. Warrant and any other aggregate type state their invariants elsewhere.

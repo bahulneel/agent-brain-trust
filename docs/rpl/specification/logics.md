@@ -25,7 +25,7 @@ feature of the arrows. It only matters when reasoning in a logic, and exists so
 that what would otherwise be a gap has a definite meaning—avoiding three
 interpretations for every sentence.
 
-Examples: **`:- expr -:`** with no constraint → **`expr -: true`**; **`:% A`** →
+Examples: **`:- expr -:`** is a conceptual reading of **`expr -: true`** under §1.1.1; **`:% A`** →
 **`true :% A`**.
 
 ### 1.2 Fact vs. Proof

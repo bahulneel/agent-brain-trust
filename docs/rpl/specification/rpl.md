@@ -116,7 +116,7 @@ outer(?r, ?y) :- ... -: (?r -: inner(?x))
 ```
 
 That is equivalent (up to unification) to `outer(inner(?x), ?y)` for the same
-tail.
+body.
 
 **Callee position** — The **operator** of a relation call must be a **label** (a
 declared relation name). An lvar **must not** appear in callee position:
@@ -527,7 +527,7 @@ LOGIC-EXPR  = HEAD
             | LOGIC-EXPR ':@' HEAD
             | LOGIC-EXPR '@:' HEAD
 HEAD        = BODY | '(' EXPR ')' [ META ]*
-META        = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION )
+META        = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION ) | '^^' VAR
 TAIL        = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
 BODY        = CLAUSE | CLAUSE ',' BODY | '(' BODY ')' [ '^' VAR ]?
 ```
@@ -688,7 +688,7 @@ grandparent(?x, ?z) :- parent^up(?x, ?y), parent^down(?y, ?z)
 The same reading applies when a heading or prose materialises tagged calls.
 
 The same **bindings** shapes attach when a **goal head** lists capture arguments
-on the tail (§15.1).
+on the body (§15.1).
 
 **Binding metadata semantics** — Binding is **unify** and **union**: bound values
 for a key **accumulate as a set**. Within one world, new bindings **unify** with
@@ -698,7 +698,7 @@ single value). Asserting a key again **adds** another member—e.g. **`:pred`** 
 be recorded for one relation and asserted again for another without overwriting
 the first.
 
-**Distribution** — `^` on a grouped tail distributes only to clauses whose vars
+**Distribution** — `^` on a grouped body distributes only to clauses whose vars
 appear in the pattern (examples use `->` as “same programme, rewritten for
 display”, not as a required step):
 
@@ -1040,7 +1040,7 @@ The **chat** carries the NDJSON payload; the trace records completion, e.g.:
 $json(?x) ^ ~ {:tool :json} -: true
 ```
 
-**Example (goal tail)** — emit the captured binding after a choice is fixed:
+**Example (goal body)** — emit the captured binding after a choice is fixed:
 
 ```rpl
 % :- pending-choice(?value) ^^ choice ?x, $json(?x)
@@ -1671,7 +1671,7 @@ FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
 
 TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
 HEAD            = BODY | '(' EXPR ')' [ META ]*
-META            = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION )
+META            = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION ) | '^^' VAR
 BODY            = CLAUSE
                 | CLAUSE ',' BODY
                 | '(' BODY ')' [ '^' VAR ]?

@@ -181,7 +181,7 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **FOL reading.** ∃x⃗ BODY(x⃗). Several `%` rules disjoin (`fol.4`).
 
-**Surface.** `% :- tail`, `%name :- tail`, `%name(?a, ?b) :- tail`.
+**Surface.** `% :- body`, `%name :- body`, `%name(?a, ?b) :- body`.
 
 **Spec.** [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals).
 

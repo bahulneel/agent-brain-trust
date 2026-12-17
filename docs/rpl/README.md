@@ -22,6 +22,7 @@ reasoning state is easier to inspect, question, and improve.
 | [rpl spec](specification/rpl.md) | Normative base spec: syntax, semantics, runtime, grammar |
 | [lrpl spec](specification/lrpl.md) | Normative LRPL delta (lazy expressions, memos, stdlib) |
 | [logics.md](specification/logics.md) | Additional logics: existential, modal, interpretive (`:@`, `@:`) |
+| [rpln spec](specification/rpln.md) | Normative RPL/n (Nucleus): warrants, rubrics, and mandates |
 | [glyphs.md](glyphs.md) | Presentation glyphs for the logic-pair connectives (ASCII stays canonical) |
 | [tutorial/](tutorial/) | Continuations of the worked example (full recipe protocol, cook mode, kitchen context, scheduling, handoff) |
 
@@ -285,6 +286,7 @@ RPL is a protocol language, not a programming language:
 - [rpl spec](specification/rpl.md) — Base specification: syntax, semantics, execution model, grammar.
 - [lrpl spec](specification/lrpl.md) — LRPL delta: lazy evaluation, memos, satisfactory quiescence, stdlib.
 - [logics.md](specification/logics.md) — Additional logic frameworks: existential, modal, and interpretive operators.
+- [rpln spec](specification/rpln.md) — RPL/n (Nucleus): execution over warrants, rubrics, and mandates.
 - [glyphs.md](glyphs.md) — Presentation glyphs for the logic-pair connectives; ASCII remains canonical.
 - [tutorial/](tutorial/) — Full recipe protocol, cook mode, kitchen context, scheduling, handoff.
 - [scope.md](scope.md) — Scope, boundaries, and document map.

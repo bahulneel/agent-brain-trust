@@ -41,7 +41,7 @@ locked-ingredient-line($ingredient, $qtyNote)
 **Example.**
 
 ```rpl
-outer(?r, ?y) :- ... -: ?r -: inner(?x)
+outer(?r, ?y) :- ... -: (?r -: inner(?x))
 ```
 
 **Not.** An lvar in callee position is still ill-formed.
@@ -94,7 +94,7 @@ sketch-lang(?id) :@ _prose
 
 **FOL reading.** An obligation LEFT ⊨ RIGHT, checked, not used to generate heads.
 
-**Surface.** `… -: CONSTRAINT`.
+**Surface.** `… -: TAIL`.
 
 **Spec.** [rpl.md §12](../../docs/rpl/specification/rpl.md#12-constraints-and-tracing).
 
@@ -181,7 +181,7 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **FOL reading.** ∃x⃗ BODY(x⃗). Several `%` rules disjoin (`fol.4`).
 
-**Surface.** `% :- tail`, `%name :- tail`, `%name(?a, ?b) :- tail`.
+**Surface.** `% :- body`, `%name :- body`, `%name(?a, ?b) :- body`.
 
 **Spec.** [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals).
 
@@ -235,7 +235,7 @@ pairing($id)              -- $id is produced by this relation
 %needs-edit(?d) :- edit-brief(?d, ?g) ; @when(?g != "unknown")
 ```
 
-**Not.** Nested `HEAD :- HEAD :- TAIL` is a permitted idiom, not the execution model ([rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication)).
+**Not.** Nested `HEAD :- (HEAD :- BODY)` is a permitted idiom, not the execution model ([rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication)).
 
 ---
 

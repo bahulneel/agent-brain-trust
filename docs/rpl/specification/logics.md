@@ -20,11 +20,13 @@ The composition `true :- expr -: true` anchors the expression at both ends: as a
 
 ### 1.1.1 Implicit `true`
 
-**`true` is implicit** wherever an operator or canonical form leaves an operand
-position **empty**: that side is read as **`true`**. For example a standalone
-**`expr`** expands to **`true :- expr -: true`**; **`:- expr -:`** with no
-constraint is **`expr -: true`**; existential forms use the same rule (e.g.
-**`:% A`** means **`true :% A`**).
+Assuming **`true`** when either side of a paired connective is omitted is a
+feature of the arrows. It only matters when reasoning in a logic, and exists so
+that what would otherwise be a gap has a definite meaning—avoiding three
+interpretations for every sentence.
+
+Examples: **`:- expr -:`** is a conceptual reading of **`expr -: true`** under §1.1.1; **`:% A`** →
+**`true :% A`**.
 
 ### 1.2 Fact vs. Proof
 
@@ -59,24 +61,32 @@ This logic governs **materialization and synchronization** of expressions. It in
 **Assertion.** The **Log** is **assertion**: recording in the log is asserting what
 occurred. **`:%`** on the head side materialises that assertion ([§2.1](#21-the-four-operational-modes)).
 
+**Canonical log entries.** A [canonical trace entry in the Log](rpl.md#123-trace-format)
+(`op SEP meta SEP sentence`) is **`op ^ meta :% sentence`** in existential logic,
+using `^` metadata ([rpl.md §11](rpl.md#11-metadata)) and `:%` (empty **`meta`**
+elided). **`true ^ meta :% F`** asserts **`F`**, and **`false ^ meta :% F`**
+asserts **`¬F`** (equivalent to retracting **`F`**). A retraction **`F -: false`**
+logs as **`false ^ meta :% F`** — one canonical Log writing for retraction,
+preserving the append-only log nature of memory.
+
 ### 2.1 The Four Operational Modes
 
 By decomposing canonical forms into existential components, we find four core states.
 Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 
-| Mode         | Syntax         | Concept             | Description                                               |
-|--------------|---------------|---------------------|-----------------------------------------------------------|
-| The Log      | `:% A` (`true :% A`) | Assertion     | Permanent history—what was asserted to have occurred      |
-| The Impulse  | `A :% true`   | Transient Trigger   | Immediate—lasts until the next quiescence                 |
-| Consistency  | `true %: A`   | Structural Invariant| Hard constraint—logic is invalid if it contradicts A      |
-| Eventually   | `A %: true`   | Liveness Promise    | Pending—obligation until A is met                         |
+| Mode         | Syntax                          | Concept              | Description                                                |
+|--------------|---------------------------------|----------------------|------------------------------------------------------------|
+| The Log      | `true :% A` / `false :% A`      | Assertion            | Permanent history—assertion or retraction in the Log       |
+| The Impulse  | `A %: false`                    | Transient Trigger    | Immediate—lasts until the next quiescence                  |
+| Consistency  | `true %: A`                     | Structural Invariant | Hard constraint—logic is invalid if it contradicts A       |
+| Eventually   | `A %: true`                     | Liveness Promise     | Pending—obligation until A is met                          |
 
 ### 2.2 Analogy: The Lifecycle of the Swan
 
 - **The Log** (`:% BlackSwan`, i.e. `true :% BlackSwan`):  
   Grounded assertion. We found a black swan—it’s part of permanent history.
 
-- **The Impulse** (`BlackSwan :% true`):  
+- **The Impulse** (`BlackSwan %: false`):  
   Momentary sighting. Immediate effect; not necessarily a permanent law.
 
 - **Consistency** (`true %: BlackSwan`):  
@@ -87,7 +97,7 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 
 ### 2.3 Reasoning: The Self-Cleaning Trace
 
-The **Impulse** is the key innovation. Using `A :% true` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
+The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. Assuming `true` on an omitted side ([§1.1.1](#111-implicit-true)) gives **persistence**, while an impulse uses a **false tail** (`… %: false`) and is ephemeral—gone at quiescence. When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
 
 ---
 
@@ -202,7 +212,7 @@ an interpretive reader for **each** language the run can supply, then splice tho
 definitions into one asserted block:
 
 ```rpl
-:% #&[& ?reader] :- ?reader = #"{?lang}(~ rel(?a, ?b)) :@ _prose" :- ?lang = $generate('available languages') ; @each(?lang)
+:% #&[& ?reader] :- (?reader = #"{?lang}(~ rel(?a, ?b)) :@ _prose" :- ?lang = $generate('available languages')) ; @each(?lang)
 ```
 
 Reading this form in order:
@@ -212,7 +222,7 @@ Reading this form in order:
   ([lrpl.md](lrpl.md) for `$generate`).
 
 - **`@each(?lang)`** ([rpl.md §16.4](rpl.md#164-each)) forces **one branch per**
-  binding of `?lang`, so each language is handled separately in the tail.
+  binding of `?lang`, so each language is handled separately in the body.
 
 - Each branch equates **`?reader`** to the **syntax** of a small program:
   **`{?lang}(~ rel(?a, ?b)) :@ _prose`** — a **value** string template (§2, §6)
@@ -236,7 +246,7 @@ relation would serve the same structural role.
 combine, `:pred` signposts schema without treating an ungrounded call as fact:
 
 ```rpl
-rel(?a, ?b) :% true ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- ~ sketch-dsl(?a, ?b) ~: true
+(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- ~ sketch-dsl(?a, ?b) ~: true
 ```
 
 Here `:pred` records that `rel(?a,?b)` is the intended predicate shape; `~:`
@@ -253,7 +263,7 @@ These logics can be used separately or combined—yielding a "physics of informa
 ### 5.1 Composing the Impulse and the Mode
 
 - **Filtered Impulse**:  
-  `(A ~: B) :% true`  
+  `(A ~: B) %: false`  
   *Analogy*: Impulse to see a black swan under "Scientific Discovery" mode—triggers only if fact matches modal proof.
 
 - **Modal Log**:  
@@ -271,7 +281,7 @@ These logics can be used separately or combined—yielding a "physics of informa
 With existential anchors, precise assertions arise:
 
 - `true %: (BlackSwan ~: :Protected)` — Any found swan must be viewed as protected.
-- `(BlackSwan :~ :Mutation) :% true` — Immediate impulse: black swan is identified since the "Mutation" mode is seen.
+- `(BlackSwan :~ :Mutation) %: false` — Immediate impulse: black swan is identified since the "Mutation" mode is seen.
 
 ### 5.3 Interpretive with existential and modal
 
@@ -282,7 +292,7 @@ With existential anchors, precise assertions arise:
   `Sql(A) %: true` — same as **`(A @: sql) %: true`**; liveness until the **Sql** interpretation is satisfiable alongside existential quiescence.
 
 - **Impulse under a language:**  
-  `Foaf(Fact) :% true` — same as **`(fact @: foaf) :% true`**; transient **Foaf** interpretation without forcing the inner graph to be asserted as base RPL truth.
+  `Foaf(Fact) %: false` — same as **`(fact @: foaf) %: false`**; transient **Foaf** interpretation without forcing the inner graph to be asserted as base RPL truth.
 
 ---
 
@@ -300,11 +310,11 @@ This enables "reasoning machinery" that manages truth, temporal presence, modes,
 ### 6.1 The Teleological Modal Impulse
 
 **Form:**  
-`(A ~: B) :% true -: C`
+`(A ~: B) %: false -: C`
 
 Combine existential impulse, modal projection, and base relation.
 
-*Analogy*: Impulse to see black swan under "Discovery" mode `(BlackSwan ~: :Discovery :% true)`. If so, triggers `-: :UpdateLog`.
+*Analogy*: Impulse to see black swan under "Discovery" mode `(BlackSwan ~: :Discovery) %: false`. If so, triggers `-: :UpdateLog`.
 
 *Meaning*: The log is updated only for transient sightings that satisfy the modal goal and any interpretive side condition; the impulse fades, but the consequence remains.
 

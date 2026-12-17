@@ -112,11 +112,11 @@ values and forms, not how an engine **schedules** work.
 head and pin its shape with a **constraint** (§12):
 
 ```rpl
-outer(?r, ?y) :- ... -: ?r -: inner(?x)
+outer(?r, ?y) :- ... -: (?r -: inner(?x))
 ```
 
 That is equivalent (up to unification) to `outer(inner(?x), ?y)` for the same
-tail.
+body.
 
 **Callee position** — The **operator** of a relation call must be a **label** (a
 declared relation name). An lvar **must not** appear in callee position:
@@ -205,10 +205,10 @@ plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
 `x:`.
 
 ```
-:-   rule implication (HEAD :- TAIL)       §10
--:   constraint (… -: CONSTRAINT)          §12
-:%   existential head (impulse / log)      logics.md §2
-%:   existential tail (invariant / liveness)  logics.md §2
+:-   rule implication (HEAD :- BODY)       §10
+-:   constraint (… -: TAIL)                §12
+:%   Log (`true :% A`, `false :% A`)          logics.md §2
+%:   Impulse (`A %: false`), Consistency (`true %: A`), Eventually (`A %: true`)  logics.md §2
 :~   modal possibility                     logics.md §3
 ~:   modal necessity                       logics.md §3
 :@   interpretive define (language)        logics.md §4
@@ -283,7 +283,24 @@ From highest to lowest:
 7.  Logical          not  ¬
 8.  Logical          , (conjunction)
 9.  Logical          | (disjunction)
+10. Metadata         ^  ^^
+11. Paired           :%  %:  :~  ~:  :@  @:
+12. Rule             :-  -:
 ```
+
+**`^` vs `%:`** — Precedence ranks **`^`** above **`:%`** / **`%:`** / **`:~`** /
+**`~:`** / **`:@`** / **`@:`** above **`:-`** / **`-:`**, so **`op ^ meta :% sentence`**
+needs no extra parentheses around the metadata attachment. Parenthesize an impulse
+nucleus when metadata must attach to the impulse rather than to **`false`**:
+
+```
+(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- …
+```
+
+**Left-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
+**`:~`/`~:`**, **`:@`/`@:`**) are **left-associative**, so **`A :- B -: C`**
+parses as **`(A :- B) -: C`** and **`true :% A %: true`** parses as
+**`(true :% A) %: true`**.
 
 Use parentheses to override.
 
@@ -442,7 +459,7 @@ Without `.` or `&`, pattern forms are as in §4:
 embed relation calls. **If** you need to collect every answer of a
 relation into a list or set **value**, do it in the **head** of an implication
 that uses destructuring (`&`), not by “inlining” the relation inside `[` … `]`
-or `#` `{` … `}` in the tail. This is a **grammar-level** requirement for that
+or `#` `{` … `}` in the body. This is a **grammar-level** requirement for that
 pattern, **not** a stylistic mandate for every rule head:
 
 ```
@@ -490,21 +507,32 @@ the callee name.
 
 ## 10. Rules and Implication
 
-Rules combine **heads** and **tails** with `:-`. A **sentence** may be:
+Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 
-- an expression (tail only),
-- `HEAD :- EXPR` (implication),
-- optionally followed by `;` **abductives** (§16) and/or `-:` **constraints** (§12).
+- an expression (body only),
+- `HEAD :- BODY` (implication),
+- optionally followed by `;` **abductives** (§16) and/or `-:` **TAIL** (§12).
 
 ```
-RULE       = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?
+RULE        = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
 NESTED-RULE = HEAD ':-' '(' RULE ')'
-EXPR       = TAIL | HEAD ':-' EXPR | '(' EXPR ')' [ '^' VAR ]?
-HEAD       = EXPR
-TAIL       = CLAUSE | CLAUSE ',' TAIL | '(' TAIL ')' [ '^' VAR ]?
+EXPR        = LOGIC-EXPR
+            | EXPR ':-' LOGIC-EXPR
+LOGIC-EXPR  = HEAD
+            | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
+            | LOGIC-EXPR ':%' HEAD
+            | LOGIC-EXPR '%:' HEAD
+            | LOGIC-EXPR ':~' HEAD
+            | LOGIC-EXPR '~:' HEAD
+            | LOGIC-EXPR ':@' HEAD
+            | LOGIC-EXPR '@:' HEAD
+HEAD        = BODY | '(' EXPR ')' [ META ]*
+META        = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION ) | '^^' VAR
+TAIL        = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
+BODY        = CLAUSE | CLAUSE ',' BODY | '(' BODY ')' [ '^' VAR ]?
 ```
 
-**Head shape** — **`HEAD`** is any **`EXPR`**: a relation call alone (`rel(?x)`)
+**Head shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. A relation call alone (`rel(?x)`)
 is a rule head; a bare lvar alone (`?x`) is a value with no standalone rule
 meaning until composed in a larger statement. Validity is determined by how the
 **whole** sentence is read, not by restricting heads to relation, goal, or tool
@@ -515,7 +543,7 @@ in the **body**, so conclusions are tied to support in the same rule. The rule
 applies to variables the head **concludes**, not variables the head **binds**
 (e.g. in **`?reader = #"…" :- …`**, **`?reader`** is a head **binding**, so the
 safety rule does not apply to it; **`{?var}`** slots in that template are
-supported by the same tail). When
+supported by the same body). When
 a concluding head variable cannot appear in the body, record **provenance** in
 metadata (§11) instead of leaving unexplained gaps (e.g. `:file`, `:heading`,
 `:doc`).
@@ -525,7 +553,7 @@ is an atom optionally annotated with `^` / `^^` (§11), **`LVAR '=' ASYNC-ATOM`*
 with the same optional annotations (async bind sugar, §13), or a parenthesised
 expression with optional metadata (see Appendix `CLAUSE`).
 
-**Double implication** — `HEAD :- HEAD :- TAIL` is **allowed**. It can express
+**Double implication** — `HEAD :- (HEAD :- BODY)` is **allowed**. It can express
 **nested** or **method-shaped** decompositions (sometimes compared to HTN). That
 shape is **one permitted idiom**, not **the** runtime model: nothing requires
 hierarchical task networks, and planning stays agent-chosen (§18.3, §16.6).
@@ -542,7 +570,7 @@ without parentheses are values, not tool calls (§13).
 **Deductive** inference is **top-down**: from what is asserted toward what must
 hold. **Inductive** inference is **bottom-up**: from evidence toward conclusions.
 **Abductive** inference explores **branching worlds**: alternative bindings or
-cases that could explain the tail.
+cases that could explain the body.
 
 By default, inference in a program is treated as **inductive**. A **goal** (`%…`,
 §15) shifts the surrounding work toward **deductive** reading (witness-seeking from
@@ -660,7 +688,7 @@ grandparent(?x, ?z) :- parent^up(?x, ?y), parent^down(?y, ?z)
 The same reading applies when a heading or prose materialises tagged calls.
 
 The same **bindings** shapes attach when a **goal head** lists capture arguments
-on the tail (§15.1).
+on the body (§15.1).
 
 **Binding metadata semantics** — Binding is **unify** and **union**: bound values
 for a key **accumulate as a set**. Within one world, new bindings **unify** with
@@ -670,7 +698,7 @@ single value). Asserting a key again **adds** another member—e.g. **`:pred`** 
 be recorded for one relation and asserted again for another without overwriting
 the first.
 
-**Distribution** — `^` on a grouped tail distributes only to clauses whose vars
+**Distribution** — `^` on a grouped body distributes only to clauses whose vars
 appear in the pattern (examples use `->` as “same programme, rewritten for
 display”, not as a required step):
 
@@ -772,8 +800,33 @@ To relate trace keys to lvars (e.g. `?g` / `?d`), bind the map and match it (§6
 editing-goal(?g) ^^ ?b, ?b ~ {g ?g, d ?d} -: true
 ```
 
-Ordering in the trace log is **significant** — each trace holds from introduction
-onward; later traces build on earlier ones.
+The **Log** is the ordered **history of state** (**memory**). Ordering in the
+trace log is **significant** — each trace holds from introduction onward; later
+traces build on earlier ones.
+
+**Canonical trace / log entry:**
+
+```
+op SEP meta SEP sentence
+```
+
+**`SEP`** is a field separator (not an RPL token) separating the three fields of a trace entry.
+
+**`op`** is **`true`** (asserting the sentence holds) or **`false`** (asserting
+the sentence is no longer true / retracted). **`meta`** carries
+provenance/metadata ([§11](#11-metadata)). **`sentence`** is any RPL sentence.
+
+Most additional-logic operators apply to sentences inside the logic rather than
+the log envelope, so a single canonical trace format keeps logs consistent
+regardless of which additional logics are in play
+([logics.md §2](logics.md#2-additional-logic-a-existential)).
+
+A grounded trace maps to that entry:
+
+```
+S ^^ M -: true   →   true SEP M SEP S
+S ^^ M -: false  →   false SEP M SEP S
+```
 
 ### 12.4 Trace Retraction
 
@@ -790,10 +843,13 @@ must be correlated with lvars.)
 hall to the kitchen is an event; the previous location is retracted:
 
 ```
-move(:robot, :kitchen) :% true
+move(:robot, :kitchen) %: false
 ¬at(:robot, :hall)
 at(:robot, :kitchen)
 ```
+
+`move(:robot, :kitchen) %: false` is the impulse (evaporates at quiescence) and
+`¬at(:robot, :hall)` is the retraction.
 
 `¬` is explicit negation: a stated retraction, recorded in the trace log. `not`
 (§5.5) is negation by absence (failure to prove).
@@ -804,7 +860,7 @@ Traces are queryable as ordinary relations. A future protocol can reason over
 prior traces without separate persistence machinery.
 
 A **later stratum** — the next **turn**, **session**, or **document handoff** —
-does **not** restart from an empty store. It treats the **prior trace** as
+does **not** restart from an empty store. It treats the **prior trace** (the Log of [§12.3](#123-trace-format)) as
 **ground**: established facts, satisfied goals, and provenance from earlier strata
 remain relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
@@ -946,7 +1002,7 @@ $choose(?desc, ?options, ?choice) :- $choose(?desc, ?options) ^ ~ {:result ?choi
 
 **If** a tool such as `$choose` needs a **list value** built from every answer
 of another relation, build that list via a separate rule **head** (§8)—because
-the literal list in the tail cannot embed the relation call:
+the literal list in the body cannot embed the relation call:
 
 ```
 goal-options([& ?v]) :- valid-editing-goal(?v)
@@ -984,7 +1040,7 @@ The **chat** carries the NDJSON payload; the trace records completion, e.g.:
 $json(?x) ^ ~ {:tool :json} -: true
 ```
 
-**Example (goal tail)** — emit the captured binding after a choice is fixed:
+**Example (goal body)** — emit the captured binding after a choice is fixed:
 
 ```rpl
 % :- pending-choice(?value) ^^ choice ?x, $json(?x)
@@ -1104,21 +1160,21 @@ A **goal** is a rule whose head is in the **`%`** namespace. Goals drive executi
 ### 15.1 Goal Syntax
 
 ```
-% :- tail                     -- root goal, anonymous
-%name :- tail                 -- named goal
-%name(?a, ?b) :- tail         -- named goal with capture args
+% :- body                     -- root goal, anonymous
+%name :- body                 -- named goal
+%name(?a, ?b) :- body         -- named goal with capture args
 ```
 
-Capture args attach **bindings** on the grouped tail (§11): **bare** argument
+Capture args attach **bindings** on the grouped body (§11): **bare** argument
 names as keys, **lvars** as values. Any of the §11 **bindings** spellings is fine,
 e.g.:
 
 ```
-%name(?a, ?b) :- tail
+%name(?a, ?b) :- body
 -- same reading, e.g.:
-%name :- (tail) ^^ ~ {?a ?a, ?b ?b}
-%name :- (tail) ^:bindings {?a ?a, ?b ?b}
-%name :- (tail) ^ ~ {:bindings {?a ?a, ?b ?b}}
+%name :- (body) ^^ ~ {?a ?a, ?b ?b}
+%name :- (body) ^:bindings {?a ?a, ?b ?b}
+%name :- (body) ^ ~ {:bindings {?a ?a, ?b ?b}}
 ```
 
 ### 15.2 Root Goal
@@ -1303,8 +1359,8 @@ HTN is a **familiar analogy**, not a **required** semantics.
 Example of what the surface language allows:
 
 ```
-%task(?a) :- method-one(?a) :- tail-one(?a) ; @when(!%task, precondition-one(?a))
-%task(?a) :- method-two(?a) :- tail-two(?a) ; @when(!%task, precondition-two(?a))
+%task(?a) :- (method-one(?a) :- tail-one(?a)) ; @when(!%task, precondition-one(?a))
+%task(?a) :- (method-two(?a) :- tail-two(?a)) ; @when(!%task, precondition-two(?a))
 ```
 
 ---
@@ -1587,11 +1643,18 @@ Complete syntax (semantics in preceding sections).
 ```
 SENTENCE        = RULE | EXPR | NESTED-RULE
 
-RULE            = [ HEAD ':-' ]? EXPR [ ';' ABDUCTIVE ]? [ '-:' CONSTRAINT ]?
+RULE            = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
 NESTED-RULE     = HEAD ':-' '(' RULE ')'
-EXPR            = TAIL
-                | HEAD ':-' EXPR
-                | '(' EXPR ')' [ '^' VAR ]?
+EXPR            = LOGIC-EXPR
+                | EXPR ':-' LOGIC-EXPR
+LOGIC-EXPR      = HEAD
+                | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
+                | LOGIC-EXPR ':%' HEAD
+                | LOGIC-EXPR '%:' HEAD
+                | LOGIC-EXPR ':~' HEAD
+                | LOGIC-EXPR '~:' HEAD
+                | LOGIC-EXPR ':@' HEAD
+                | LOGIC-EXPR '@:' HEAD
 
 ABDUCTIVE       = WHEN-ACT
                 | CHOOSE-ACT
@@ -1600,17 +1663,18 @@ ABDUCTIVE       = WHEN-ACT
                 | FOR-ACT
                 | ABDUCTIVE ',' ABDUCTIVE
 
-WHEN-ACT        = '@when' '(' TAIL ')'
-CHOOSE-ACT      = '@choose' '(' BINDING ',' TAIL ')'
-DISTINCT-ACT    = '@distinct' '(' BINDING ',' TAIL ')'
+WHEN-ACT        = '@when' '(' BODY ')'
+CHOOSE-ACT      = '@choose' '(' BINDING ',' BODY ')'
+DISTINCT-ACT    = '@distinct' '(' BINDING ',' BODY ')'
 EACH-ACT        = '@each' '(' BINDING ')'
-FOR-ACT         = '@for' '(' BINDING ',' TAIL ',' STEP ')'
+FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
 
-CONSTRAINT      = TAIL
-HEAD            = EXPR
-TAIL            = CLAUSE
-                | CLAUSE ',' TAIL
-                | '(' TAIL ')' [ '^' VAR ]?
+TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
+HEAD            = BODY | '(' EXPR ')' [ META ]*
+META            = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION ) | '^^' VAR
+BODY            = CLAUSE
+                | CLAUSE ',' BODY
+                | '(' BODY ')' [ '^' VAR ]?
 CLAUSE          = ATOM [ '^' VAR ]? [ '^^' VAR ]?
                 | LVAR '=' ASYNC-ATOM [ '^' VAR ]? [ '^^' VAR ]?
 ATOM            = RELATION | GOAL | TOOL | VAR | LITERAL | EXPANSION | SPLICE
@@ -1689,8 +1753,14 @@ ARG             = VAR | LITERAL | COLLECTION | '_' | RELATION
 when it is a surface relation call, a bare lvar (value reading), **`#?x`**, or
 **`#&`** at a collection splice site (syntax reading, §3; precedence §5.7).
 
+**Paired logic arrows** — **`:-`/`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and
+**`:@`/`@:`** are **left-associative** ([§5.6](#56-operator-precedence)).
+**`A :- B -: C`** parses as **`(A :- B) -: C`**; **`true :% A %: true`** parses
+as **`(true :% A) %: true`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
+left-recursive **`LOGIC-EXPR`** alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
+
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
-call. **`HEAD`** is any **`EXPR`** (§10); relation and goal forms are §9 and §15.
+call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.
 
 **Reserved goal label** — `%fail` is a reserved built-in goal label. The fixed
 form is `%fail(?reason, ?explanation)` (§15.7).

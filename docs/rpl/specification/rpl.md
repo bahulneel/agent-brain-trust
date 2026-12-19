@@ -138,12 +138,25 @@ unknown slot is not projected into the head. It cannot support a head that
 projects that slot. **`held(moby-dick, ?_shelf)`** can propagate **`?_shelf`**
 into a derived head.
 
+**Nested rules.** The same projection rule applies across a nested rule
+(§10). An outer head cannot project an anonymous **`?_`** left open by an
+inner rule or by a fact. Only **`?_name`** propagates into an outer or derived
+head, and the co-reference is preserved.
+
 **Global identity.** A **`?_name`** is local to its graph. Merging graphs, or
 expanding a rule, can capture that local name. **`?_`** has no local name.
 Global identity uses metadata **`^:given`** (§11). The local name stays for
 local unification. **`^:given`** states what the unknown depends on, and that
 dependence is the identity across a merge or an expansion. The same annotation
 gives an anonymous **`?_`** a global identity.
+
+**`:given` does not accumulate.** Other metadata keys union a set of values
+(§11). **`:given`** identifies one unknown’s dependence. Two **`:given`**
+values on the same unknown must unify. Conflicting dependences fail
+unification or merge. They are not unioned into a set of incompatible
+dependences. A local **`?_name`** with no **`^:given`** is alpha-renamed
+across a graph merge and across a rule expansion, so the local name cannot
+capture.
 
 ```
 ?_z ^:given ?x
@@ -355,6 +368,11 @@ the aggregate may turn out not to be a valid scalar. The demand is the
 collapse in §5.8: matching, equality, cardinality, or a constraint that
 grounds. A lazy **`++`** may leave the aggregate uncollapsed until then.
 Failure is checked when the scalar is demanded, not at the earlier update.
+A failed collapse is a constraint failure and is reported as **`%fail`**
+(§5.8, §18.6).
+
+A relation call is not an aggregate slot. **`AGG-SLOT`** is an **`ELEMENT`**
+(Appendix). A slot holds a variable, a literal, a collection, or an aggregate.
 
 ---
 
@@ -526,6 +544,19 @@ between arguments is the call separator, not conjunction, so
 **`quote(q1, ?_author ^:given <q1, :author>)`** keeps **`^:given`** on
 **`?_author`**. The comma inside the aggregate separates slots (§4.1).
 
+**`,` and metadata.** A body comma separates clauses. Metadata attaches to
+the clause or group immediately before it:
+
+```
+a, b ^:given ?x          -- attaches to b: a, (b ^:given ?x)
+(a, b) ^:given ?x        -- attaches to the group and distributes (§11)
+a, b ^^ {?b "v"}         -- attaches to b
+(a, b) ^^ {?a "u"}       -- attaches to the group
+```
+
+**`^^`** is lexed before **`^`**. A glued tag **`rel^label`** has no space
+around **`^`** and is not this attachment (§11).
+
 Use parentheses to override.
 
 ### 5.7 Expansion and collection splice
@@ -634,8 +665,9 @@ reading that demands the aggregate as a value: matching (§6), equality,
 cardinality (§5.2), or a constraint that grounds (§12.2). At collapse the
 updated slots are the value. Invariants of an aggregate **type** are checked
 then, and only if that type has stated them (§4.1). Base RPL adds none.
-Collapse does not retract the slot update. A failed invariant is a constraint
-failure (§18.6).
+Collapse does not retract the slot update. A failed collapse — the demanded
+scalar is not valid, or a type invariant fails at collapse — is a constraint
+failure and is reported as **`%fail(?reason, ?explanation)`** (§15.7, §18.6).
 
 **Vector-like.** An aggregate on the right updates by position. A prefixed name
 contributes the update bound to that delta. Any other element is the update
@@ -829,12 +861,17 @@ active-ids(#{& ?id}) :- user(?id, ?status), ?status = "active"
 A **relation** names a fact with arguments:
 
 ```
-RELATION = LABEL '(' [ ARG [ ',' ARG ]* ]? ')'
+RELATION = LABEL [ '^' NAME ]? '(' [ ARG [ ',' ARG ]* ]? ')'
 LABEL    = NAME | NS '#' NAME
 ```
 
+The optional glued **`^` NAME** is a meta tag, **`parent^up`**. There is no
+whitespace around that **`^`**. It is not spaced metadata attachment (§11).
+
 Each **argument** may be any **expression** permitted by `ARG` in the Appendix —
 typically a variable, literal, collection, `_`, or a nested relation call.
+An argument may also be a glued tag, **`column^label`**, or a variable with
+metadata, **`?_author ^:given <q1, :author>`** (§3, §11).
 
 **Argument roles** — Use **`?name`** for positions that must **match** what is
 already known (**inferred**, §3). Use **`$name`** for positions the relation or
@@ -881,10 +918,11 @@ LOGIC-EXPR  = HEAD
             | LOGIC-EXPR '~:' HEAD
             | LOGIC-EXPR ':@' HEAD
             | LOGIC-EXPR '@:' HEAD
-HEAD        = BODY | '(' EXPR ')' [ META ]*
-META        = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION ) | '^^' VAR
+HEAD        = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 TAIL        = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
-BODY        = CLAUSE | CLAUSE ',' BODY | '(' BODY ')' [ '^' VAR ]?
+BODY        = CLAUSE | CLAUSE ',' BODY | '(' BODY ')' [ METADATA-ATTACH ]?
+-- '^^' is recognised before '^'. Spaced attachment is METADATA-ATTACH.
+-- Glued rel^label is part of RELATION, not METADATA-ATTACH (§11).
 ```
 
 **Head shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. A relation call alone (`rel(?x)`)
@@ -904,17 +942,19 @@ metadata (§11) instead of leaving unexplained gaps (e.g. `:file`, `:heading`,
 `:doc`).
 
 **Conjunction** is `,`; **disjunction** is `|`; parentheses group. A **clause**
-is an atom optionally annotated with `^` / `^^` (§11), **`LVAR '=' ASYNC-ATOM`**
-with the same optional annotations (async bind sugar, §13), or a parenthesised
-expression with optional metadata (see Appendix `CLAUSE`).
+is an atom optionally annotated with **`METADATA-ATTACH`** (§11),
+**`LVAR '=' ASYNC-ATOM`** with the same optional annotations (async bind sugar,
+§13), or a parenthesised expression with optional metadata (see Appendix
+`CLAUSE`). **`^^`** is recognised before **`^`**.
 
 **Double implication** — `HEAD :- (HEAD :- BODY)` is **allowed**. It can express
 **nested** or **method-shaped** decompositions (sometimes compared to HTN). That
 shape is **one permitted idiom**, not **the** runtime model: nothing requires
 hierarchical task networks, and planning stays agent-chosen (§18.3, §16.6).
 
-**Grouping and metadata** — In `( EXPR ) ^ VAR`, the **meaning** is metadata access
-on the grouped expression (§11).
+**Grouping and metadata** — In `( BODY )` followed by **`METADATA-ATTACH`**,
+the **meaning** is metadata access on the grouped body (§11). Without the
+parentheses, the attachment stays on the preceding clause (§5.6).
 
 **Typical heads** — Heads are often **relations** (§9), **goals** (%…, §15), or
 **tool** calls (`$…`, §14), but any expression above may appear. Async vars `$x`
@@ -949,6 +989,27 @@ head to tail or from tail to head.
 requiring authors to pre-populate them ([`mck.3`](../../rpl/layer/mck.md);
 [agent-mck.md](../agent-mck.md)).
 
+**Lexer.** **`^^`** is recognised before **`^`**. Spaced **`^`** or **`^^`** is
+**`METADATA-ATTACH`**. A glued **`^`** with no whitespace, **`rel^label`** or
+**`column^label`**, is a meta tag, not that attachment.
+
+**`METADATA-ATTACH`** covers the forms of this section:
+
+```
+^^ VAR
+^^ LVAR VAR
+^^ BINDING-MAP
+^^ ~ PATTERN
+^ VAR
+^ METADATA-MAP
+^ ~ PATTERN
+^ KEYWORD ( ELEMENT | EXPANSION | BINDING-MAP )
+^ NAME ( ELEMENT | EXPANSION )
+```
+
+**`^:given`** is the keyword form with a **`SCALAR`**. A **`SCALAR`** is an
+**`ELEMENT`**.
+
 In **`clause ^ VAR`** and **`clause ^^ VAR`**, the **meaning** is access to
 **metadata** on the immediately preceding form, or to the **`bindings`**
 sub-map of that metadata when using **`^^`**. The operand is a **VAR** (§3, §6):
@@ -971,13 +1032,21 @@ clause ^ ~ {foo ?v}         -- symbol key
 clause ^ ~ {"key" ?v}       -- string key
 ```
 
-**Literal keys (metadata maps)** — In **metadata** map patterns attached **directly**
-to a clause — `clause ^ ~ {…}`, `clause ^^ ~ {…}`, `clause ^^ {…}`, `clause
-^:bindings {…}`, and `clause ^ ~ {:bindings {…}}` — **every map key at every
-nesting level must be a literal** (`KEYWORD`, `STRING`, `SYMBOL`, `NUMBER`,
-`BOOLEAN`, or `NIL`). An **lvar** or **avar** **must not** appear in **key**
-position. This restriction applies only to these **clause-metadata** map forms, not
-to `~ PATTERN` on an lvar that already holds a map (§6).
+**Literal keys (metadata maps)** — In a **metadata** map attached **directly**
+to a clause with **`^`** — `clause ^ {…}` and `clause ^ ~ {…}` — **every map
+key must be a literal** (`KEYWORD`, `STRING`, `SYMBOL`, `NUMBER`, `BOOLEAN`,
+or `NIL`). An **lvar** or **avar** **must not** appear in **key** position.
+The outer key of **`^:bindings {…}`** and of **`^ ~ {:bindings {…}}`** is the
+literal **`:bindings`**. The map under **`:bindings`** is a **`BINDING-MAP`**,
+so its keys may be lvars. This literal-key restriction does not apply to
+`~ PATTERN` on an lvar that already holds a map (§6), and not to a
+**`BINDING-MAP`**.
+
+**Binding maps** — **`^^ {…}`** and **`^^ ~ {…}`** are a **`BINDING-MAP`**.
+A key may be an lvar or a literal. Trace maps such as
+**`{?g "publish", ?d "draft-0"}`** are binding maps (§12.3). **`$json`**
+serialises those lvar keys (`rpl.12`). A **`^`** metadata map stays
+literal-key only.
 
 **Variable keys** — To match or enumerate by a **dynamic** key, **bind** the whole
 metadata or bindings map, then match it as an ordinary value:
@@ -1006,9 +1075,10 @@ metadata (often written as its own map). These surface forms are **equivalent
 readings**; pick any. **No** required expansion of `^^` into `^:bindings` or into
 `^ ~ {:bindings …}` — each is an acceptable **terminal** form.
 
-- **`^^ ~ {…}`** — pattern over the binding map (**literal keys only**, see above;
-  values = `VAR`s).
-- **`^^ {…}`** — map literal (typical in **traces**, §12; **literal keys only**).
+- **`^^ ~ {…}`** — pattern over the binding map. Keys may be lvars or literals.
+  Values are `VAR`s.
+- **`^^ {…}`** — binding-map literal (typical in **traces**, §12). Keys may be
+  lvars or literals.
 - **`^:bindings {…}`** — explicit keyword key on the outer metadata map.
 - **Single binding slot** — `^^` *lvar* `VAR`: the **lvar** is the map key and
   *VAR* is the value, same reading as `^^ ~ {lvar VAR}` (e.g. `^^ ?a ?a`,
@@ -1031,7 +1101,10 @@ clause ^:bindings {?a "val1", ?c "val2"}  -- same reading
 ### Meta tags on relation references {#meta-tags-on-relation-references}
 
 Writing `rel^label` (or `column^label` when naming an argument position) refers
-to an instance of a relation that carries the meta tag `label`. The purpose is to
+to an instance of a relation that carries the meta tag `label`. The **`^`** is
+glued: no whitespace on either side. **`parent^up(?x, ?y)`** is a tagged
+relation. **`parent(?x, ?y) ^:doc ?d`** is spaced metadata attachment. The two
+forms are distinct. The purpose is to
 tell apart several uses of the same relation in one rule. Once a fact instance is
 bound to a tag in a rule, that same instance cannot bind to another tag in the same
 rule, so differently tagged uses are always distinct facts.
@@ -1045,8 +1118,15 @@ The same reading applies when a heading or prose materialises tagged calls.
 The same **bindings** shapes attach when a **goal head** lists capture arguments
 on the body (§15.1).
 
+**`:given`** — **`^:given`** takes any scalar, including an aggregate. It is
+the dependence of the unknown it annotates (§3). Unlike the union rule below,
+**`:given`** does not accumulate a set. One unknown has one dependence.
+Conflicting **`:given`** values fail unification or merge. A **`?_name`**
+without **`^:given`** alpha-renames across a graph merge and across a rule
+expansion. **`:scope`** is literal scope tracking and is not this key.
+
 **Binding metadata semantics** — Binding is **unify** and **union**: bound values
-for a key **accumulate as a set**. Within one world, new bindings **unify** with
+for a key **accumulate as a set**, except **`:given`**. Within one world, new bindings **unify** with
 existing members; across worlds (memo disjuncts, abductive branches, etc.) the
 results **union**. Metadata is never **set** in the destructive sense (replacing a
 single value). Asserting a key again **adds** another member—e.g. **`:pred`** may
@@ -1055,7 +1135,8 @@ the first.
 
 **Distribution** — `^` on a grouped body distributes only to clauses whose vars
 appear in the pattern (examples use `->` as “same programme, rewritten for
-display”, not as a required step):
+display”, not as a required step). Without parentheses, the attachment stays
+on the preceding clause: `a, b ^:given ?x` is `a, (b ^:given ?x)` (§5.6).
 
 ```
 (?a, ?b) ^ ~ {foo ?a}               ->  ?a ^ ~ {foo ?a}, ?b
@@ -1143,7 +1224,8 @@ program.
 ### 12.3 Trace Format
 
 Traces are fully grounded constraints. Each trace carries the binding context in
-scope at grounding, using **`^^`** (§11):
+scope at grounding, using **`^^`** and a **`BINDING-MAP`** (§11). Lvar keys in
+that map are legal:
 
 ```
 editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
@@ -1193,8 +1275,9 @@ Retract by asserting the same constraint with `-: false`:
 editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: false
 ```
 
-(Same **literal-key** rule for `^^ {…}` as §11; use `^^ ?b` and `~` on `?b` when keys
-must be correlated with lvars.)
+**`^^ {…}`** is a **`BINDING-MAP`** (§11): lvar keys are legal, as in
+**`{?g "publish", ?d "draft-0"}`**. A **`^ {…}`** metadata map still requires
+literal keys.
 
 `¬A` is sugar for `A -: false` (`¬A` ≡ `A -: false`). A robot moving from the
 hall to the kitchen is an event; the previous location is retracted:
@@ -1221,6 +1304,14 @@ does **not** restart from an empty store. It treats the **prior trace** (the Log
 **ground**: established facts, satisfied goals, and provenance from earlier strata
 remain relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
+
+**Graph.** A **graph** is the co-reference domain of **`?_name`**: the facts
+and rules held together in the current stratum’s store. The same **`?_name`**
+co-refers inside that graph (§3). A graph is not Markdown heading scope
+(§17.5), and it is not **`:scope`**. **`:scope`** is literal scope tracking
+(§11). Heading scope decides which prose and rules belong to a section.
+**`:scope`** records a literal scope value. Neither one is the co-reference
+domain of an unknown.
 
 ### 12.6 Deltas and the trace
 
@@ -1805,6 +1896,7 @@ parents.
 ### 17.5 Scope and `--`
 
 Heading **level** sets scope. `--` returns to the **parent** scope mid-document.
+This authoring scope is not a **graph** (§12.5) and not **`:scope`** (§11).
 
 ```markdown
 # Scope 1
@@ -1929,6 +2021,7 @@ No rule is eligible              Emit %fail(reason, explanation); ask user
 Circular dependency              Emit %fail(reason, explanation); user may override
 Activation clause never holds    Rule ineligible for this run
 Constraint violated              Emit %fail(reason, explanation); user decides
+Aggregate collapse failed        Emit %fail(reason, explanation); user decides
 User declines arg                Emit %fail(reason, explanation); check continuable
 ```
 
@@ -2036,16 +2129,26 @@ EACH-ACT        = '@each' '(' BINDING ')'
 FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
 
 TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
-HEAD            = BODY | '(' EXPR ')' [ META ]*
-META            = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION ) | '^^' VAR
+HEAD            = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 BODY            = CLAUSE
                 | CLAUSE ',' BODY
-                | '(' BODY ')' [ '^' VAR ]?
-CLAUSE          = ATOM [ '^' VAR ]? [ '^^' VAR ]?
-                | ATOM '^' KEYWORD SCALAR
-                | LVAR '=' ASYNC-ATOM [ '^' VAR ]? [ '^^' VAR ]?
-                | DELTA-NAME '=' OPERAND [ '^' VAR ]? [ '^^' VAR ]?
--- ATOM '^' KEYWORD SCALAR covers ?_z ^:given ?x and ?_z ^:given <?x, ?y> (§3, §11).
+                | '(' BODY ')' [ METADATA-ATTACH ]?
+CLAUSE          = ATOM [ METADATA-ATTACH ]*
+                | LVAR '=' ASYNC-ATOM [ METADATA-ATTACH ]*
+                | DELTA-NAME '=' OPERAND [ METADATA-ATTACH ]*
+METADATA-ATTACH = '^^' VAR
+                | '^^' LVAR VAR
+                | '^^' BINDING-MAP
+                | '^^' '~' PATTERN
+                | '^' VAR
+                | '^' METADATA-MAP
+                | '^' '~' PATTERN
+                | '^' KEYWORD ( ELEMENT | EXPANSION | BINDING-MAP )
+                | '^' NAME ( ELEMENT | EXPANSION )
+-- Lexer: '^^' before '^'. METADATA-ATTACH is spaced attachment.
+-- '^' KEYWORD ELEMENT includes '^:given' SCALAR on an unknown (§3, §11).
+-- '^' KEYWORD BINDING-MAP covers '^:bindings' {…}.
+-- Glued rel^label is RELATION, not METADATA-ATTACH.
 ATOM            = RELATION | GOAL | TOOL | VAR | LITERAL | EXPANSION | SPLICE
                 | AGGREGATE
                 | '(' EXPR ')'
@@ -2103,9 +2206,15 @@ MAP-ENTRY       = ELEMENT ELEMENT
 METADATA-MAP    = '{' METADATA-ENTRY [ ',' METADATA-ENTRY ]* '}'
 METADATA-ENTRY  = METADATA-KEY ELEMENT
 METADATA-KEY    = LITERAL
--- METADATA-MAP is the map form in clause ^ ~ {…}, clause ^^ ~ {…}, clause ^^ {…},
--- clause ^:bindings {…}, and clause ^ ~ {:bindings {…}} (§11). Keys must be
--- METADATA-KEY (literal only); use EXPR ^^ ?b then match ?b for variable keys.
+-- METADATA-MAP is the map form in clause ^ {…} and clause ^ ~ {…} (§11).
+-- Keys must be METADATA-KEY (literal only). The value under :bindings is a
+-- BINDING-MAP, not a nested METADATA-MAP.
+
+BINDING-MAP     = '{' BINDING-ENTRY [ ',' BINDING-ENTRY ]* '}'
+BINDING-ENTRY   = BINDING-KEY ELEMENT
+BINDING-KEY     = LVAR | LITERAL
+-- BINDING-MAP is the map form in clause ^^ {…} and clause ^^ ~ {…} (§11, §12.3).
+-- Lvar keys are legal here, including trace maps {?g "publish", ?d "draft-0"}.
 
 LITERAL         = STRING | NUMBER | KEYWORD | BOOLEAN | NIL | SYMBOL
 BOOLEAN         = 'true' | 'false'
@@ -2131,14 +2240,18 @@ NAME            = [a-z] [ a-z0-9\- ]*
 LABEL           = NAME | NS '#' NAME
 NS              = NAME | NAME '#' NS
 
-RELATION        = LABEL '(' [ ARG [ ',' ARG ]* ]? ')'
+RELATION        = LABEL [ '^' NAME ]? '(' [ ARG [ ',' ARG ]* ]? ')'
+-- Glued '^' NAME is a meta tag (parent^up). No whitespace. Not METADATA-ATTACH.
 GOAL            = '%' LABEL? [ '(' [ ARG [ ',' ARG ]* ]? ')' ]?
 TOOL            = '$' LABEL '(' [ ARG [ ',' ARG ]* ]? ')'
 
 ARG             = VAR | LITERAL | COLLECTION | AGGREGATE | '_' | RELATION
-                | UNKNOWN '^' ':given' SCALAR
--- The :given attachment is part of the argument. A comma inside the SCALAR
--- aggregate separates slots; the comma between arguments is the call separator.
+                | NAME '^' NAME
+                | VAR [ METADATA-ATTACH ]?
+-- NAME '^' NAME is column^label, an argument-position tag (§11).
+-- VAR METADATA-ATTACH covers ?_author ^:given <q1, :author>.
+-- A comma inside a SCALAR aggregate separates slots; the comma between
+-- arguments is the call separator.
 ```
 
 **Cardinality** — The expression between `|` and `|` in §5.2 is an `OPERAND`
@@ -2171,6 +2284,9 @@ associativity are §5.6. Infix **`OPERAND ~ PATTERN`** is the same reading as
 **Wildcards and unknowns** — **`_`** and **`_name`** (`WILDCARD`) are
 clause-scoped wildcards. **`?_`** and **`?_name`** (`UNKNOWN`) are unknown
 values (§3). Longest match distinguishes **`?_name`**, **`?_`**, **`?name`**,
-**`_name`**, and **`_`**. **`UNKNOWN '^' ':given' SCALAR`** is one argument.
+**`_name`**, and **`_`**. **`^^`** is recognised before **`^`**.
+**`METADATA-ATTACH`** covers spaced **`^`** and **`^^`** forms, including
+**`^:given`**. Glued **`rel^label`** and **`column^label`** are separate.
 **`:given`** is not **`:scope`** (§11). **`nil`** is absent value, not an
-unknown (§2).
+unknown (§2). **`^^ {…}`** is a **`BINDING-MAP`**; **`^ {…}`** is a
+literal-key **`METADATA-MAP`**.

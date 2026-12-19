@@ -136,14 +136,14 @@ The first sentence generates `fulfillable` from `valid-order` (`:-`). The second
 
 ### rpl-source.3 — Fences and scope
 
-**Law.** A fenced `rpl` block conjoins expressions onto the current heading’s rule, including child headings, not siblings or parents. Heading level sets scope. `--` returns to the parent scope.
+**Law.** A fenced `rpl` block conjoins expressions onto the current heading’s rule, including child headings, not siblings or parents. Heading level sets scope. A heading opens its own lexical block. `--` returns to the parent scope only when that return is needed, and it does not start a new heading. `--` is never written immediately before a heading, because the heading already opens scope. A standalone `$_` or `$_name` binds to the enclosing `#` / `--` lexical block.
 
 **FOL reading.** *Comment.* Scope of which sentences are in the program.
 
-**Surface.** ` ```rpl ` blocks; `--`.
+**Surface.** ` ```rpl ` blocks; `--`; `$_`; `$_name`.
 
-**Spec.** [rpl.md §17.3](../../../docs/rpl/specification/rpl.md#173-fenced-rpl-blocks), [rpl.md §17.5](../../../docs/rpl/specification/rpl.md#175-scope-and---).
+**Spec.** [rpl.md §3](../../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §17.3](../../../docs/rpl/specification/rpl.md#173-fenced-rpl-blocks), [rpl.md §17.5](../../../docs/rpl/specification/rpl.md#175-scope-and---).
 
-**Example.** See [rpl.md §17.5](../../../docs/rpl/specification/rpl.md#175-scope-and---). The worked prose-translation examples above do not use fences or `--`.
+**Example.** See [rpl.md §17.5](../../../docs/rpl/specification/rpl.md#175-scope-and---). A standalone `$_theme :% theme(:dark) %: false` under `# Scope 1` binds `$_theme` to that heading’s lexical block. The worked prose-translation examples above do not use fences or `--`.
 
-**Not.** A fence does not start a new logic.
+**Not.** A fence does not start a new logic. `--` does not open a heading.

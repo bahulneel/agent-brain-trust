@@ -26,7 +26,12 @@ that what would otherwise be a gap has a definite meaning—avoiding three
 interpretations for every sentence.
 
 Examples: **`:- expr -:`** is a conceptual reading of **`expr -: true`** under §1.1.1; **`:% A`** →
-**`true :% A`**.
+**`true :% A`**. A bare impulse **`F %: false`** expands to
+**`true :% F %: false`**: the head is immediately true, and the false tail
+makes the impulse non-persistent. Forming a delta redirects that head to a
+lexically scoped SSA variable ([rpl.md §3](rpl.md#3-variables),
+[rpl.md §5.8](rpl.md#58-deltas)): **`$_dwidth :% F %: false`** expands to
+**`true :% $_dwidth :% F %: false`**.
 
 ### 1.2 Fact vs. Proof
 
@@ -58,8 +63,11 @@ In the base logic, these two are balanced. But at scale, managing these independ
 
 This logic governs **materialization and synchronization** of expressions. It introduces explicit lifecycle operators: **`:%`** (Head) and **`%:`** (Tail).
 
-**Assertion.** The **Log** is **assertion**: recording in the log is asserting what
-occurred. **`:%`** on the head side materialises that assertion ([§2.1](#21-the-four-operational-modes)).
+**Assertion.** The **Log** is the store of traces. Nothing is a log unless it
+contains only traces. **To log** a sentence is to write its trace; that is the
+same act as tracing it. **`:%`** on the head side materialises that assertion
+([§2.1](#21-the-four-operational-modes)). An impulse is traced as an event and
+is non-persistent.
 
 **Canonical log entries.** A [canonical trace entry in the Log](rpl.md#123-trace-format)
 (`op SEP meta SEP sentence`) is **`op ^ meta :% sentence`** in existential logic,
@@ -77,54 +85,92 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 | Mode         | Syntax                          | Concept              | Description                                                |
 |--------------|---------------------------------|----------------------|------------------------------------------------------------|
 | The Log      | `true :% A` / `false :% A`      | Assertion            | Permanent history—assertion or retraction in the Log       |
-| The Impulse  | `A %: false`                    | Transient Trigger    | Immediate—lasts until the next quiescence                  |
+| The Impulse  | `A %: false`                    | Transient Trigger    | Traced as an event; evaporates from active state at quiescence |
 | Consistency  | `true %: A`                     | Structural Invariant | Hard constraint—logic is invalid if it contradicts A       |
 | Eventually   | `A %: true`                     | Liveness Promise     | Pending—obligation until A is met                          |
 
-### 2.2 Analogy: The Lifecycle of the Swan
+### 2.2 Trace, impulse, and delta
 
-- **The Log** (`:% BlackSwan`, i.e. `true :% BlackSwan`):  
-  Grounded assertion. We found a black swan—it’s part of permanent history.
+- **The Log** (`true :% theme(:dark)`): the trace is written. The theme
+  assertion stays in the trace log.
 
-- **The Impulse** (`BlackSwan %: false`):  
-  Momentary sighting. Immediate effect; not necessarily a permanent law.
+- **The Impulse** (`true :% theme(:dark) %: false`): the impulse is traced as
+  an event. It evaporates from active state at the next quiescence.
 
-- **Consistency** (`true %: BlackSwan`):  
-  Invariant. It's a law that black swans must exist; absence is an error.
+- **The delta** (`$_dtheme :% theme(:dark) %: false`): a delta is that impulse
+  with the head redirected to the lexical SSA variable **`$_dtheme`**. It
+  expands to **`true :% $_dtheme :% theme(:dark) %: false`**. **`++`** applies
+  the delta and yields the updated value.
 
-- **Eventually** (`BlackSwan %: true`):  
-  Search. Pending until a black swan is found.
+- **Consistency** (`true %: theme(:dark)`): the theme must hold.
+
+- **Eventually** (`theme(:dark) %: true`): pending until the theme holds.
 
 ### 2.3 Reasoning: The Self-Cleaning Trace
 
-The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. Assuming `true` on an omitted side ([§1.1.1](#111-implicit-true)) gives **persistence**, while an impulse uses a **false tail** (`… %: false`) and is ephemeral—gone at quiescence. When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
+The **Impulse** is the key innovation. Using `A %: false` for intermediates
+(flags, steps) records the event and keeps it out of active state after
+quiescence. Assuming `true` on an omitted side ([§1.1.1](#111-implicit-true))
+gives **persistence** for a bare assertion. An impulse uses a **false tail**
+(`… %: false`): it is traced, and it evaporates from active state at
+quiescence. A delta is that impulse with an SSA head (§1.1.1).
 
 ---
 
 ## 3. Additional Logic B: Modal
 
-This logic governs **perspective** ("Mode") in which statements are evaluated. It introduces:
+This logic governs **perspective**: a statement is evaluated in a **place**,
+also called a **mode**. It introduces two operators on that place:
 
-- **`~:`**  (Necessity)
-- **`:~`**  (Possibility)
+- **`~:`** (Necessity) — projecting and storing a proposition into a place.
+- **`:~`** (Possibility) — a bidirectional witness bridge with a place.
 
-to handle necessity, possibility, and context.
+Memory is already an ordered Log in existential logic (`true :% F`,
+`false :% F`, [§2](#2-additional-logic-a-existential)). A place is not that Log.
 
 ### 3.1 Syntax and Semantics
 
-- **Necessity**:  
-  `A ~: B` — Projects `A` into the mode of `B`. Asserts `A` is true within the world-view of `B`.
+**Necessity, `A ~: B`.** Projects proposition **`A`** into place **`B`** and
+stores it there. **`A`** is then **non-live** in base reality and held inside
+**`B`**. **`A`** is true within the world-view of **`B`**.
 
-- **Possibility**:  
-  `B :~ A` — Maps `B` back to the base context, allowing for the existence defined by `A`.
+**Possibility, `B :~ A`.** One declarative witness bridge with place **`B`**.
+The relation has no fixed direction, in the same sense that **`:-`** has no
+fixed head-to-body direction
+([rpl.md §10](rpl.md#10-rules-and-implication), inference modes). Place **`B`**
+witnesses **`A`** in the base context.
 
-### 3.2 Analogy: The Perspective of the Swan
+**Places.**
 
-- **Necessity** (`BlackSwan ~: :Australia`):  
-  Asserts black swan exists specifically within the Australia mode.
+- When **`B`** is a label or keyword, such as **`:preferences`**,
+  **`:project`**, or **`:goals`**, **`B`** is a **known, named place**,
+  reachable by that name.
+- When **`B`** is a variable, such as **`?r`** or **`$r`**, **`B`** is an
+  **anonymous place** held by that variable. **`(true ~: $r)`** seeds a fresh
+  anonymous open-world place **`$r`**. Further propositions can be projected
+  into **`$r`** without becoming live in base reality. **`$r`** can then be
+  held as a plain scalar handle, for example **`$w = <$r, ?t>`**.
 
-- **Possibility** (`:Rare :~ BlackSwan`):  
-  The swan's existence makes the "Rare" mode possible in the broader logic.
+**Reading `B :~ A`.**
+
+- When **`B`** is known, the bridge reads **`A`** out of place **`B`**,
+  without making **`B`** live: **`:preferences :~ theme(?t)`**,
+  **`:goals :~ milestone(?m)`**, **`?r :~ theme(?t)`**.
+- When **`A`** is known, the bridge justifies place **`B`**:
+  **`:project :~ deadline(:friday)`**.
+
+### 3.2 Named places and an anonymous place
+
+- **Necessity** (`theme(:dark) ~: :preferences`): stores the theme in the
+  known place **`:preferences`**. The proposition is not live in base reality.
+- **Necessity** (`deadline(:friday) ~: :project`): stores the deadline in
+  **`:project`**.
+- **Possibility** (`:preferences :~ theme(?t)`): reads a theme out of
+  **`:preferences`**.
+- **Possibility** (`:goals :~ milestone(?m)`): reads a milestone out of
+  **`:goals`**.
+- **Anonymous place** (`(true ~: $r)`): seeds **`$r`**. A later
+  **`?r :~ theme(?t)`** reads from the place held by **`?r`**.
 
 ### 3.3 Reasoning: Contextual Integrity
 
@@ -236,7 +282,7 @@ Reading this form in order:
 - **`#&[& ?reader]`** **splices** that gathered collection in at the assertion
   site ([rpl.md §5.7](rpl.md#57-expansion-and-collection-splice)).
 
-- **`:%`** records the spliced readers in the **Log** ([§2.1](#21-the-four-operational-modes)):
+- **`:%`** logs the spliced readers in the trace Log ([§2.1](#21-the-four-operational-modes)):
   a permanent assertion of what was materialised for this run.
 
 The relation **`rel(?a, ?b)`** is neutral illustration only; any head-compatible
@@ -264,24 +310,24 @@ These logics can be used separately or combined—yielding a "physics of informa
 
 - **Filtered Impulse**:  
   `(A ~: B) %: false`  
-  *Analogy*: Impulse to see a black swan under "Scientific Discovery" mode—triggers only if fact matches modal proof.
+  *Analogy*: Impulse to read a theme from **`:preferences`** — triggers only if the stored theme matches.
 
 - **Modal Log**:  
   `true :% (A ~: B)`  
-  *Analogy*: Grounds the fact that the black swan exists within a region—proof is now permanent.
+  *Analogy*: Grounds the fact that the theme is stored in **`:preferences`** — the projection is now permanent.
 
 ### 5.2 The Meaning of the Dual
 
-- **Forward Projection** (`A ~: B`):  
-  "Given A, the mode of B must be satisfied." (fact requirement)
+The same two readings as §3:
 
-- **Backward Mapping** (`B :~ A`):  
-  "The presence of A justifies B." (provenance for proof)
+- **Necessity** (`A ~: B`): projecting and storing **`A`** into place **`B`**.
+- **Possibility** (`B :~ A`): the bidirectional witness bridge with place
+  **`B`**. When **`A`** is known, that bridge justifies **`B`**.
 
 With existential anchors, precise assertions arise:
 
-- `true %: (BlackSwan ~: :Protected)` — Any found swan must be viewed as protected.
-- `(BlackSwan :~ :Mutation) %: false` — Immediate impulse: black swan is identified since the "Mutation" mode is seen.
+- `true %: (theme(:dark) ~: :preferences)` — the stored theme is a structural invariant of **`:preferences`**.
+- `true :% (:project :~ deadline(:friday)) %: false` — an impulse that reads the deadline out of **`:project`**. The impulse is traced and evaporates from active state at quiescence.
 
 ### 5.3 Interpretive with existential and modal
 
@@ -314,9 +360,9 @@ This enables "reasoning machinery" that manages truth, temporal presence, modes,
 
 Combine existential impulse, modal projection, and base relation.
 
-*Analogy*: Impulse to see black swan under "Discovery" mode `(BlackSwan ~: :Discovery) %: false`. If so, triggers `-: :UpdateLog`.
+*Analogy*: Impulse to store a milestone in **`:goals`**, `(milestone(:ship) ~: :goals) %: false`. If so, the consequence can follow.
 
-*Meaning*: The log is updated only for transient sightings that satisfy the modal goal and any interpretive side condition; the impulse fades, but the consequence remains.
+*Meaning*: The consequence follows only for a transient projection that satisfies the modal goal; the impulse fades, but the consequence remains.
 
 ### 6.2 The Invariant Proof of Possibility
 
@@ -325,9 +371,9 @@ Combine existential impulse, modal projection, and base relation.
 
 Anchors modal possibility as structural invariant.
 
-*Analogy*: Law (`true %:`) that mode "Biological Diversity" is possible because black swan exists (`:Diversity :~ BlackSwan`). Maintained by `:- :EnvironmentScan`.
+*Analogy*: Law (`true %:`) that place **`:project`** is witnessed because the deadline holds (`:project :~ deadline(:friday)`).
 
-*Meaning*: System is invalid if the environment scan can’t justify diversity through presence of the swan. Proof is tied to fact existence.
+*Meaning*: The invariant fails if the place cannot witness that deadline.
 
 ### 6.3 The Eventually Nested Necessity
 
@@ -336,9 +382,9 @@ Anchors modal possibility as structural invariant.
 
 Uses liveness promise to wait for a modal necessity.
 
-*Analogy*: The system is "pending" (`%: true`) until it can necessarily project a swan into the "Secure" mode (`BlackSwan ~: :Secure`).
+*Analogy*: The system is pending (`%: true`) until it can store the theme in **`:preferences`** (`theme(:dark) ~: :preferences`).
 
-*Meaning*: Not satisfied by any swan; must prove it holds within the modal constraint for quiescence.
+*Meaning*: Quiescence waits until that projection holds in the named place.
 
 ---
 

@@ -48,29 +48,29 @@ outer(?r, ?y) :- ... -: (?r -: inner(?x))
 
 ---
 
-### rpl.2a — `_name` placeholders
+### rpl.2a — `_` and `_name` are clause-scoped wildcards
 
-**Law.** `_name` (e.g. `_prose`) is a placeholder: it stands in for content to be supplied later, not an lvar or anonymous `_`.
+**Law.** `_` matches any value. Each occurrence is independent and does not co-refer. `_name` is a named wildcard, scoped to one clause: the value is not exposed, and every occurrence of the same `_name` in that clause co-refers. `_name` is not an lvar and not `_`.
 
-**FOL reading.** *Comment.* Deferred authoring site, not a logical variable.
+**FOL reading.** *Comment.* `_` is a fresh anonymous match. `_name` is one unnamed value shared by its occurrences in the clause.
 
-**Surface.** `_prose`, `:@ _prose`.
+**Surface.** `_`, `_baz`, `foo(?bar, _, _baz, _baz)`.
 
 **Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables).
 
 **Example.**
 
 ```rpl
-sketch-lang(?id) :@ _prose
+foo(?bar, _, _baz, _baz)
 ```
 
-**Not.** A placeholder does not unify like `?x` or match like `_`.
+**Not.** Two `_` do not co-refer. `_baz` does not carry its value out of the clause.
 
 ---
 
 ### rpl.3 — Matching and collections
 
-**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a separate slot container, vector-like or map-like by operation. A relation call is not a collection element or an aggregate slot.
+**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a special kind of scalar and a slot container, vector-like or map-like by operation. As a scalar it may stand wherever a scalar is expected, including a term argument and a metadata value such as `^:given <?x, ?y>`. It assumes a scalar can be collapsed from it later; that collapse may fail when the scalar is demanded. A relation call is not a collection element or an aggregate slot.
 
 **FOL reading.** Unification against a pattern form. Not a FOL connective.
 
@@ -317,7 +317,7 @@ user('foo')
 
 ### rpl.13 — Metadata is the agent’s meta space
 
-**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). Reserved keys include `:memo`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`).
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). Reserved keys include `:memo`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (literal scope tracking, not unknown hygiene).
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 
@@ -362,3 +362,23 @@ measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1 -: ?box ~ <?w, _>, 
 ```
 
 **Not.** `++` is not `union`, and it does not log the impulse. An unapplied delta evaporates at quiescence. Warrant and any other aggregate type state their invariants elsewhere.
+
+---
+
+### rpl.15 — Unknowns are values; `nil` is absence
+
+**Law.** `nil` means no value, or absent. It does not mean unknown. `?_` is an anonymous unknown and `?_name` is a named unknown. Both unify. `?_` is independent at each occurrence. `?_name` co-refers within its graph. Unknowns are values in facts, heads, and partial knowledge. Rule bodies stay written with `_` or `?x`. A fact containing `?_` can satisfy a body only when that slot is not projected into the derived head. A fact containing `?_name` can propagate into a derived head and keeps the co-reference. `^:given` records what the unknown depends on and is its global identity across graph merges and rule expansions. `:scope` is literal scope tracking and is not used for that identity.
+
+**FOL reading.** *Comment.* An unknown is an unbound value that may still unify. `^:given` is a dependence annotation, not a new connective.
+
+**Surface.** `?_`, `?_shelf`, `held(moby-dick, ?_shelf)`, `?_z ^:given <?x, ?y>`, `quote(q1, ?_author ^:given <q1, :author>)`.
+
+**Spec.** [rpl.md §2](../../docs/rpl/specification/rpl.md#2-literals), [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata).
+
+**Example.**
+
+```rpl
+hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)
+```
+
+**Not.** `nil` is not an unknown. `?_` does not propagate into a derived head. `:scope` is not the hygiene key for an unknown.

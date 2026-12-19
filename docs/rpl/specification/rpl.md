@@ -51,24 +51,121 @@ partial matching with named captures.
 
 **Regex** — written `/.../`; the regex body is delimited by slashes.
 
+**`nil`** — **`nil`** means **no value**, or that the value is **absent**. It is
+a literal. It does not mean **unknown**, and it does not mean that a value has
+not arrived yet. That reading belongs to an unknown, **`?_`** or **`?_name`**
+(§3). **`nil`** is not a stand-in for an unknown, and an unknown is not written
+**`nil`**.
+
 ---
 
 ## 3. Variables
 
-An **lvar** (logical variable) is `?` followed by a **name**:
+An **lvar** (logical variable) is `?` followed by a **name**. A leading **`?_`**
+is an unknown, not an lvar:
 
 ```
-NAME = [a-z] [ a-z0-9\- ]*
-LVAR = '?' NAME | '_'
-PLACEHOLDER = '_' NAME
+NAME      = [a-z] [ a-z0-9\- ]*
+LVAR      = '?' NAME | '_'
+WILDCARD  = '_' NAME
+UNKNOWN   = '?' '_' | '?' '_' NAME
 ```
 
-The anonymous variable `_` matches any value and binds nothing.
+**Lexer.** These forms are recognised by longest match, in this order:
 
-**Placeholder** — **`_name`** (e.g. **`_prose`**) is a **placeholder** (Appendix
-`PLACEHOLDER`): it **stands in** for material to be filled in **later**. It is **not**
-an lvar and **not** the anonymous **`_`**. The label names **what** is deferred
-(e.g. specification prose for a `:@` clause).
+1. **`?_`** immediately followed by a `NAME` is a **named unknown** (`?_call`).
+2. **`?_`** not followed by a `NAME` is an **anonymous unknown**.
+3. **`?`** immediately followed by a `NAME` is an ordinary lvar (`?call`).
+4. **`_`** immediately followed by a `NAME` is a **named wildcard** (`_call`).
+5. **`_`** alone is the **anonymous wildcard**.
+
+**`?_call`** is one token. It is not the lvar **`?`** beside **`_call`**, and it
+is not **`?_`** beside the name **`call`**. **`?call`** is an lvar. **`_call`**
+is a wildcard. A form such as **`?__`** is ill-formed: **`_`** is not a `NAME`.
+
+**Anonymous wildcard `_`** — matches any value. Each occurrence is independent.
+Two **`_`** in the same clause do not co-refer, and **`_`** binds nothing.
+
+**Named wildcard `_name`** — clause-scoped. The value itself is not needed and
+is not exposed. Every occurrence of the same **`_name`** in the **same clause**
+co-refers: those occurrences unify with each other. A different clause starts
+the name again. **`_name`** is not an lvar and not **`_`**.
+
+```
+foo(?bar, _, _baz, _baz)     -- the two _baz co-refer; each _ is independent
+```
+
+The earlier reading of **`_name`** as a placeholder for material filled in later
+is replaced by this wildcard. A single occurrence still matches without exposing
+the value.
+
+**Unknowns `?_` and `?_name`** — an unknown is a **value**: there is no value
+yet. It uses **`?`** because an unknown still unifies. **`nil`** does not
+(§2).
+
+- **`?_`** — anonymous unknown. Each occurrence is independent and does not
+  co-refer.
+- **`?_name`** — named unknown. The name is for **local** unification. Every
+  occurrence of the same **`?_name`** in the same **graph** co-refers. A graph
+  is the facts and rules of the current stratum held together (§12.5).
+
+Unknowns are written as values: in facts and assertions, in rule heads, and in
+partial knowledge. A rule body stays in ordinary form, with **`_`**, **`_name`**,
+or an lvar such as **`?x`**. The body does not switch to unknown syntax.
+
+Two uses:
+
+1. A rule may fire while knowledge is incomplete.
+2. A fact may fill only part of a relation’s domain.
+
+**Propagation.** Which facts a production may use depends on the unknown in the
+fact, not on rewriting the body.
+
+- A fact that contains **`?_`** may satisfy a rule body **only when that slot is
+  not projected into the derived head**. **`?_`** does not propagate into a
+  derived head.
+- A fact that contains **`?_name`** may propagate into a derived head. The name
+  keeps the co-reference.
+
+```
+held(moby-dick, ?_)                 -- anonymous unknown in a fact
+held(moby-dick, ?_shelf)            -- named unknown; co-refers in this graph
+catalogued(?title) :- held(?title, _)
+```
+
+**`held(moby-dick, ?_)`** can support **`catalogued(moby-dick)`**, because the
+unknown slot is not projected into the head. It cannot support a head that
+projects that slot. **`held(moby-dick, ?_shelf)`** can propagate **`?_shelf`**
+into a derived head.
+
+**Global identity.** A **`?_name`** is local to its graph. Merging graphs, or
+expanding a rule, can capture that local name. **`?_`** has no local name.
+Global identity uses metadata **`^:given`** (§11). The local name stays for
+local unification. **`^:given`** states what the unknown depends on, and that
+dependence is the identity across a merge or an expansion. The same annotation
+gives an anonymous **`?_`** a global identity.
+
+```
+?_z ^:given ?x
+?_z ^:given <?x, ?y>
+quote(q1, ?_author ^:given <q1, :author>)
+```
+
+**Method rule.** A nested method may add partial knowledge and record the
+dependence of the unknown it leaves open (§10, §16.6):
+
+```rpl
+hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)
+```
+
+**`?_call`** is the call number not yet known. It depends on the title and the
+shelf, bundled as one scalar. The parentheses are the nested-rule form of §10.
+
+**`^:given`** attaches to the unknown. In **`?_author ^:given <q1, :author>`**
+the attachment is part of that argument. The comma inside **`<` … `>`** separates
+aggregate slots (§4.1). The comma between **`q1`** and the unknown separates
+arguments. Neither comma is body conjunction, and **`^`** stays on the unknown
+(§5.6).
 
 **Bindings** — An lvar may stand for any **expression** the grammar allows at the
 binding site (§9, Appendix `ARG`): literals, collections, aggregates (§4.1),
@@ -246,6 +343,19 @@ the reading for base RPL.
 defines its own invariants and operator laws in its own rules. Base RPL does
 not. Warrant, in RPL/n, is an example of such a type and is not specified here.
 
+**A special kind of scalar.** An aggregate is a **special kind of scalar**. A
+scalar is one value used as a unit. Because the aggregate is a scalar, it may
+stand anywhere a scalar is expected: a term argument, an aggregate slot, or a
+metadata value such as **`^:given <?x, ?y>`** (§3, §11). The parts stay bundled
+as that one value.
+
+What makes the scalar special is the assumption that a scalar can be derived
+from it, or collapsed from it, later. When that scalar is actually demanded,
+the aggregate may turn out not to be a valid scalar. The demand is the
+collapse in §5.8: matching, equality, cardinality, or a constraint that
+grounds. A lazy **`++`** may leave the aggregate uncollapsed until then.
+Failure is checked when the scalar is demanded, not at the earlier update.
+
 ---
 
 ## 5. Operators
@@ -409,6 +519,12 @@ consumes that binding. **`?next = A ++ dname = expr`** is
 **`?next = (A ++ dname = expr)`**. Comparing the updated aggregate with a
 value that must not be read as the binding takes parentheses:
 **`(A ++ dname) = expr`**.
+
+**Unknown and `^:given`.** **`?_name ^:given`** *scalar* is one attachment.
+The scalar may be an aggregate, **`<?x, ?y>`**. Inside a call, the comma
+between arguments is the call separator, not conjunction, so
+**`quote(q1, ?_author ^:given <q1, :author>)`** keeps **`^:given`** on
+**`?_author`**. The comma inside the aggregate separates slots (§4.1).
 
 Use parentheses to override.
 
@@ -968,6 +1084,8 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 | `:pred` | Predicate **signpost** — long form only: `^:pred #"rel(?x,?y)"` (no `'` shorthand). Stores a real value but **no direct interpretation** as truth: `rel(?x,?y)` alone is never ground; what holds is that the **expression exists**, signposting that `rel` is a relation with those arguments. May be asserted again for other relations. On `true` (and similar assertion heads), `:pred` differs between worlds only **after** branching (abduction, modal, etc.); a `:pred` recorded mid-interpretation is **schema-scoped** to that branch. |
 | `:lang` | Language of an interpretation for this world ([logics.md §4](logics.md)); ties assertion to interpretive context. |
 | `:can` | **Capabilities** the agent may exercise. **Never set by a program.** Queried in the body (`head :- body, ^:can :notify`) or as a constraint (`head :- body -: ^:can :notify`). Once the agent knows what `:can` means, it **infers** contents from usage; authors do not populate it. Distinct from any separate `can(...)` relation used under `-:`. |
+| `:given` | Dependence of an unknown (§3): what the unknown is conditioned on. The value is any scalar, including an aggregate that bundles several conditioning values. `?_z ^:given ?x`, `?_z ^:given <?x, ?y>`. Establishes global identity across graph merges and rule expansions. An anonymous `?_` gains that identity from the same annotation. |
+| `:scope` | Literal scope tracking. Reserved for that use. Authors do not set `:scope` to give an unknown a global identity; that identity is `:given`. |
 
 **Context-sensitive defaults**:
 
@@ -1924,8 +2042,10 @@ BODY            = CLAUSE
                 | CLAUSE ',' BODY
                 | '(' BODY ')' [ '^' VAR ]?
 CLAUSE          = ATOM [ '^' VAR ]? [ '^^' VAR ]?
+                | ATOM '^' KEYWORD SCALAR
                 | LVAR '=' ASYNC-ATOM [ '^' VAR ]? [ '^^' VAR ]?
                 | DELTA-NAME '=' OPERAND [ '^' VAR ]? [ '^^' VAR ]?
+-- ATOM '^' KEYWORD SCALAR covers ?_z ^:given ?x and ?_z ^:given <?x, ?y> (§3, §11).
 ATOM            = RELATION | GOAL | TOOL | VAR | LITERAL | EXPANSION | SPLICE
                 | AGGREGATE
                 | '(' EXPR ')'
@@ -1938,10 +2058,17 @@ SPLICE          = '#' '&' COLLECTION
 OPERAND         = RELATION | VAR | LITERAL | COLLECTION | AGGREGATE | EXPANSION | SPLICE
                 | '(' OPERAND ')'
 
-VAR             = LVAR | ASYNC-VAR | PLACEHOLDER | '~' PATTERN
+VAR             = LVAR | ASYNC-VAR | WILDCARD | UNKNOWN | '~' PATTERN
+UNKNOWN         = '?' '_' | '?' '_' NAME
+WILDCARD        = '_' NAME
+-- UNKNOWN is recognised before LVAR, and WILDCARD before a bare '_'.
+-- '?_' NAME is one named unknown. '?_' alone is an anonymous unknown.
+-- '_' NAME is a named wildcard. '_' alone is the anonymous wildcard (LVAR).
 PATTERN         = MAP | LIST | SET | AGGREGATE | STRING | REGEX
 
 ELEMENT         = VAR | LITERAL | COLLECTION | AGGREGATE
+SCALAR          = LITERAL | AGGREGATE | VAR
+-- An aggregate is a special kind of scalar (§4.1). :given takes a SCALAR (§11).
 COLLECTION      = LIST | SET | MAP
 
 AGGREGATE       = '<' [ AGG-SLOT [ ',' AGG-SLOT ]* ]? '>'
@@ -1998,7 +2125,6 @@ REGEX           = '/' REGEX-BODY '/'
 REGEX-BODY      = [^/]+
 
 LVAR            = '?' NAME | '_'
-PLACEHOLDER     = '_' NAME
 ASYNC-VAR       = '$' NAME
 NAME            = [a-z] [ a-z0-9\- ]*
 
@@ -2010,6 +2136,9 @@ GOAL            = '%' LABEL? [ '(' [ ARG [ ',' ARG ]* ]? ')' ]?
 TOOL            = '$' LABEL '(' [ ARG [ ',' ARG ]* ]? ')'
 
 ARG             = VAR | LITERAL | COLLECTION | AGGREGATE | '_' | RELATION
+                | UNKNOWN '^' ':given' SCALAR
+-- The :given attachment is part of the argument. A comma inside the SCALAR
+-- aggregate separates slots; the comma between arguments is the call separator.
 ```
 
 **Cardinality** — The expression between `|` and `|` in §5.2 is an `OPERAND`
@@ -2038,3 +2167,10 @@ right operand. **`&`** between operands is the infix combinator (glyph `·`,
 `MAP-EXPR`. **`x`** (glyph `×`) is cross product (§5.3). Precedence and
 associativity are §5.6. Infix **`OPERAND ~ PATTERN`** is the same reading as
 **`OPERAND = ~ PATTERN`** (§6).
+
+**Wildcards and unknowns** — **`_`** and **`_name`** (`WILDCARD`) are
+clause-scoped wildcards. **`?_`** and **`?_name`** (`UNKNOWN`) are unknown
+values (§3). Longest match distinguishes **`?_name`**, **`?_`**, **`?name`**,
+**`_name`**, and **`_`**. **`UNKNOWN '^' ':given' SCALAR`** is one argument.
+**`:given`** is not **`:scope`** (§11). **`nil`** is absent value, not an
+unknown (§2).

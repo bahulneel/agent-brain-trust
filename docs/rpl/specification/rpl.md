@@ -51,28 +51,139 @@ partial matching with named captures.
 
 **Regex** — written `/.../`; the regex body is delimited by slashes.
 
+**`nil`** — **`nil`** means **no value**, or that the value is **absent**. It is
+a literal. It does not mean **unknown**, and it does not mean that a value has
+not arrived yet. That reading belongs to an unknown, **`?_`** or **`?_name`**
+(§3). **`nil`** is not a stand-in for an unknown, and an unknown is not written
+**`nil`**.
+
 ---
 
 ## 3. Variables
 
-An **lvar** (logical variable) is `?` followed by a **name**:
+An **lvar** (logical variable) is `?` followed by a **name**. A leading **`?_`**
+is an unknown, not an lvar:
 
 ```
-NAME = [a-z] [ a-z0-9\- ]*
-LVAR = '?' NAME | '_'
-PLACEHOLDER = '_' NAME
+NAME      = [a-z] [ a-z0-9\- ]*
+LVAR      = '?' NAME | '_'
+WILDCARD  = '_' NAME
+UNKNOWN   = '?' '_' | '?' '_' NAME
 ```
 
-The anonymous variable `_` matches any value and binds nothing.
+**Lexer.** These forms are recognised by longest match, in this order:
 
-**Placeholder** — **`_name`** (e.g. **`_prose`**) is a **placeholder** (Appendix
-`PLACEHOLDER`): it **stands in** for material to be filled in **later**. It is **not**
-an lvar and **not** the anonymous **`_`**. The label names **what** is deferred
-(e.g. specification prose for a `:@` clause).
+1. **`?_`** immediately followed by a `NAME` is a **named unknown** (`?_call`).
+2. **`?_`** not followed by a `NAME` is an **anonymous unknown**.
+3. **`?`** immediately followed by a `NAME` is an ordinary lvar (`?call`).
+4. **`_`** immediately followed by a `NAME` is a **named wildcard** (`_call`).
+5. **`_`** alone is the **anonymous wildcard**.
+
+**`?_call`** is one token. It is not the lvar **`?`** beside **`_call`**, and it
+is not **`?_`** beside the name **`call`**. **`?call`** is an lvar. **`_call`**
+is a wildcard. A form such as **`?__`** is ill-formed: **`_`** is not a `NAME`.
+
+**Anonymous wildcard `_`** — matches any value. Each occurrence is independent.
+Two **`_`** in the same clause do not co-refer, and **`_`** binds nothing.
+
+**Named wildcard `_name`** — clause-scoped. The value itself is not needed and
+is not exposed. Every occurrence of the same **`_name`** in the **same clause**
+co-refers: those occurrences unify with each other. A different clause starts
+the name again. **`_name`** is not an lvar and not **`_`**.
+
+```
+foo(?bar, _, _baz, _baz)     -- the two _baz co-refer; each _ is independent
+```
+
+The earlier reading of **`_name`** as a placeholder for material filled in later
+is replaced by this wildcard. A single occurrence still matches without exposing
+the value.
+
+**Unknowns `?_` and `?_name`** — an unknown is a **value**: there is no value
+yet. It uses **`?`** because an unknown still unifies. **`nil`** does not
+(§2).
+
+- **`?_`** — anonymous unknown. Each occurrence is independent and does not
+  co-refer.
+- **`?_name`** — named unknown. The name is for **local** unification. Every
+  occurrence of the same **`?_name`** in the same **graph** co-refers. A graph
+  is the facts and rules of the current stratum held together (§12.5).
+
+Unknowns are written as values: in facts and assertions, in rule heads, and in
+partial knowledge. A rule body stays in ordinary form, with **`_`**, **`_name`**,
+or an lvar such as **`?x`**. The body does not switch to unknown syntax.
+
+Two uses:
+
+1. A rule may fire while knowledge is incomplete.
+2. A fact may fill only part of a relation’s domain.
+
+**Propagation.** Which facts a production may use depends on the unknown in the
+fact, not on rewriting the body.
+
+- A fact that contains **`?_`** may satisfy a rule body **only when that slot is
+  not projected into the derived head**. **`?_`** does not propagate into a
+  derived head.
+- A fact that contains **`?_name`** may propagate into a derived head. The name
+  keeps the co-reference.
+
+```
+held(moby-dick, ?_)                 -- anonymous unknown in a fact
+held(moby-dick, ?_shelf)            -- named unknown; co-refers in this graph
+catalogued(?title) :- held(?title, _)
+```
+
+**`held(moby-dick, ?_)`** can support **`catalogued(moby-dick)`**, because the
+unknown slot is not projected into the head. It cannot support a head that
+projects that slot. **`held(moby-dick, ?_shelf)`** can propagate **`?_shelf`**
+into a derived head.
+
+**Nested rules.** The same projection rule applies across a nested rule
+(§10). An outer head cannot project an anonymous **`?_`** left open by an
+inner rule or by a fact. Only **`?_name`** propagates into an outer or derived
+head, and the co-reference is preserved.
+
+**Global identity.** A **`?_name`** is local to its graph. Merging graphs, or
+expanding a rule, can capture that local name. **`?_`** has no local name.
+Global identity uses metadata **`^:given`** (§11). The local name stays for
+local unification. **`^:given`** states what the unknown depends on, and that
+dependence is the identity across a merge or an expansion. The same annotation
+gives an anonymous **`?_`** a global identity.
+
+**`:given` does not accumulate.** Other metadata keys union a set of values
+(§11). **`:given`** identifies one unknown’s dependence. Two **`:given`**
+values on the same unknown must unify. Conflicting dependences fail
+unification or merge. They are not unioned into a set of incompatible
+dependences. A local **`?_name`** with no **`^:given`** is alpha-renamed
+across a graph merge and across a rule expansion, so the local name cannot
+capture.
+
+```
+?_z ^:given ?x
+?_z ^:given <?x, ?y>
+quote(q1, ?_author ^:given <q1, :author>)
+```
+
+**Method rule.** A nested method may add partial knowledge and record the
+dependence of the unknown it leaves open (§10, §16.6):
+
+```rpl
+hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)
+```
+
+**`?_call`** is the call number not yet known. It depends on the title and the
+shelf, bundled as one scalar. The parentheses are the nested-rule form of §10.
+
+**`^:given`** attaches to the unknown. In **`?_author ^:given <q1, :author>`**
+the attachment is part of that argument. The comma inside **`<` … `>`** separates
+aggregate slots (§4.1). The comma between **`q1`** and the unknown separates
+arguments. Neither comma is body conjunction, and **`^`** stays on the unknown
+(§5.6).
 
 **Bindings** — An lvar may stand for any **expression** the grammar allows at the
-binding site (§9, Appendix `ARG`): literals, collections, variables, `_`, nested
-relation calls such as `inner(?x)` inside `outer(inner(?x), ?y)`, and so on.
+binding site (§9, Appendix `ARG`): literals, collections, aggregates (§4.1),
+variables, `_`, nested relation calls such as `inner(?x)` inside
+`outer(inner(?x), ?y)`, and so on.
 
 **How a reference is read** — The same stored binding supports two different
 **claims** at an occurrence:
@@ -145,12 +256,13 @@ item-kind($k)      -- $k is produced when this relation is satisfied
 ## 4. Collections
 
 Collections are **lists**, **sets**, and **maps**. A **collection** is either a
-list, set, or map. An **element** of a collection is a **variable** (§3), a
-**literal** (§2), or a nested collection. A **relation call** (`name(?...)`) is
+list, set, or map. An **aggregate** (§4.1) is a value form beside those three,
+not a collection. An **element** of a collection is a **variable** (§3), a
+**literal** (§2), a nested collection, or an aggregate (§4.1). A **relation call** (`name(?...)`) is
 **not** a collection element — collection syntax only allows the **element**
 forms above (§4, Appendix). A nested relation call that is valid as another
-relation’s **argument** (§3) is still not a collection element: it may not appear
-inside `[` … `]` or `#` `{` … `}` as an element. When you need to **gather** multiple answers of a relation into a **list or
+relation’s **argument** (§3) is still not a collection element or an aggregate
+slot: it may not appear inside `[` … `]`, `#` `{` … `}`, or `<` … `>` (§4.1). When you need to **gather** multiple answers of a relation into a **list or
 set** value, that pattern is expressed via a rule **head** with destructuring
 (defined below). That placement is a **technical requirement** for this specific
 construct—because collection literals may only contain data-shaped elements, not
@@ -179,6 +291,89 @@ and with equality in §5):
 
 `...` denotes elision in examples and is not part of the language syntax.
 
+### 4.1 Aggregates
+
+An **aggregate** is a value written `⟪` … `⟫`, ASCII `<` … `>`. It is not a
+list (`[` … `]`), a set (`#{` … `}`), a map (`{` … `}`), or a parenthesised
+expression (`(` … `)`). Slots are separated by **commas**. Spaces around a slot
+do not change the reading. `<>` (glyph `⟪⟫`) is the empty aggregate.
+
+```
+<width, height>          -- two slots
+<?x, ?y>                 -- two slots whose elements are lvars
+<?arm, _>                -- first slot binds; second is discarded
+<>                       -- empty
+⟪width, height⟫          -- same aggregate as <width, height>
+```
+
+A slot is an **element**: a variable, a literal, a collection, or an aggregate.
+A relation call is not a slot, for the same reason it is not a collection
+element.
+
+**Vector-like and map-like.** The same container is read one way or the other
+according to the operation.
+
+- **Vector-like** operations are positional and component-wise. Matching (§6),
+  equality, and `++` with an aggregate on the right (§5.8) align slots by
+  position. Both sides must have the same number of slots.
+- **Map-like** operations are keyed and allow **partial knowledge**. `++` with
+  a named delta updates one labeled slot and leaves every other slot as it
+  stands, ground or not (§5.8).
+
+A slot written as a **name** is labeled by that name. Any other element is a
+positional value and has no label. `<width, height>` has labels `width` and
+`height`. `<?x, ?y>` is positional only.
+
+**Patterns.** `~` matches an aggregate (§6).
+
+```
+?point ~ <?x, ?y>        -- lvar form: each slot binds
+?point ~ ⟪?x, ?y⟫        -- same match, glyph brackets
+?point ~ <?arm, _>       -- value form: bind the first slot, discard the second
+?point ~ ⟪?arm, _⟫       -- same match, glyph brackets
+```
+
+`?point ~ PATTERN` is the same reading as `?point = ~ PATTERN`. In the value
+form the left-hand side is the value being matched; slots on the right may mix
+lvars with `_`.
+
+**Not comparison.** Between two operands, `<` and `>` are comparison (§5.1):
+`?x < ?y`. A `<` that **starts** an operand and is closed by a matching `>` is
+an aggregate. `<=` and `>=` are unchanged and are never brackets.
+
+**Not an LRPL lazy expression.** [lrpl.md](lrpl.md) §2 spells a lazy expression
+as `<` EXPR `>`. The ASCII brackets are the same pair. In this specification a
+matched pair whose interior is a slot list is an **aggregate**. A matched pair
+whose interior is an `EXPR` that is not a slot list — a relation call, or an
+interior that contains `:-` — remains the lazy expression where LRPL is
+adopted. Inside an aggregate the comma **separates slots**; it is not
+conjunction, so `<?x, ?y>` is two slots. The glyph form is only an aggregate.
+`#<expr>` remains LRPL expansion of a lazy expression (§3, §5.7), not an
+aggregate. LRPL’s own text is unchanged by this section; the priority here is
+the reading for base RPL.
+
+**Types.** `<` … `>` is the structural container only. An aggregate type
+defines its own invariants and operator laws in its own rules. Base RPL does
+not. Warrant, in RPL/n, is an example of such a type and is not specified here.
+
+**A special kind of scalar.** An aggregate is a **special kind of scalar**. A
+scalar is one value used as a unit. Because the aggregate is a scalar, it may
+stand anywhere a scalar is expected: a term argument, an aggregate slot, or a
+metadata value such as **`^:given <?x, ?y>`** (§3, §11). The parts stay bundled
+as that one value.
+
+What makes the scalar special is the assumption that a scalar can be derived
+from it, or collapsed from it, later. When that scalar is actually demanded,
+the aggregate may turn out not to be a valid scalar. The demand is the
+collapse in §5.8: matching, equality, cardinality, or a constraint that
+grounds. A lazy **`++`** may leave the aggregate uncollapsed until then.
+Failure is checked when the scalar is demanded, not at the earlier update.
+A failed collapse is a constraint failure and is reported as **`%fail`**
+(§5.8, §18.6).
+
+A relation call is not an aggregate slot. **`AGG-SLOT`** is an **`ELEMENT`**
+(Appendix). A slot holds a variable, a literal, a collection, or an aggregate.
+
 ---
 
 ## 5. Operators
@@ -199,6 +394,11 @@ and with equality in §5):
 ```
 
 **`<=` here is comparison only** (e.g. `?x <= ?y`). It is never implication.
+
+**`<` and `>`** between operands are comparison (`?x < ?y`). The same characters
+are aggregate brackets when `<` starts an operand and a matching `>` closes it
+(§4.1). That split is the same kind of clash the colon connectives avoid:
+`<%done` reads as `< %done`, because `%name` is a goal (§15).
 
 **Paired connectives (colon rule)** — Every paired connective is spelled `:`
 plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
@@ -244,7 +444,25 @@ reading, or **`#?t`** when the operand position must be the **syntax** reading o
 ?a difference ?b         elements in ?a not in ?b
 ?x in ?collection        membership test
 ?x not in ?collection    non-membership test
+?a x ?b                  cross product
 ```
+
+**Cross product** — `?a x ?b` (glyph `×`) is the set of two-element lists
+`[?u ?v]` such that `?u in ?a` and `?v in ?b`. Both operands are sets. A
+non-set operand is **ill-formed**. The result is a set of lists, not an
+aggregate (§4.1): order inside each list is left operand then right operand,
+and order among the pairs is not significant. Either operand empty yields the
+empty set.
+
+```
+#{1 2} x #{10 20}        -- #{[1 10] [1 20] [2 10] [2 20]}
+```
+
+**Precedence inside this section** — `x` binds tighter than `intersect`, which
+binds tighter than `union` and `difference`, which bind tighter than `in` and
+`not in` (§5.6). These four combining operators are **left-associative**.
+`?x in ?a union ?b` is `?x in (?a union ?b)`. `?a union ?b x ?c` is
+`?a union (?b x ?c)`.
 
 ### 5.4 Temporal Operators
 
@@ -274,18 +492,24 @@ not A            negation by absence (failure to prove)
 From highest to lowest:
 
 ```
-1.  Arithmetic       * /
-2.  Arithmetic       + -
-3.  Comparison       = != < > <= >=
-4.  Expansion        #LVAR, #"…", #'…', #& (§5.7)
-5.  Cardinality      |expr|
-6.  Temporal         before after within between
-7.  Logical          not  ¬
-8.  Logical          , (conjunction)
-9.  Logical          | (disjunction)
-10. Metadata         ^  ^^
-11. Paired           :%  %:  :~  ~:  :@  @:
-12. Rule             :-  -:
+1.  Arithmetic           * /
+2.  Arithmetic           + -
+3.  Infix combinator     &                         (§5.9)
+4.  Delta application    ++                        (§5.8)
+5.  Comparison           = != < > <= >= ~
+6.  Expansion            #LVAR, #"…", #'…', #&     (§5.7)
+7.  Cardinality          |expr|
+8.  Set                  x                         (§5.3)
+9.  Set                  intersect
+10. Set                  union  difference
+11. Set membership       in  not in
+12. Temporal             before after within between
+13. Logical              not  ¬
+14. Logical              , (conjunction)
+15. Logical              | (disjunction)
+16. Metadata             ^  ^^
+17. Paired               :%  %:  :~  ~:  :@  @:
+18. Rule                 :-  -:
 ```
 
 **`^` vs `%:`** — Precedence ranks **`^`** above **`:%`** / **`%:`** / **`:~`** /
@@ -301,6 +525,37 @@ nucleus when metadata must attach to the impulse rather than to **`false`**:
 **`:~`/`~:`**, **`:@`/`@:`**) are **left-associative**, so **`A :- B -: C`**
 parses as **`(A :- B) -: C`** and **`true :% A %: true`** parses as
 **`(true :% A) %: true`**.
+
+**`&`**, **`++`**, **`x`**, **`intersect`**, **`union`**, and **`difference`**
+are **left-associative** as well. **`A & B & C`** is **`(A & B) & C`**.
+**`++`** is one operator, the two plus signs with no space between them.
+**`?a + + ?b`** is not **`++`**.
+
+**`++` and inline `=`** — In **`A ++ dname = expr`** the **`=`** is the delta
+binding inside the right operand (§5.8), not comparison. The application
+consumes that binding. **`?next = A ++ dname = expr`** is
+**`?next = (A ++ dname = expr)`**. Comparing the updated aggregate with a
+value that must not be read as the binding takes parentheses:
+**`(A ++ dname) = expr`**.
+
+**Unknown and `^:given`.** **`?_name ^:given`** *scalar* is one attachment.
+The scalar may be an aggregate, **`<?x, ?y>`**. Inside a call, the comma
+between arguments is the call separator, not conjunction, so
+**`quote(q1, ?_author ^:given <q1, :author>)`** keeps **`^:given`** on
+**`?_author`**. The comma inside the aggregate separates slots (§4.1).
+
+**`,` and metadata.** A body comma separates clauses. Metadata attaches to
+the clause or group immediately before it:
+
+```
+a, b ^:given ?x          -- attaches to b: a, (b ^:given ?x)
+(a, b) ^:given ?x        -- attaches to the group and distributes (§11)
+a, b ^^ {?b "v"}         -- attaches to b
+(a, b) ^^ {?a "u"}       -- attaches to the group
+```
+
+**`^^`** is lexed before **`^`**. A glued tag **`rel^label`** has no space
+around **`^`** and is not this attachment (§11).
 
 Use parentheses to override.
 
@@ -334,7 +589,8 @@ at the splice site—for example **`#&[& ?reader]`** after a rule whose head is
 
 **Not confused with** — The character immediately after **`#`** distinguishes
 these forms from **`#{…}`** sets, **`file#name`** labels, and LRPL **`#<expr>`**
-(§3).
+(§3). Infix **`&`** (§5.9) is not **`#&`**: splice is **`#`** glued to **`&`**,
+then a collection; the combinator has an operand on each side and no **`#`**.
 
 **Shape** — If a position’s grammar requires a fixed syntactic role and the
 expanded or unquoted expression is not of an allowed shape, the sentence is
@@ -367,13 +623,140 @@ operand is **`#?t`**, not `|#` applied to `?t`.
 **Callee** — **`#?x`** does not produce a well-formed **callee**; relation calls
 stay **`label(?…)`** (§3, §9).
 
+### 5.8 Deltas
+
+A **delta** is an event. The prefix **`d`** (glyph **`Δ`**) marks one. It is
+encoded as an **Impulse** **`F %: false`** ([logics.md §2](logics.md)): **`F`**
+is the fact the event concerns, the tail is **`false`**, and the impulse is
+**ephemeral by default**. It lasts until quiescence. It is not a Log entry
+(`:%`) and it is not Eventually (`F %: true`).
+
+**`++`** (glyph **`⊕`**) applies a delta and **drops that ephemerality**. The
+impulse is consumed. The updated value remains as ordinary data. **`++`** is
+not **`union`** (§5.3). ∪ is not a spelling of **`union`** or of **`++`**.
+
+```
+?count ++ dcount = 4            -- ASCII; ?count is not an aggregate
+?count ⊕ Δcount = 4             -- same application, glyphs
+```
+
+When the left operand is **not** an aggregate, the result is the update itself.
+`?count ++ dcount = 4` is `4`. There are no slots, and there is no invariant
+left for later.
+
+**Prefix.** **`d`** or **`Δ`** is glued to the following name and means the
+delta of that name: **`dwidth`** and **`Δwidth`** are the delta of **`width`**.
+ASCII adds one leading **`d`**. The delta of a label **`done`** is **`ddone`**
+(glyph **`Δdone`**). In delta position a token that begins with **`d`** is
+always that prefix plus the remaining name, so **`done`** there is the delta of
+**`one`**. Prefer **`Δ`** when a label begins with **`d`**.
+
+**Delta position** is the right operand of **`++`**, a slot of an aggregate in
+that position, and a clause **`d`** NAME **`=`** operand. The prefix wins over
+`NAME` only there. Elsewhere the token is a name: **`duration(...)`** is the
+label **`duration`**. A clause written **`dwidth = 3`** binds the delta of
+**`width`**. The same clause shape reads **`duration = 3`** as the delta of
+**`uration`**; parenthesise a symbol that must stay a symbol,
+**`(duration) = 3`**.
+
+**On aggregates, `++` is lazy.** It updates the slot or slots and does not
+re-solve a type’s invariants at the application. **Collapse** is the later
+reading that demands the aggregate as a value: matching (§6), equality,
+cardinality (§5.2), or a constraint that grounds (§12.2). At collapse the
+updated slots are the value. Invariants of an aggregate **type** are checked
+then, and only if that type has stated them (§4.1). Base RPL adds none.
+Collapse does not retract the slot update. A failed collapse — the demanded
+scalar is not valid, or a type invariant fails at collapse — is a constraint
+failure and is reported as **`%fail(?reason, ?explanation)`** (§15.7, §18.6).
+
+**Vector-like.** An aggregate on the right updates by position. A prefixed name
+contributes the update bound to that delta. Any other element is the update
+value.
+
+```
+dwidth = 3, dheight = 4, <width, height> ++ <dwidth, dheight>
+<width, height> ++ <3, 4>
+```
+
+The two aggregates must have the same length. Where both sides are labeled, the
+right-hand label (the name under the prefix, when the component is a delta)
+must be the left-hand label in that position. A length mismatch or a label
+mismatch is **ill-formed**.
+
+**Map-like.** A single named delta updates one slot. Other slots stay as they
+are, including slots with no value yet (partial knowledge). The inline binding
+is the statement form **`dname = expr`** used as the right operand, so the
+delta need not have been bound earlier. The name under the prefix selects the
+labeled slot.
+
+```
+<width, height> ++ dwidth = 3
+<width, height> ++ dwidth = ?step
+```
+
+A name that labels no slot is **ill-formed**. **`++`** does not add a slot.
+A positional aggregate (`<?w, ?h>`, no labels) has nothing for a named delta
+to select; that application is **ill-formed**. Use a positional delta aggregate
+instead.
+
+**Sentence shape.** Head, body, and tail stay the sentence of §10. The
+application may sit in the body, and a match on the updated aggregate may sit
+in the tail:
+
+```rpl
+measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1 -: ?box ~ <?w, _>, ?w = 1
+```
+
+`,` binds tighter than `:-` and `-:` (§5.6), so this is
+**`(measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1) -: (?box ~ <?w, _>, ?w = 1)`**.
+The tail match collapses **`?box`**. `?w` is the updated first slot.
+
+An unapplied delta stays the impulse **`F %: false`** and is not a trace
+(§12.6).
+
+### 5.9 Infix combinator
+
+**`&`** (glyph **`·`**) is an infix combinator. **`A & B`** is one composite
+form whose parts are **A** and then **B**. It continues the splice metaphor of
+**`#&`** (§5.7): several forms become one form at one site. It **supersedes
+`.`** for that combination in the term language. **`.`** remains cons **inside**
+a list, set, or map (§8) and is not an operator between operands.
+**`?a . ?b`** is not a term; write **`?a & ?b`**.
+
+```
+?page = ?head & ?body
+[?a] & [?b]                  -- two lists, one composite
+?page = ?head · ?body        -- glyph
+```
+
+**`&`** does not iterate one binding at a time (that is **`#?x`**) and it does
+not capture a remainder (that is rest, §8).
+
+**Not `#&`, and not rest.** The three uses of **`&`** occupy different
+positions:
+
+| Spelling | Position | Reading |
+| --- | --- | --- |
+| `#&` | `#` glued to `&`, then a collection | collection splice (§5.7) |
+| `& VAR` | inside a list, set, or map expression | rest (§8) |
+| `A & B` | between two operands, outside that rest production | this combinator |
+
+**`#&[& ?x]`** is a splice of a collection whose inner **`&`** is rest. Neither
+**`&`** is the combinator. **`[?a & ?b]`** is rest. **`[?a] & [?b]`** is the
+combinator.
+
 ---
 
 ## 6. In-place Matching
 
 `~ PATTERN` is a **VAR** form: it stands for a variable wherever a variable is
 allowed and performs **structural matching** at that position. `PATTERN` may be a
-map, list, set, string, or regex (§4, §2).
+map, list, set, aggregate, string, or regex (§4, §4.1, §2).
+
+**`OPERAND ~ PATTERN`** is the same reading as **`OPERAND = ~ PATTERN`**. The
+infix form binds like **`=`** (§5.6). Aggregates use it in lvar form
+(`?point ~ <?x, ?y>`) and in value form (`?point ~ <?arm, _>`), glyph brackets
+included (§4.1).
 
 Matching is written with equality to an lvar or by placing `~ PATTERN` in an
 argument position:
@@ -383,6 +766,8 @@ argument position:
 ?x = ~ {:key ?val}          -- map pattern; ?val binds value
 ?x = ~ /(?P<a>\w+)/         -- regex; named capture ?a binds
 rel(~ "foo {?bar}")         -- in-place match in arg position
+?point ~ <?x, ?y>           -- aggregate, lvar form (§4.1)
+?point ~ <?arm, _>          -- aggregate, value form; _ discards one slot
 ```
 
 For regex patterns, named captures bind directly to lvars. Unnamed groups are
@@ -439,7 +824,9 @@ the same pattern.
 ## 8. Collection Destructuring
 
 `.` separates a single entry (**cons**); `&` captures all remaining entries
-(**rest**). Both operators are **uniform** across lists, sets, and maps:
+(**rest**). Both operators are **uniform** across lists, sets, and maps.
+Infix **`&`** between operands is the combinator (§5.9), not this rest marker,
+and **`.`** is not that combinator. **`#&`** remains collection splice (§5.7).
 
 ```
 [?f . ?s & ?r]           -- list: first, second, rest
@@ -474,12 +861,17 @@ active-ids(#{& ?id}) :- user(?id, ?status), ?status = "active"
 A **relation** names a fact with arguments:
 
 ```
-RELATION = LABEL '(' [ ARG [ ',' ARG ]* ]? ')'
+RELATION = LABEL [ '^' NAME ]? '(' [ ARG [ ',' ARG ]* ]? ')'
 LABEL    = NAME | NS '#' NAME
 ```
 
+The optional glued **`^` NAME** is a meta tag, **`parent^up`**. There is no
+whitespace around that **`^`**. It is not spaced metadata attachment (§11).
+
 Each **argument** may be any **expression** permitted by `ARG` in the Appendix —
 typically a variable, literal, collection, `_`, or a nested relation call.
+An argument may also be a glued tag, **`column^label`**, or a variable with
+metadata, **`?_author ^:given <q1, :author>`** (§3, §11).
 
 **Argument roles** — Use **`?name`** for positions that must **match** what is
 already known (**inferred**, §3). Use **`$name`** for positions the relation or
@@ -526,10 +918,11 @@ LOGIC-EXPR  = HEAD
             | LOGIC-EXPR '~:' HEAD
             | LOGIC-EXPR ':@' HEAD
             | LOGIC-EXPR '@:' HEAD
-HEAD        = BODY | '(' EXPR ')' [ META ]*
-META        = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION ) | '^^' VAR
+HEAD        = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 TAIL        = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
-BODY        = CLAUSE | CLAUSE ',' BODY | '(' BODY ')' [ '^' VAR ]?
+BODY        = CLAUSE | CLAUSE ',' BODY | '(' BODY ')' [ METADATA-ATTACH ]?
+-- '^^' is recognised before '^'. Spaced attachment is METADATA-ATTACH.
+-- Glued rel^label is part of RELATION, not METADATA-ATTACH (§11).
 ```
 
 **Head shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. A relation call alone (`rel(?x)`)
@@ -549,17 +942,19 @@ metadata (§11) instead of leaving unexplained gaps (e.g. `:file`, `:heading`,
 `:doc`).
 
 **Conjunction** is `,`; **disjunction** is `|`; parentheses group. A **clause**
-is an atom optionally annotated with `^` / `^^` (§11), **`LVAR '=' ASYNC-ATOM`**
-with the same optional annotations (async bind sugar, §13), or a parenthesised
-expression with optional metadata (see Appendix `CLAUSE`).
+is an atom optionally annotated with **`METADATA-ATTACH`** (§11),
+**`LVAR '=' ASYNC-ATOM`** with the same optional annotations (async bind sugar,
+§13), or a parenthesised expression with optional metadata (see Appendix
+`CLAUSE`). **`^^`** is recognised before **`^`**.
 
 **Double implication** — `HEAD :- (HEAD :- BODY)` is **allowed**. It can express
 **nested** or **method-shaped** decompositions (sometimes compared to HTN). That
 shape is **one permitted idiom**, not **the** runtime model: nothing requires
 hierarchical task networks, and planning stays agent-chosen (§18.3, §16.6).
 
-**Grouping and metadata** — In `( EXPR ) ^ VAR`, the **meaning** is metadata access
-on the grouped expression (§11).
+**Grouping and metadata** — In `( BODY )` followed by **`METADATA-ATTACH`**,
+the **meaning** is metadata access on the grouped body (§11). Without the
+parentheses, the attachment stays on the preceding clause (§5.6).
 
 **Typical heads** — Heads are often **relations** (§9), **goals** (%…, §15), or
 **tool** calls (`$…`, §14), but any expression above may appear. Async vars `$x`
@@ -594,6 +989,27 @@ head to tail or from tail to head.
 requiring authors to pre-populate them ([`mck.3`](../../rpl/layer/mck.md);
 [agent-mck.md](../agent-mck.md)).
 
+**Lexer.** **`^^`** is recognised before **`^`**. Spaced **`^`** or **`^^`** is
+**`METADATA-ATTACH`**. A glued **`^`** with no whitespace, **`rel^label`** or
+**`column^label`**, is a meta tag, not that attachment.
+
+**`METADATA-ATTACH`** covers the forms of this section:
+
+```
+^^ VAR
+^^ LVAR VAR
+^^ BINDING-MAP
+^^ ~ PATTERN
+^ VAR
+^ METADATA-MAP
+^ ~ PATTERN
+^ KEYWORD ( ELEMENT | EXPANSION | BINDING-MAP )
+^ NAME ( ELEMENT | EXPANSION )
+```
+
+**`^:given`** is the keyword form with a **`SCALAR`**. A **`SCALAR`** is an
+**`ELEMENT`**.
+
 In **`clause ^ VAR`** and **`clause ^^ VAR`**, the **meaning** is access to
 **metadata** on the immediately preceding form, or to the **`bindings`**
 sub-map of that metadata when using **`^^`**. The operand is a **VAR** (§3, §6):
@@ -616,13 +1032,21 @@ clause ^ ~ {foo ?v}         -- symbol key
 clause ^ ~ {"key" ?v}       -- string key
 ```
 
-**Literal keys (metadata maps)** — In **metadata** map patterns attached **directly**
-to a clause — `clause ^ ~ {…}`, `clause ^^ ~ {…}`, `clause ^^ {…}`, `clause
-^:bindings {…}`, and `clause ^ ~ {:bindings {…}}` — **every map key at every
-nesting level must be a literal** (`KEYWORD`, `STRING`, `SYMBOL`, `NUMBER`,
-`BOOLEAN`, or `NIL`). An **lvar** or **avar** **must not** appear in **key**
-position. This restriction applies only to these **clause-metadata** map forms, not
-to `~ PATTERN` on an lvar that already holds a map (§6).
+**Literal keys (metadata maps)** — In a **metadata** map attached **directly**
+to a clause with **`^`** — `clause ^ {…}` and `clause ^ ~ {…}` — **every map
+key must be a literal** (`KEYWORD`, `STRING`, `SYMBOL`, `NUMBER`, `BOOLEAN`,
+or `NIL`). An **lvar** or **avar** **must not** appear in **key** position.
+The outer key of **`^:bindings {…}`** and of **`^ ~ {:bindings {…}}`** is the
+literal **`:bindings`**. The map under **`:bindings`** is a **`BINDING-MAP`**,
+so its keys may be lvars. This literal-key restriction does not apply to
+`~ PATTERN` on an lvar that already holds a map (§6), and not to a
+**`BINDING-MAP`**.
+
+**Binding maps** — **`^^ {…}`** and **`^^ ~ {…}`** are a **`BINDING-MAP`**.
+A key may be an lvar or a literal. Trace maps such as
+**`{?g "publish", ?d "draft-0"}`** are binding maps (§12.3). **`$json`**
+serialises those lvar keys (`rpl.12`). A **`^`** metadata map stays
+literal-key only.
 
 **Variable keys** — To match or enumerate by a **dynamic** key, **bind** the whole
 metadata or bindings map, then match it as an ordinary value:
@@ -651,9 +1075,10 @@ metadata (often written as its own map). These surface forms are **equivalent
 readings**; pick any. **No** required expansion of `^^` into `^:bindings` or into
 `^ ~ {:bindings …}` — each is an acceptable **terminal** form.
 
-- **`^^ ~ {…}`** — pattern over the binding map (**literal keys only**, see above;
-  values = `VAR`s).
-- **`^^ {…}`** — map literal (typical in **traces**, §12; **literal keys only**).
+- **`^^ ~ {…}`** — pattern over the binding map. Keys may be lvars or literals.
+  Values are `VAR`s.
+- **`^^ {…}`** — binding-map literal (typical in **traces**, §12). Keys may be
+  lvars or literals.
 - **`^:bindings {…}`** — explicit keyword key on the outer metadata map.
 - **Single binding slot** — `^^` *lvar* `VAR`: the **lvar** is the map key and
   *VAR* is the value, same reading as `^^ ~ {lvar VAR}` (e.g. `^^ ?a ?a`,
@@ -676,7 +1101,10 @@ clause ^:bindings {?a "val1", ?c "val2"}  -- same reading
 ### Meta tags on relation references {#meta-tags-on-relation-references}
 
 Writing `rel^label` (or `column^label` when naming an argument position) refers
-to an instance of a relation that carries the meta tag `label`. The purpose is to
+to an instance of a relation that carries the meta tag `label`. The **`^`** is
+glued: no whitespace on either side. **`parent^up(?x, ?y)`** is a tagged
+relation. **`parent(?x, ?y) ^:doc ?d`** is spaced metadata attachment. The two
+forms are distinct. The purpose is to
 tell apart several uses of the same relation in one rule. Once a fact instance is
 bound to a tag in a rule, that same instance cannot bind to another tag in the same
 rule, so differently tagged uses are always distinct facts.
@@ -690,8 +1118,15 @@ The same reading applies when a heading or prose materialises tagged calls.
 The same **bindings** shapes attach when a **goal head** lists capture arguments
 on the body (§15.1).
 
+**`:given`** — **`^:given`** takes any scalar, including an aggregate. It is
+the dependence of the unknown it annotates (§3). Unlike the union rule below,
+**`:given`** does not accumulate a set. One unknown has one dependence.
+Conflicting **`:given`** values fail unification or merge. A **`?_name`**
+without **`^:given`** alpha-renames across a graph merge and across a rule
+expansion. **`:scope`** is literal scope tracking and is not this key.
+
 **Binding metadata semantics** — Binding is **unify** and **union**: bound values
-for a key **accumulate as a set**. Within one world, new bindings **unify** with
+for a key **accumulate as a set**, except **`:given`**. Within one world, new bindings **unify** with
 existing members; across worlds (memo disjuncts, abductive branches, etc.) the
 results **union**. Metadata is never **set** in the destructive sense (replacing a
 single value). Asserting a key again **adds** another member—e.g. **`:pred`** may
@@ -700,7 +1135,8 @@ the first.
 
 **Distribution** — `^` on a grouped body distributes only to clauses whose vars
 appear in the pattern (examples use `->` as “same programme, rewritten for
-display”, not as a required step):
+display”, not as a required step). Without parentheses, the attachment stays
+on the preceding clause: `a, b ^:given ?x` is `a, (b ^:given ?x)` (§5.6).
 
 ```
 (?a, ?b) ^ ~ {foo ?a}               ->  ?a ^ ~ {foo ?a}, ?b
@@ -729,6 +1165,8 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 | `:pred` | Predicate **signpost** — long form only: `^:pred #"rel(?x,?y)"` (no `'` shorthand). Stores a real value but **no direct interpretation** as truth: `rel(?x,?y)` alone is never ground; what holds is that the **expression exists**, signposting that `rel` is a relation with those arguments. May be asserted again for other relations. On `true` (and similar assertion heads), `:pred` differs between worlds only **after** branching (abduction, modal, etc.); a `:pred` recorded mid-interpretation is **schema-scoped** to that branch. |
 | `:lang` | Language of an interpretation for this world ([logics.md §4](logics.md)); ties assertion to interpretive context. |
 | `:can` | **Capabilities** the agent may exercise. **Never set by a program.** Queried in the body (`head :- body, ^:can :notify`) or as a constraint (`head :- body -: ^:can :notify`). Once the agent knows what `:can` means, it **infers** contents from usage; authors do not populate it. Distinct from any separate `can(...)` relation used under `-:`. |
+| `:given` | Dependence of an unknown (§3): what the unknown is conditioned on. The value is any scalar, including an aggregate that bundles several conditioning values. `?_z ^:given ?x`, `?_z ^:given <?x, ?y>`. Establishes global identity across graph merges and rule expansions. An anonymous `?_` gains that identity from the same annotation. |
+| `:scope` | Literal scope tracking. Reserved for that use. Authors do not set `:scope` to give an unknown a global identity; that identity is `:given`. |
 
 **Context-sensitive defaults**:
 
@@ -786,7 +1224,8 @@ program.
 ### 12.3 Trace Format
 
 Traces are fully grounded constraints. Each trace carries the binding context in
-scope at grounding, using **`^^`** (§11):
+scope at grounding, using **`^^`** and a **`BINDING-MAP`** (§11). Lvar keys in
+that map are legal:
 
 ```
 editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
@@ -836,8 +1275,9 @@ Retract by asserting the same constraint with `-: false`:
 editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: false
 ```
 
-(Same **literal-key** rule for `^^ {…}` as §11; use `^^ ?b` and `~` on `?b` when keys
-must be correlated with lvars.)
+**`^^ {…}`** is a **`BINDING-MAP`** (§11): lvar keys are legal, as in
+**`{?g "publish", ?d "draft-0"}`**. A **`^ {…}`** metadata map still requires
+literal keys.
 
 `¬A` is sugar for `A -: false` (`¬A` ≡ `A -: false`). A robot moving from the
 hall to the kitchen is an event; the previous location is retracted:
@@ -864,6 +1304,23 @@ does **not** restart from an empty store. It treats the **prior trace** (the Log
 **ground**: established facts, satisfied goals, and provenance from earlier strata
 remain relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
+
+**Graph.** A **graph** is the co-reference domain of **`?_name`**: the facts
+and rules held together in the current stratum’s store. The same **`?_name`**
+co-refers inside that graph (§3). A graph is not Markdown heading scope
+(§17.5), and it is not **`:scope`**. **`:scope`** is literal scope tracking
+(§11). Heading scope decides which prose and rules belong to a section.
+**`:scope`** records a literal scope value. Neither one is the co-reference
+domain of an unknown.
+
+### 12.6 Deltas and the trace
+
+A delta is the impulse **`F %: false`** (§5.8, [logics.md §2](logics.md)). That
+impulse is ephemeral: it is not a canonical log entry (§12.3) and it evaporates
+at quiescence. **`++`** drops the ephemerality by applying the update. What
+remains is the updated value, not the impulse. When a constraint on that value
+becomes fully ground, the constraint is a trace (§12.2) and logs under §12.3.
+A delta that is never applied stays an impulse and does not become a trace.
 
 ---
 
@@ -1439,6 +1896,7 @@ parents.
 ### 17.5 Scope and `--`
 
 Heading **level** sets scope. `--` returns to the **parent** scope mid-document.
+This authoring scope is not a **graph** (§12.5) and not **`:scope`** (§11).
 
 ```markdown
 # Scope 1
@@ -1563,6 +2021,7 @@ No rule is eligible              Emit %fail(reason, explanation); ask user
 Circular dependency              Emit %fail(reason, explanation); user may override
 Activation clause never holds    Rule ineligible for this run
 Constraint violated              Emit %fail(reason, explanation); user decides
+Aggregate collapse failed        Emit %fail(reason, explanation); user decides
 User declines arg                Emit %fail(reason, explanation); check continuable
 ```
 
@@ -1670,14 +2129,28 @@ EACH-ACT        = '@each' '(' BINDING ')'
 FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
 
 TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
-HEAD            = BODY | '(' EXPR ')' [ META ]*
-META            = '^' VAR | '^' KEYWORD ( ELEMENT | EXPANSION ) | '^^' VAR
+HEAD            = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 BODY            = CLAUSE
                 | CLAUSE ',' BODY
-                | '(' BODY ')' [ '^' VAR ]?
-CLAUSE          = ATOM [ '^' VAR ]? [ '^^' VAR ]?
-                | LVAR '=' ASYNC-ATOM [ '^' VAR ]? [ '^^' VAR ]?
+                | '(' BODY ')' [ METADATA-ATTACH ]?
+CLAUSE          = ATOM [ METADATA-ATTACH ]*
+                | LVAR '=' ASYNC-ATOM [ METADATA-ATTACH ]*
+                | DELTA-NAME '=' OPERAND [ METADATA-ATTACH ]*
+METADATA-ATTACH = '^^' VAR
+                | '^^' LVAR VAR
+                | '^^' BINDING-MAP
+                | '^^' '~' PATTERN
+                | '^' VAR
+                | '^' METADATA-MAP
+                | '^' '~' PATTERN
+                | '^' KEYWORD ( ELEMENT | EXPANSION | BINDING-MAP )
+                | '^' NAME ( ELEMENT | EXPANSION )
+-- Lexer: '^^' before '^'. METADATA-ATTACH is spaced attachment.
+-- '^' KEYWORD ELEMENT includes '^:given' SCALAR on an unknown (§3, §11).
+-- '^' KEYWORD BINDING-MAP covers '^:bindings' {…}.
+-- Glued rel^label is RELATION, not METADATA-ATTACH.
 ATOM            = RELATION | GOAL | TOOL | VAR | LITERAL | EXPANSION | SPLICE
+                | AGGREGATE
                 | '(' EXPR ')'
 ASYNC-ATOM      = TOOL | ASYNC-VAR
 BINDING         = CLAUSE | CLAUSE ',' BINDING
@@ -1685,14 +2158,34 @@ STEP            = CLAUSE | CLAUSE ',' STEP
 
 EXPANSION       = '#' LVAR | '#' STRING
 SPLICE          = '#' '&' COLLECTION
-OPERAND         = RELATION | VAR | LITERAL | COLLECTION | EXPANSION | SPLICE
+OPERAND         = RELATION | VAR | LITERAL | COLLECTION | AGGREGATE | EXPANSION | SPLICE
                 | '(' OPERAND ')'
 
-VAR             = LVAR | ASYNC-VAR | PLACEHOLDER | '~' PATTERN
-PATTERN         = MAP | LIST | SET | STRING | REGEX
+VAR             = LVAR | ASYNC-VAR | WILDCARD | UNKNOWN | '~' PATTERN
+UNKNOWN         = '?' '_' | '?' '_' NAME
+WILDCARD        = '_' NAME
+-- UNKNOWN is recognised before LVAR, and WILDCARD before a bare '_'.
+-- '?_' NAME is one named unknown. '?_' alone is an anonymous unknown.
+-- '_' NAME is a named wildcard. '_' alone is the anonymous wildcard (LVAR).
+PATTERN         = MAP | LIST | SET | AGGREGATE | STRING | REGEX
 
-ELEMENT         = VAR | LITERAL | COLLECTION
+ELEMENT         = VAR | LITERAL | COLLECTION | AGGREGATE
+SCALAR          = LITERAL | AGGREGATE | VAR
+-- An aggregate is a special kind of scalar (§4.1). :given takes a SCALAR (§11).
 COLLECTION      = LIST | SET | MAP
+
+AGGREGATE       = '<' [ AGG-SLOT [ ',' AGG-SLOT ]* ]? '>'
+AGG-SLOT        = ELEMENT
+-- Glyph brackets ⟪ ⟫ are the same production (§4.1).
+-- Commas inside AGGREGATE separate slots; they are not conjunction.
+-- A '<' between operands is comparison (§5.1), not AGGREGATE.
+-- LRPL '<' EXPR '>' stays a lazy expression when the interior is not a slot
+-- list (lrpl.md §2, §4.1). #<expr> is that expansion, not an aggregate.
+
+DELTA-NAME      = 'd' NAME
+-- Glyph Δ NAME is the same prefix (§5.8). The prefix wins over NAME only in
+-- delta position: the right operand of ++, a slot of an aggregate there, and
+-- the DELTA-NAME '=' OPERAND clause above.
 
 LIST            = '[' LIST-EXPR ']'
 LIST-EXPR       = ELEMENT [ ELEMENT ]*
@@ -1713,9 +2206,15 @@ MAP-ENTRY       = ELEMENT ELEMENT
 METADATA-MAP    = '{' METADATA-ENTRY [ ',' METADATA-ENTRY ]* '}'
 METADATA-ENTRY  = METADATA-KEY ELEMENT
 METADATA-KEY    = LITERAL
--- METADATA-MAP is the map form in clause ^ ~ {…}, clause ^^ ~ {…}, clause ^^ {…},
--- clause ^:bindings {…}, and clause ^ ~ {:bindings {…}} (§11). Keys must be
--- METADATA-KEY (literal only); use EXPR ^^ ?b then match ?b for variable keys.
+-- METADATA-MAP is the map form in clause ^ {…} and clause ^ ~ {…} (§11).
+-- Keys must be METADATA-KEY (literal only). The value under :bindings is a
+-- BINDING-MAP, not a nested METADATA-MAP.
+
+BINDING-MAP     = '{' BINDING-ENTRY [ ',' BINDING-ENTRY ]* '}'
+BINDING-ENTRY   = BINDING-KEY ELEMENT
+BINDING-KEY     = LVAR | LITERAL
+-- BINDING-MAP is the map form in clause ^^ {…} and clause ^^ ~ {…} (§11, §12.3).
+-- Lvar keys are legal here, including trace maps {?g "publish", ?d "draft-0"}.
 
 LITERAL         = STRING | NUMBER | KEYWORD | BOOLEAN | NIL | SYMBOL
 BOOLEAN         = 'true' | 'false'
@@ -1735,18 +2234,24 @@ REGEX           = '/' REGEX-BODY '/'
 REGEX-BODY      = [^/]+
 
 LVAR            = '?' NAME | '_'
-PLACEHOLDER     = '_' NAME
 ASYNC-VAR       = '$' NAME
 NAME            = [a-z] [ a-z0-9\- ]*
 
 LABEL           = NAME | NS '#' NAME
 NS              = NAME | NAME '#' NS
 
-RELATION        = LABEL '(' [ ARG [ ',' ARG ]* ]? ')'
+RELATION        = LABEL [ '^' NAME ]? '(' [ ARG [ ',' ARG ]* ]? ')'
+-- Glued '^' NAME is a meta tag (parent^up). No whitespace. Not METADATA-ATTACH.
 GOAL            = '%' LABEL? [ '(' [ ARG [ ',' ARG ]* ]? ')' ]?
 TOOL            = '$' LABEL '(' [ ARG [ ',' ARG ]* ]? ')'
 
-ARG             = VAR | LITERAL | COLLECTION | '_' | RELATION
+ARG             = VAR | LITERAL | COLLECTION | AGGREGATE | '_' | RELATION
+                | NAME '^' NAME
+                | VAR [ METADATA-ATTACH ]?
+-- NAME '^' NAME is column^label, an argument-position tag (§11).
+-- VAR METADATA-ATTACH covers ?_author ^:given <q1, :author>.
+-- A comma inside a SCALAR aggregate separates slots; the comma between
+-- arguments is the call separator.
 ```
 
 **Cardinality** — The expression between `|` and `|` in §5.2 is an `OPERAND`
@@ -1766,3 +2271,22 @@ call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation 
 form is `%fail(?reason, ?explanation)` (§15.7).
 
 **Retraction sugar** — `¬A` is sugar for `A -: false` (§12.4).
+
+**Aggregates, deltas, combinator, cross product** — `AGGREGATE` is the value
+form of §4.1. **`++`** (glyph `⊕`) applies a `DELTA-NAME` or an aggregate of
+updates (§5.8). In **`A ++ DELTA-NAME = OPERAND`** the **`=`** belongs to that
+right operand. **`&`** between operands is the infix combinator (glyph `·`,
+§5.9), not `SPLICE` and not rest **`& VAR`** inside `LIST-EXPR`, `SET-EXPR`, or
+`MAP-EXPR`. **`x`** (glyph `×`) is cross product (§5.3). Precedence and
+associativity are §5.6. Infix **`OPERAND ~ PATTERN`** is the same reading as
+**`OPERAND = ~ PATTERN`** (§6).
+
+**Wildcards and unknowns** — **`_`** and **`_name`** (`WILDCARD`) are
+clause-scoped wildcards. **`?_`** and **`?_name`** (`UNKNOWN`) are unknown
+values (§3). Longest match distinguishes **`?_name`**, **`?_`**, **`?name`**,
+**`_name`**, and **`_`**. **`^^`** is recognised before **`^`**.
+**`METADATA-ATTACH`** covers spaced **`^`** and **`^^`** forms, including
+**`^:given`**. Glued **`rel^label`** and **`column^label`** are separate.
+**`:given`** is not **`:scope`** (§11). **`nil`** is absent value, not an
+unknown (§2). **`^^ {…}`** is a **`BINDING-MAP`**; **`^ {…}`** is a
+literal-key **`METADATA-MAP`**.

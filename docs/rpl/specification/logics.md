@@ -118,6 +118,30 @@ to handle necessity, possibility, and context.
 - **Possibility**:  
   `B :~ A` — Maps `B` back to the base context, allowing for the existence defined by `A`.
 
+**Places.** A mode used with these operators is a **place**.
+
+**`A ~: B`** stores proposition **`A`** in place **`B`**. **`A`** is then
+**non-live** in base reality and held inside **`B`**.
+
+- When **`B`** is a label or keyword, such as **`:Australia`** or **`:log`**,
+  **`B`** is a **known, named place**, reachable by that name.
+- When **`B`** is a variable, such as **`?r`** or **`$r`**, **`B`** is an
+  **anonymous place** held by that variable. **`(true ~: $r)`** seeds a fresh
+  anonymous open-world place **`$r`**. Further propositions can be projected
+  into **`$r`** without becoming live in base reality. **`$r`** can then be
+  held as a plain scalar handle, for example **`$w = <$r, ?t>`**.
+
+**`B :~ A`** is one declarative relation with no fixed direction, in the same
+sense that **`:-`** has no fixed head-to-body direction
+([rpl.md §10](rpl.md#10-rules-and-implication), inference modes). Place **`B`**
+witnesses **`A`** in the base context.
+
+- When **`B`** is known, the relation reads **`A`** out of place **`B`**,
+  without making **`B`** live: **`?r :~ swatch(?id, "red")`**,
+  **`:log :~ user(?u)`**.
+- When **`A`** is known, the relation justifies place **`B`**:
+  **`:Rare :~ BlackSwan`**.
+
 ### 3.2 Analogy: The Perspective of the Swan
 
 - **Necessity** (`BlackSwan ~: :Australia`):  

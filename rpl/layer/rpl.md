@@ -48,35 +48,35 @@ outer(?r, ?y) :- ... -: (?r -: inner(?x))
 
 ---
 
-### rpl.2a — `_name` placeholders
+### rpl.2a — `_` and `_name` are clause-scoped wildcards
 
-**Law.** `_name` (e.g. `_prose`) is a placeholder: it stands in for content to be supplied later, not an lvar or anonymous `_`.
+**Law.** `_` matches any value. Each occurrence is independent and does not co-refer. `_name` is a named wildcard, scoped to one clause: the value is not exposed, and every occurrence of the same `_name` in that clause co-refers. `_name` is not an lvar and not `_`.
 
-**FOL reading.** *Comment.* Deferred authoring site, not a logical variable.
+**FOL reading.** *Comment.* `_` is a fresh anonymous match. `_name` is one unnamed value shared by its occurrences in the clause.
 
-**Surface.** `_prose`, `:@ _prose`.
+**Surface.** `_`, `_baz`, `foo(?bar, _, _baz, _baz)`.
 
 **Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables).
 
 **Example.**
 
 ```rpl
-sketch-lang(?id) :@ _prose
+foo(?bar, _, _baz, _baz)
 ```
 
-**Not.** A placeholder does not unify like `?x` or match like `_`.
+**Not.** Two `_` do not co-refer. `_baz` does not carry its value out of the clause.
 
 ---
 
 ### rpl.3 — Matching and collections
 
-**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. A relation call is not a collection element.
+**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a special kind of scalar and a slot container, vector-like or map-like by operation. As a scalar it may stand wherever a scalar is expected, including a term argument and a metadata value such as `^:given <?x, ?y>`. It assumes a scalar can be collapsed from it later; that collapse may fail when the scalar is demanded, and a failed collapse is a constraint failure reported as `%fail`. A relation call is not a collection element or an aggregate slot.
 
 **FOL reading.** Unification against a pattern form. Not a FOL connective.
 
-**Surface.** `?x = ~ {:key ?val}`, `[?a ?b]`, `#{?a ?b}`, `{?k ?v}`.
+**Surface.** `?x = ~ {:key ?val}`, `[?a ?b]`, `#{?a ?b}`, `{?k ?v}`, `<width, height>`, `?point ~ <?x, ?y>`, `?point ~ <?arm, _>`.
 
-**Spec.** [rpl.md §4](../../docs/rpl/specification/rpl.md#4-collections), [rpl.md §6](../../docs/rpl/specification/rpl.md#6-in-place-matching).
+**Spec.** [rpl.md §4](../../docs/rpl/specification/rpl.md#4-collections), [rpl.md §4.1](../../docs/rpl/specification/rpl.md#41-aggregates), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §6](../../docs/rpl/specification/rpl.md#6-in-place-matching), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes).
 
 **Example.**
 
@@ -84,7 +84,7 @@ sketch-lang(?id) :@ _prose
 ?s ~ /chest pain/
 ```
 
-**Not.** Bare `=` does not match structure.
+**Not.** Bare `=` does not match structure. An aggregate is not a list, set, or map, and `<` `>` between operands stays comparison.
 
 ---
 
@@ -261,11 +261,11 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 ### rpl.11 — Data operators
 
-**Law.** Arithmetic, comparison (other than `=` / `!=`, which are [`fol`](fol.md)), set operators, temporal operators, and cardinality `|…|` are part of this layer’s term language.
+**Law.** Arithmetic, comparison (other than `=` / `!=`, which are [`fol`](fol.md)), set operators (including cross product `x`), the infix combinator `&`, delta application `++`, temporal operators, and cardinality `|…|` are part of this layer’s term language.
 
 **FOL reading.** *Partial.* Functions and defined predicates on terms. They do not change `fol.6`.
 
-**Surface.** `+ - * /`, `< > <= >=`, `union` `intersect` `difference` `in`, `before` `after` `within` `between`, `|rel(?x)|`.
+**Surface.** `+ - * /`, `++`, `< > <= >=`, `union` `intersect` `difference` `x` `in`, `&`, `before` `after` `within` `between`, `|rel(?x)|`.
 
 **Spec.** [rpl.md §5](../../docs/rpl/specification/rpl.md#5-operators).
 
@@ -275,7 +275,7 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 |locked-ingredient-line(?i, ?q)|
 ```
 
-**Not.** `<=` as implication. Implication is `:-` and constraints are `-:`.
+**Not.** `<=` as implication. Implication is `:-` and constraints are `-:`. Infix `&` is not rest and not `#&`. `++` is not `union`. `x` is not multiplication (`*`).
 
 ---
 
@@ -317,7 +317,7 @@ user('foo')
 
 ### rpl.13 — Metadata is the agent’s meta space
 
-**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). Reserved keys include `:memo`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`).
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is the exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. A `^ {…}` metadata map has literal keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (literal scope tracking, not unknown hygiene).
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 
@@ -342,3 +342,43 @@ config(?name, ?value) :- true ^:config ?c, ?c ~ [?name, ?value]
 ```
 
 When the agent cannot infer what an inferred value would even be — for example, when usage does not determine an entry of `:config` — it asks the user for one. The answer is that value. Asking is how that inference is performed, not a licence to invent a value.
+
+---
+
+### rpl.14 — A delta is an ephemeral impulse until `++`
+
+**Law.** Prefix `d` / `Δ` denotes a delta: an event encoded as the impulse `F %: false`, ephemeral by default. `++` / `⊕` applies that delta and drops the ephemerality. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail`. The impulse is not the trace. An aggregate type’s own laws are not this rule.
+
+**FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
+
+**Surface.** `dwidth`, `Δwidth`, `<width, height> ++ <dwidth, dheight>`, `<width, height> ++ dwidth = 3`, `?box ⊕ Δwidth = 3`.
+
+**Spec.** [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+
+**Example.**
+
+```rpl
+measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1 -: ?box ~ <?w, _>, ?w = 1
+```
+
+**Not.** `++` is not `union`, and it does not log the impulse. An unapplied delta evaporates at quiescence. Warrant and any other aggregate type state their invariants elsewhere.
+
+---
+
+### rpl.15 — Unknowns are values; `nil` is absence
+
+**Law.** `nil` means no value, or absent. It does not mean unknown. `?_` is an anonymous unknown and `?_name` is a named unknown. Both unify. `?_` is independent at each occurrence. `?_name` co-refers within its graph: the facts and rules held together in the current stratum store. That graph is not Markdown heading scope and not `:scope`. Unknowns are values in facts, heads, and partial knowledge. Rule bodies stay written with `_` or `?x`. A fact or inner rule containing `?_` can satisfy a body only when that slot is not projected into the derived or outer head. A fact containing `?_name` can propagate into a derived or outer head and keeps the co-reference. `^:given` records what the unknown depends on and is its global identity across graph merges and rule expansions. Conflicting `:given` values on the same unknown fail unification or merge; they do not union. A `?_name` with no `^:given` alpha-renames across a merge or an expansion. `:scope` is literal scope tracking and is not used for that identity.
+
+**FOL reading.** *Comment.* An unknown is an unbound value that may still unify. `^:given` is a dependence annotation, not a new connective.
+
+**Surface.** `?_`, `?_shelf`, `held(moby-dick, ?_shelf)`, `?_z ^:given <?x, ?y>`, `quote(q1, ?_author ^:given <q1, :author>)`.
+
+**Spec.** [rpl.md §2](../../docs/rpl/specification/rpl.md#2-literals), [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata), [rpl.md §12.5](../../docs/rpl/specification/rpl.md#125-traces-as-relations).
+
+**Example.**
+
+```rpl
+hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)
+```
+
+**Not.** `nil` is not an unknown. `?_` does not propagate into a derived or outer head. `:scope` is not the hygiene key for an unknown. Conflicting `:given` values do not union.

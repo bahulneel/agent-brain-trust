@@ -368,8 +368,8 @@ the aggregate may turn out not to be a valid scalar. The demand is the
 collapse in §5.8: matching, equality, cardinality, or a constraint that
 grounds. A lazy **`++`** may leave the aggregate uncollapsed until then.
 Failure is checked when the scalar is demanded, not at the earlier update.
-A failed collapse is a constraint failure and is reported as **`%fail`**
-(§5.8, §18.6).
+A failed collapse is a constraint failure and is reported as
+**`%fail(?reason, ?explanation)`** (§5.8, §18.6).
 
 A relation call is not an aggregate slot. **`AGG-SLOT`** is an **`ELEMENT`**
 (Appendix). A slot holds a variable, a literal, a collection, or an aggregate.
@@ -942,10 +942,15 @@ metadata (§11) instead of leaving unexplained gaps (e.g. `:file`, `:heading`,
 `:doc`).
 
 **Conjunction** is `,`; **disjunction** is `|`; parentheses group. A **clause**
-is an atom optionally annotated with **`METADATA-ATTACH`** (§11),
-**`LVAR '=' ASYNC-ATOM`** with the same optional annotations (async bind sugar,
-§13), or a parenthesised expression with optional metadata (see Appendix
-`CLAUSE`). **`^^`** is recognised before **`^`**.
+is an atom optionally annotated with **`METADATA-ATTACH`** (§11), a
+**`VAR '=' OPERAND`** with the same optional annotations, or a
+**`DELTA-NAME '=' OPERAND`** (§5.8). **`VAR '=' OPERAND`** covers equality
+such as **`?x = ?y`**, **`$focus = "unknown"`**, **`$w = <$r, ?t>`**, and
+**`$l = |#?x|`**. The async bind sugar **`LVAR '=' ASYNC-ATOM`** (§13.3) is
+that same clause: an **`ASYNC-ATOM`** is a **`TOOL`** or an **`ASYNC-VAR`**,
+and both are an **`OPERAND`**. A parenthesised expression is an atom (see
+Appendix **`ATOM`**, **`'(' EXPR ')'`**). **`^^`** is recognised before
+**`^`**.
 
 **Double implication** — `HEAD :- (HEAD :- BODY)` is **allowed**. It can express
 **nested** or **method-shaped** decompositions (sometimes compared to HTN). That
@@ -1680,10 +1685,12 @@ failure reporting.
 - `?reason` is a concise, human-friendly failure reason.
 - `?explanation` is a logical stack-trace / derivation-context explanation.
 
-Hosts must preserve this argument meaning when they emit or process `%fail`.
+Hosts must preserve this argument meaning when they emit or process
+`%fail(?reason, ?explanation)`.
 
-Authors may also write `%fail(...)` statements explicitly to model domain-specific
-failure modes. Author-authored `%fail` usage is optional and never required for a
+Authors may also write `%fail(?reason, ?explanation)` statements explicitly to
+model domain-specific failure modes. Author-authored
+`%fail(?reason, ?explanation)` usage is optional and never required for a
 program to be valid.
 
 ### 15.8 Goal Headings
@@ -1735,7 +1742,8 @@ turn (excluding tool-injected chat, §13.3, §14.2):
 
 4. **Failure reporting** — If evaluation surfaces a runtime failure mode (§18.6),
    the assistant should return `%fail(?reason, ?explanation)` (or the captured
-   `%fail` args if present) as the canonical failure report for this turn.
+   `%fail(?reason, ?explanation)` args if present) as the canonical failure
+   report for this turn.
 
 Shell mode **temporarily** relaxes the usual “offer to continue” phrasing (§15.6)
 for **this** turn: the reply is **terse** by contract unless the query demands
@@ -2017,12 +2025,12 @@ cross-timestep termination (§15.6).
 ### 18.6 Failure Modes
 
 ```
-No rule is eligible              Emit %fail(reason, explanation); ask user
-Circular dependency              Emit %fail(reason, explanation); user may override
+No rule is eligible              Emit %fail(?reason, ?explanation); ask user
+Circular dependency              Emit %fail(?reason, ?explanation); user may override
 Activation clause never holds    Rule ineligible for this run
-Constraint violated              Emit %fail(reason, explanation); user decides
-Aggregate collapse failed        Emit %fail(reason, explanation); user decides
-User declines arg                Emit %fail(reason, explanation); check continuable
+Constraint violated              Emit %fail(?reason, ?explanation); user decides
+Aggregate collapse failed        Emit %fail(?reason, ?explanation); user decides
+User declines arg                Emit %fail(?reason, ?explanation); check continuable
 ```
 
 For surfaced runtime failures, hosts should report using `%fail(?reason,
@@ -2134,8 +2142,11 @@ BODY            = CLAUSE
                 | CLAUSE ',' BODY
                 | '(' BODY ')' [ METADATA-ATTACH ]?
 CLAUSE          = ATOM [ METADATA-ATTACH ]*
-                | LVAR '=' ASYNC-ATOM [ METADATA-ATTACH ]*
+                | VAR '=' OPERAND [ METADATA-ATTACH ]*
                 | DELTA-NAME '=' OPERAND [ METADATA-ATTACH ]*
+-- VAR '=' OPERAND covers ?x = ?y, $focus = "unknown", $w = <$r, ?t>,
+-- and $l = |#?x|. LVAR '=' ASYNC-ATOM is the same clause: ASYNC-ATOM is
+-- TOOL or ASYNC-VAR, and both are OPERAND (§13.3).
 METADATA-ATTACH = '^^' VAR
                 | '^^' LVAR VAR
                 | '^^' BINDING-MAP
@@ -2158,8 +2169,11 @@ STEP            = CLAUSE | CLAUSE ',' STEP
 
 EXPANSION       = '#' LVAR | '#' STRING
 SPLICE          = '#' '&' COLLECTION
-OPERAND         = RELATION | VAR | LITERAL | COLLECTION | AGGREGATE | EXPANSION | SPLICE
+OPERAND         = RELATION | TOOL | VAR | LITERAL | COLLECTION | AGGREGATE
+                | EXPANSION | SPLICE | '|' OPERAND '|'
                 | '(' OPERAND ')'
+-- '|' OPERAND '|' is cardinality (§5.2), including |#?x|.
+-- TOOL is an OPERAND so LVAR '=' ASYNC-ATOM fits VAR '=' OPERAND.
 
 VAR             = LVAR | ASYNC-VAR | WILDCARD | UNKNOWN | '~' PATTERN
 UNKNOWN         = '?' '_' | '?' '_' NAME

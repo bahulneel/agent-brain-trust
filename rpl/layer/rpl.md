@@ -70,7 +70,7 @@ foo(?bar, _, _baz, _baz)
 
 ### rpl.3 — Matching and collections
 
-**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a special kind of scalar and a slot container, vector-like or map-like by operation. As a scalar it may stand wherever a scalar is expected, including a term argument and a metadata value such as `^:given <?x, ?y>`. It assumes a scalar can be collapsed from it later; that collapse may fail when the scalar is demanded, and a failed collapse is a constraint failure reported as `%fail`. A relation call is not a collection element or an aggregate slot.
+**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a special kind of scalar and a slot container, vector-like or map-like by operation. As a scalar it may stand wherever a scalar is expected, including a term argument and a metadata value such as `^:given <?x, ?y>`. It assumes a scalar can be collapsed from it later; that collapse may fail when the scalar is demanded, and a failed collapse is a constraint failure reported as `%fail(?reason, ?explanation)`. A relation call is not a collection element or an aggregate slot.
 
 **FOL reading.** Unification against a pattern form. Not a FOL connective.
 
@@ -347,7 +347,7 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ### rpl.14 — A delta is an ephemeral impulse until `++`
 
-**Law.** Prefix `d` / `Δ` denotes a delta: an event encoded as the impulse `F %: false`, ephemeral by default. `++` / `⊕` applies that delta and drops the ephemerality. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail`. The impulse is not the trace. An aggregate type’s own laws are not this rule.
+**Law.** Prefix `d` / `Δ` denotes a delta: an event encoded as the impulse `F %: false`, ephemeral by default. `++` / `⊕` applies that delta and drops the ephemerality. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. The impulse is not the trace. An aggregate type’s own laws are not this rule.
 
 **FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
 

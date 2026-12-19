@@ -103,52 +103,58 @@ The **Impulse** is the key innovation. Using `A %: false` for intermediates (fla
 
 ## 3. Additional Logic B: Modal
 
-This logic governs **perspective** ("Mode") in which statements are evaluated. It introduces:
+This logic governs **perspective**: a statement is evaluated in a **place**,
+also called a **mode**. It introduces two operators on that place:
 
-- **`~:`**  (Necessity)
-- **`:~`**  (Possibility)
+- **`~:`** (Necessity) — projecting and storing a proposition into a place.
+- **`:~`** (Possibility) — a bidirectional witness bridge with a place.
 
-to handle necessity, possibility, and context.
+Memory is already an ordered Log in existential logic (`true :% F`,
+`false :% F`, [§2](#2-additional-logic-a-existential)). A place is not that Log.
 
 ### 3.1 Syntax and Semantics
 
-- **Necessity**:  
-  `A ~: B` — Projects `A` into the mode of `B`. Asserts `A` is true within the world-view of `B`.
+**Necessity, `A ~: B`.** Projects proposition **`A`** into place **`B`** and
+stores it there. **`A`** is then **non-live** in base reality and held inside
+**`B`**. **`A`** is true within the world-view of **`B`**.
 
-- **Possibility**:  
-  `B :~ A` — Maps `B` back to the base context, allowing for the existence defined by `A`.
+**Possibility, `B :~ A`.** One declarative witness bridge with place **`B`**.
+The relation has no fixed direction, in the same sense that **`:-`** has no
+fixed head-to-body direction
+([rpl.md §10](rpl.md#10-rules-and-implication), inference modes). Place **`B`**
+witnesses **`A`** in the base context.
 
-**Places.** A mode used with these operators is a **place**.
+**Places.**
 
-**`A ~: B`** stores proposition **`A`** in place **`B`**. **`A`** is then
-**non-live** in base reality and held inside **`B`**.
-
-- When **`B`** is a label or keyword, such as **`:Australia`** or **`:log`**,
-  **`B`** is a **known, named place**, reachable by that name.
+- When **`B`** is a label or keyword, such as **`:preferences`**,
+  **`:project`**, or **`:goals`**, **`B`** is a **known, named place**,
+  reachable by that name.
 - When **`B`** is a variable, such as **`?r`** or **`$r`**, **`B`** is an
   **anonymous place** held by that variable. **`(true ~: $r)`** seeds a fresh
   anonymous open-world place **`$r`**. Further propositions can be projected
   into **`$r`** without becoming live in base reality. **`$r`** can then be
   held as a plain scalar handle, for example **`$w = <$r, ?t>`**.
 
-**`B :~ A`** is one declarative relation with no fixed direction, in the same
-sense that **`:-`** has no fixed head-to-body direction
-([rpl.md §10](rpl.md#10-rules-and-implication), inference modes). Place **`B`**
-witnesses **`A`** in the base context.
+**Reading `B :~ A`.**
 
-- When **`B`** is known, the relation reads **`A`** out of place **`B`**,
-  without making **`B`** live: **`?r :~ swatch(?id, "red")`**,
-  **`:log :~ user(?u)`**.
-- When **`A`** is known, the relation justifies place **`B`**:
-  **`:Rare :~ BlackSwan`**.
+- When **`B`** is known, the bridge reads **`A`** out of place **`B`**,
+  without making **`B`** live: **`:preferences :~ theme(?t)`**,
+  **`:goals :~ milestone(?m)`**, **`?r :~ theme(?t)`**.
+- When **`A`** is known, the bridge justifies place **`B`**:
+  **`:project :~ deadline(:friday)`**.
 
-### 3.2 Analogy: The Perspective of the Swan
+### 3.2 Named places and an anonymous place
 
-- **Necessity** (`BlackSwan ~: :Australia`):  
-  Asserts black swan exists specifically within the Australia mode.
-
-- **Possibility** (`:Rare :~ BlackSwan`):  
-  The swan's existence makes the "Rare" mode possible in the broader logic.
+- **Necessity** (`theme(:dark) ~: :preferences`): stores the theme in the
+  known place **`:preferences`**. The proposition is not live in base reality.
+- **Necessity** (`deadline(:friday) ~: :project`): stores the deadline in
+  **`:project`**.
+- **Possibility** (`:preferences :~ theme(?t)`): reads a theme out of
+  **`:preferences`**.
+- **Possibility** (`:goals :~ milestone(?m)`): reads a milestone out of
+  **`:goals`**.
+- **Anonymous place** (`(true ~: $r)`): seeds **`$r`**. A later
+  **`?r :~ theme(?t)`** reads from the place held by **`?r`**.
 
 ### 3.3 Reasoning: Contextual Integrity
 
@@ -288,24 +294,24 @@ These logics can be used separately or combined—yielding a "physics of informa
 
 - **Filtered Impulse**:  
   `(A ~: B) %: false`  
-  *Analogy*: Impulse to see a black swan under "Scientific Discovery" mode—triggers only if fact matches modal proof.
+  *Analogy*: Impulse to read a theme from **`:preferences`** — triggers only if the stored theme matches.
 
 - **Modal Log**:  
   `true :% (A ~: B)`  
-  *Analogy*: Grounds the fact that the black swan exists within a region—proof is now permanent.
+  *Analogy*: Grounds the fact that the theme is stored in **`:preferences`** — the projection is now permanent.
 
 ### 5.2 The Meaning of the Dual
 
-- **Forward Projection** (`A ~: B`):  
-  "Given A, the mode of B must be satisfied." (fact requirement)
+The same two readings as §3:
 
-- **Backward Mapping** (`B :~ A`):  
-  "The presence of A justifies B." (provenance for proof)
+- **Necessity** (`A ~: B`): projecting and storing **`A`** into place **`B`**.
+- **Possibility** (`B :~ A`): the bidirectional witness bridge with place
+  **`B`**. When **`A`** is known, that bridge justifies **`B`**.
 
 With existential anchors, precise assertions arise:
 
-- `true %: (BlackSwan ~: :Protected)` — Any found swan must be viewed as protected.
-- `(BlackSwan :~ :Mutation) %: false` — Immediate impulse: black swan is identified since the "Mutation" mode is seen.
+- `true %: (theme(:dark) ~: :preferences)` — the stored theme is a structural invariant of **`:preferences`**.
+- `(:project :~ deadline(:friday)) %: false` — an impulse that reads the deadline out of **`:project`**.
 
 ### 5.3 Interpretive with existential and modal
 
@@ -338,9 +344,9 @@ This enables "reasoning machinery" that manages truth, temporal presence, modes,
 
 Combine existential impulse, modal projection, and base relation.
 
-*Analogy*: Impulse to see black swan under "Discovery" mode `(BlackSwan ~: :Discovery) %: false`. If so, triggers `-: :UpdateLog`.
+*Analogy*: Impulse to store a milestone in **`:goals`**, `(milestone(:ship) ~: :goals) %: false`. If so, the consequence can follow.
 
-*Meaning*: The log is updated only for transient sightings that satisfy the modal goal and any interpretive side condition; the impulse fades, but the consequence remains.
+*Meaning*: The consequence follows only for a transient projection that satisfies the modal goal; the impulse fades, but the consequence remains.
 
 ### 6.2 The Invariant Proof of Possibility
 
@@ -349,9 +355,9 @@ Combine existential impulse, modal projection, and base relation.
 
 Anchors modal possibility as structural invariant.
 
-*Analogy*: Law (`true %:`) that mode "Biological Diversity" is possible because black swan exists (`:Diversity :~ BlackSwan`). Maintained by `:- :EnvironmentScan`.
+*Analogy*: Law (`true %:`) that place **`:project`** is witnessed because the deadline holds (`:project :~ deadline(:friday)`).
 
-*Meaning*: System is invalid if the environment scan can’t justify diversity through presence of the swan. Proof is tied to fact existence.
+*Meaning*: The invariant fails if the place cannot witness that deadline.
 
 ### 6.3 The Eventually Nested Necessity
 
@@ -360,9 +366,9 @@ Anchors modal possibility as structural invariant.
 
 Uses liveness promise to wait for a modal necessity.
 
-*Analogy*: The system is "pending" (`%: true`) until it can necessarily project a swan into the "Secure" mode (`BlackSwan ~: :Secure`).
+*Analogy*: The system is pending (`%: true`) until it can store the theme in **`:preferences`** (`theme(:dark) ~: :preferences`).
 
-*Meaning*: Not satisfied by any swan; must prove it holds within the modal constraint for quiescence.
+*Meaning*: Quiescence waits until that projection holds in the named place.
 
 ---
 

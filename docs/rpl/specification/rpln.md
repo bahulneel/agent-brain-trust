@@ -5,7 +5,10 @@ Extends RPL ([rpl.md](rpl.md)), existential logic
 ([logics.md §3](logics.md#3-additional-logic-b-modal)). Defines only the
 nucleus delta. Sentences keep the shape **HEAD ARROW BODY ARROW TAIL**
 ([rpl.md §5.6](rpl.md#56-operator-precedence), [rpl.md §10](rpl.md#10-rules-and-implication)).
-Parentheses appear only where the reading needs them.
+Parentheses appear where the reading needs them. Inside a comma-body they
+are grammatically required around a modal clause (`~:` / `:~`): a body is a
+list of clauses, and a modal form is an expression, so the clause is the
+parenthesized expression ([rpl.md §10](rpl.md#10-rules-and-implication)).
 
 **Depends on.** `rpl`, including aggregates ([rpl.md §4.1](rpl.md#41-aggregates)),
 deltas ([rpl.md §5.8](rpl.md#58-deltas)), and unknowns ([rpl.md §3](rpl.md#3-variables));
@@ -93,6 +96,9 @@ that is `true :% F` or `false :% F`.
 Parentheses group a body, override left-associativity, or attach metadata to
 an impulse rather than to `false` ([rpl.md §5.6](rpl.md#56-operator-precedence)).
 They are not written around a bare `true :% F` or a bare `F %: false`.
+Inside a comma-body, a modal clause (`~:` / `:~`) is written in parentheses,
+because the body admits clauses and a parenthesized expression is a clause
+([rpl.md §10](rpl.md#10-rules-and-implication)).
 
 ---
 
@@ -147,11 +153,12 @@ provenance of the place. Two places that hold the same caveats in a different
 order pass the same mandates. Union of rubrics is union of those caveats,
 held in a place.
 
-The ordered **Log** is the same kind of storage. `:log` is a known place, and
-`:log :~ F` reads `F` out of that place without making the place live
-([logics.md §3](logics.md#3-additional-logic-b-modal)). A rubric place and the
-Log both collect non-live propositions. The Log is the ordered history. A
-rubric place is the attenuation a warrant carries.
+The ordered **Log** is existential memory
+([logics.md §2](logics.md#2-additional-logic-a-existential)): `true :% F` and
+`false :% F`. A place is not that Log
+([logics.md §3](logics.md#3-additional-logic-b-modal)). A rubric place holds
+the attenuation a warrant carries. A named place beside an anonymous `$r`
+is a keyword such as `:red`, `:preferences`, `:project`, or `:goals`.
 
 ### 3.3 Binding and substitution
 
@@ -310,7 +317,8 @@ A warrant may carry an answer that does not solve the place, until collapse:
 ```
 
 `{?id "s2"}` is not in `Sol` of that place in the world of §3.5. The warrant
-is still a warrant. Collapse of it is a constraint failure, `%fail`.
+is still a warrant. Collapse of it is a constraint failure,
+`%fail(?reason, ?explanation)`.
 
 ---
 
@@ -490,7 +498,7 @@ right of `++`:
 `++` does not enforce `Θ ⊆ Sol(R)`. It updates the addressed slot and drops
 ephemerality. That update is not plain `union`. Collapse does not retract
 the slot update. A type invariant that fails when collapse is demanded is
-`%fail` (§4.4).
+`%fail(?reason, ?explanation)` (§4.4).
 
 ### 6.4 Log assertion
 
@@ -507,10 +515,6 @@ swatch("s1", "red")
 because `true :%` is the default head (§2). Once written, `true :% F` is a
 log assertion, not an impulse. `F` persists in the ordered log after any
 triggering impulse evaporates at quiescence.
-
-The Log is also a modal place. `:log` holds those assertions as non-live
-propositions, and `:log :~ swatch("s1", "red")` reads one out without making
-the place live (§3.2).
 
 ### 6.5 Retraction
 
@@ -546,10 +550,11 @@ on answer sets.
 ## 7. Execution
 
 A run of RPL/n keeps warrants, an ordered log, and worlds of mandates.
-Rubric places and the Log both hold non-live propositions. Deltas arrive as
-impulses. `++` applies a delta to a warrant without collapsing it. `&` and
-`+` compose warrants under §5. Collapse is the step that turns a warrant
-into mandates. A failed collapse is `%fail`.
+A rubric place holds non-live propositions. The ordered log keeps
+`true :% F` and `false :% F`. Deltas arrive as impulses. `++` applies a
+delta to a warrant without collapsing it. `&` and `+` compose warrants
+under §5. Collapse is the step that turns a warrant into mandates. A failed
+collapse is `%fail(?reason, ?explanation)`.
 
 That is a model of cognition in the sense of [cognition.md](../cognition.md):
 the world is what is ground, the rubric place is what narrows it, and the
@@ -592,7 +597,8 @@ in the warrant.
 `SLOT-NAME` is the label of a warrant slot. Map-like `++` requires that
 label. A positional warrant updates by a positional delta aggregate.
 
-`COLLAPSE` is juxtaposition, `RT`. A failed collapse is `%fail`.
+`COLLAPSE` is juxtaposition, `RT`. A failed collapse is
+`%fail(?reason, ?explanation)`.
 
 ---
 

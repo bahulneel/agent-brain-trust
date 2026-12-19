@@ -6,7 +6,7 @@
 
 **Not provided.** Interpretive operators. A yes-or-no decision procedure. The general grammar of aggregate brackets, `d`, `++`, `&`, and `x` — those spellings are base [`rpl`](rpl.md). This layer states their meaning on warrants. A relation call is not an aggregate slot.
 
-Sentences stay **HEAD ARROW BODY ARROW TAIL**. Parentheses only where the reading needs them.
+Sentences stay **HEAD ARROW BODY ARROW TAIL**. Parentheses appear where the reading needs them. Inside a comma-body, parentheses are grammatically required around a modal clause (`~:` / `:~`).
 
 ---
 
@@ -33,11 +33,11 @@ Sentences stay **HEAD ARROW BODY ARROW TAIL**. Parentheses only where the readin
 
 ### rpln.2 — Mandate and rubric place
 
-**Law.** Claims compose a mandate: ground claims presented by a context, equivalently a fully ground rubric. Caveats compose a rubric, an attenuation of the open world. The rubric is a modal place. `A ~: B` stores caveat `A` in place `B`, non-live in base reality. Seed an anonymous place with `(true ~: $r)` or with a caveat, accumulate further caveats into that place, and hold the handle `$r`. A label or keyword is a known place. `B :~ A` reads a caveat out of a known place, or justifies the place when the caveat is known. A mandate passes a rubric when it meets every caveat in the place. Caveat order does not change scope. Order is provenance only. The ordered Log is the same kind of storage: `:log` holds non-live propositions, and a rubric place holds the attenuation a warrant carries.
+**Law.** Claims compose a mandate: ground claims presented by a context, equivalently a fully ground rubric. Caveats compose a rubric, an attenuation of the open world. The rubric is a modal place. `A ~: B` stores caveat `A` in place `B`, non-live in base reality. Seed an anonymous place with `(true ~: $r)` or with a caveat, accumulate further caveats into that place, and hold the handle `$r`. A label or keyword is a known place. `B :~ A` reads a caveat out of a known place, or justifies the place when the caveat is known. A mandate passes a rubric when it meets every caveat in the place. Caveat order does not change scope. Order is provenance only. The ordered Log stays in existential logic (`true :% F` / `false :% F`). A place is not that Log. A named place beside `$r` is a keyword such as `:red`, `:preferences`, `:project`, or `:goals`.
 
 **FOL reading.** Passing is every caveat in the place holding of the mandate.
 
-**Surface.** `(true ~: $r)`, `(swatch(?id, "red") ~: $r)`, `$r :~ swatch(?id, "red")`, `:log :~ swatch("s1", "red")`.
+**Surface.** `(true ~: $r)`, `(swatch(?id, "red") ~: $r)`, `$r :~ swatch(?id, "red")`, `:red :~ swatch(?id, "red")`.
 
 **Spec.** [rpln.md §3.1](../../docs/rpl/specification/rpln.md#31-claim-and-mandate), [rpln.md §3.2](../../docs/rpl/specification/rpln.md#32-caveat-and-rubric), [logics.md §3](../../docs/rpl/specification/logics.md#3-additional-logic-b-modal).
 
@@ -199,7 +199,7 @@ $r #{ {?id "s1"} }
 
 ### rpln.10 — Delta, log, standing constraint
 
-**Law.** A delta `ΔF` (`dF`) is an impulse `F %: false`, ephemeral, gone at quiescence. `++` applies a delta and drops that ephemerality. On a warrant, `++` is lazy. Vector-like update aligns slots by position. Map-like `drubric = ...` selects a labeled slot; a positional handle has no label. `true :% F` is a log assertion, the same log writing as `F`, and it persists after the triggering impulse is gone. The Log place `:log` holds those assertions as non-live propositions. `false :% F` asserts `¬F` in the ordered log. `A -: false` remains the standing constraint filter on `Θ`.
+**Law.** A delta `ΔF` (`dF`) is an impulse `F %: false`, ephemeral, gone at quiescence. `++` applies a delta and drops that ephemerality. On a warrant, `++` is lazy. Vector-like update aligns slots by position. Map-like `drubric = ...` selects a labeled slot; a positional handle has no label. `true :% F` is a log assertion, the same log writing as `F`, and it persists after the triggering impulse is gone. `false :% F` asserts `¬F` in the ordered log. `A -: false` remains the standing constraint filter on `Θ`.
 
 **FOL reading.** *Comment.* Impulse, log, and `-:` are [`existential`](existential.md) and [`rpl`](rpl.md). Places are [`modal`](modal.md). `++` is not `union`.
 
@@ -209,7 +209,6 @@ $r #{ {?id "s1"} }
 swatch("s3", "red") %: false
 true :% swatch("s1", "red")
 false :% swatch("s1", "red")
-:log :~ swatch("s1", "red")
 swatch(?id, "red"), swatch(?id, "blue") -: false
 <$r, ?t> ++ <$r2, ?t2>
 <rubric, answers> ++ drubric = $r2

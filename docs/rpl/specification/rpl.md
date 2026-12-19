@@ -249,7 +249,7 @@ Lexical scope follows the sentence. Inside a rule, **`$_`** and **`$_name`**
 are scoped to that rule. At the head of a standalone statement, they bind to
 the enclosing **`#`** / **`--`** lexical block
 ([rpl-source.3](../../rpl/layer/source/rpl.md), §17.5). A delta binds a
-lexical SSA variable (§5.8).
+lexical SSA variable to the delta fact (§5.8).
 
 Lvars are introduced before **async vars** (`$x`, §13), **SSA variables**,
 and **in-place patterns** (`~ PATTERN`, §6).
@@ -546,9 +546,14 @@ are **left-associative** as well. **`A & B & C`** is **`(A & B) & C`**.
 **`++`** is one operator, the two plus signs with no space between them.
 **`?a + + ?b`** is not **`++`**.
 
-**`++` and inline `=`** — In **`A ++ dname = expr`** the **`=`** is the delta
-binding inside the right operand (§5.8), not comparison. The application
-consumes that binding. **`?next = A ++ dname = expr`** is
+**`++` and the bound SSA variable** — **`A ++ $_dname`** consumes the SSA
+variable bound to the delta fact (§5.8). An aggregate of those variables,
+**`A ++ <$_dwidth, $_dheight>`**, is the vector-like form.
+
+**`++` and inline `=`** — The convenience form **`A ++ dname = expr`** is
+distinct from **`A ++ $_dname`**. In **`A ++ dname = expr`** the **`=`** is
+the delta binding inside the right operand (§5.8), not comparison. The
+application consumes that binding. **`?next = A ++ dname = expr`** is
 **`?next = (A ++ dname = expr)`**. Comparing the updated aggregate with a
 value that must not be read as the binding takes parentheses:
 **`(A ++ dname) = expr`**.
@@ -643,29 +648,32 @@ stay **`label(?…)`** (§3, §9).
 A **delta** is an **impulse**, not a trace. The prefix **`d`** (glyph **`Δ`**)
 marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
 ([logics.md §1.1.1](logics.md)) to **`true :% F %: false`**. Forming a delta
-redirects that head to a lexically scoped SSA variable (§3):
+binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
 ```
 $_dwidth :% F %: false
 ```
 
-which expands to **`true :% $_dwidth :% F %: false`**. **`F`** is the fact the
-event concerns. The impulse is traced as an event and is **non-persistent**:
-it evaporates from active state at quiescence. A delta is not Eventually
-(`F %: true`).
+which expands to **`true :% $_dwidth :% F %: false`**. **`F`** is the delta
+fact, for example **`(dwidth = 3)`**. The impulse is traced as an event and is
+**non-persistent**: it evaporates from active state at quiescence. A delta is
+not Eventually (`F %: true`).
 
-**`++`** (glyph **`⊕`**) applies that delta and yields the updated value.
-**`++`** is not **`union`** (§5.3). ∪ is not a spelling of **`union`** or of
-**`++`**.
+**`++`** (glyph **`⊕`**) consumes that bound SSA delta variable and yields the
+updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of
+**`union`** or of **`++`**.
 
 ```rpl
-counted(?n, ?next) :- ?n = 3, $_dcount :% ?n %: false, ?next = ?n ++ dcount, dcount = 4
+counted(?n, ?next) :-
+  ?n = 3,
+  $_dcount :% (dcount = 4) %: false,
+  ?next = ?n ++ $_dcount
 ```
 
-The glyph form of the same application is **`?n ⊕ Δcount`**. When the left
+The glyph form of the same application is **`?n ⊕ $_dcount`**. When the left
 operand is **not** an aggregate, the result is the update itself.
-**`?n ++ dcount`** with **`dcount = 4`** yields **`4`**. There are no slots,
-and there is no invariant left for later.
+**`?n ++ $_dcount`**, with **`$_dcount`** bound to **`(dcount = 4)`**, yields
+**`4`**. There are no slots, and there is no invariant left for later.
 
 **Prefix.** **`d`** or **`Δ`** is glued to the following name and means the
 delta of that name: **`dwidth`** and **`Δwidth`** are the delta of **`width`**.
@@ -674,13 +682,17 @@ ASCII adds one leading **`d`**. The delta of a label **`done`** is **`ddone`**
 always that prefix plus the remaining name, so **`done`** there is the delta of
 **`one`**. Prefer **`Δ`** when a label begins with **`d`**.
 
-**Delta position** is the right operand of **`++`**, a slot of an aggregate in
-that position, and a clause **`d`** NAME **`=`** operand. The prefix wins over
-`NAME` only there. Elsewhere the token is a name: **`duration(...)`** is the
-label **`duration`**. A clause written **`dwidth = 3`** binds the delta of
-**`width`**. The same clause shape reads **`duration = 3`** as the delta of
-**`uration`**; parenthesise a symbol that must stay a symbol,
-**`(duration) = 3`**.
+**Delta position** is a clause **`d`** NAME **`=`** operand, the convenience
+right operand of **`++`** written as **`DELTA-NAME`** or
+**`DELTA-NAME '=' OPERAND`**, and a slot of an aggregate in that convenience
+position. The prefix wins over `NAME` only there. Elsewhere the token is a
+name: **`duration(...)`** is the label **`duration`**. A clause written
+**`dwidth = 3`** is the delta fact of **`width`**. The same clause shape reads
+**`duration = 3`** as the delta of **`uration`**; parenthesise a symbol that
+must stay a symbol, **`(duration) = 3`**.
+
+A bound SSA delta variable is not itself a **`DELTA-NAME`**. **`++`** consumes
+**`$_dwidth`** after that variable has been bound to the delta fact.
 
 **On aggregates, `++` is lazy.** It updates the slot or slots and does not
 re-solve a type’s invariants at the application. **Collapse** is the later
@@ -692,46 +704,52 @@ Collapse does not retract the slot update. A failed collapse — the demanded
 scalar is not valid, or a type invariant fails at collapse — is a constraint
 failure and is reported as **`%fail(?reason, ?explanation)`** (§15.7, §18.6).
 
-**Vector-like.** An aggregate on the right updates by position. A prefixed name
-contributes the update bound to that delta. Any other element is the update
-value.
+**Vector-like.** An aggregate on the right updates by position. A bound SSA
+delta variable contributes the update bound to that delta. Any other element
+is the update value.
 
 ```rpl
 resized(?box, ?next) :-
   ?box = <width, height>,
-  $_dwidth :% ?box %: false,
-  $_dheight :% ?box %: false,
-  dwidth = 3,
-  dheight = 4,
-  ?next = ?box ++ <dwidth, dheight>
+  $_dwidth :% (dwidth = 3) %: false,
+  $_dheight :% (dheight = 4) %: false,
+  ?next = ?box ++ <$_dwidth, $_dheight>
 ```
 
 The positional form **`?box ++ <3, 4>`** is the same update with the values
 written in the aggregate.
 
 The two aggregates must have the same length. Where both sides are labeled, the
-right-hand label (the name under the prefix, when the component is a delta)
-must be the left-hand label in that position. A length mismatch or a label
-mismatch is **ill-formed**.
+right-hand label (the name under the prefix of the bound delta, when the
+component is an SSA delta variable) must be the left-hand label in that
+position. A length mismatch or a label mismatch is **ill-formed**.
 
 **Map-like.** A single named delta updates one slot. Other slots stay as they
-are, including slots with no value yet (partial knowledge). The inline binding
-is the statement form **`dname = expr`** used as the right operand, so the
-delta need not have been bound earlier. The name under the prefix selects the
-labeled slot.
+are, including slots with no value yet (partial knowledge). The bound form
+binds the SSA variable to the delta fact, then **`++`** consumes that
+variable. The name under the prefix of that delta selects the labeled slot.
 
 ```rpl
 widened(?box, ?next) :-
   ?box = <width, height>,
-  $_dwidth :% ?box %: false,
-  ?next = ?box ++ dwidth,
-  dwidth = 3
+  $_dwidth :% (dwidth = 3) %: false,
+  ?next = ?box ++ $_dwidth
 
 stepped(?box, ?step, ?next) :-
   ?box = <width, height>,
-  $_dwidth :% ?box %: false,
-  ?next = ?box ++ dwidth,
-  dwidth = ?step
+  $_dwidth :% (dwidth = ?step) %: false,
+  ?next = ?box ++ $_dwidth
+```
+
+**Convenience form.** **`A ++ dname = expr`** binds and applies the delta in
+one right operand, without writing the SSA variable in the sentence. That form
+is distinct from the bound SSA form above: **`++`** still yields the updated
+value, and the **`=`** is the delta binding (§5.6), not comparison.
+
+```rpl
+widened-inline(?box, ?next) :-
+  ?box = <width, height>,
+  ?next = ?box ++ dwidth = 3
 ```
 
 A name that labels no slot is **ill-formed**. **`++`** does not add a slot.
@@ -746,9 +764,8 @@ in the tail:
 ```rpl
 measured(?box, ?next) :-
   ?box = <width, height>,
-  $_dwidth :% ?box %: false,
-  ?next = ?box ++ dwidth,
-  dwidth = 1
+  $_dwidth :% (dwidth = 1) %: false,
+  ?next = ?box ++ $_dwidth
   -: ?next ~ <?w, _>, ?w = 1
 ```
 
@@ -1372,13 +1389,13 @@ A **log** is a store that contains only traces. The Log of §12.3 is that
 store. **To log** a sentence is to write its trace.
 
 A delta is an impulse, not a trace (§5.8, [logics.md §2](logics.md)). Forming
-the delta binds the lexical SSA variable in
+the delta binds the lexical SSA variable to the delta fact **`F`** in
 **`$_dwidth :% F %: false`**, which expands to
 **`true :% $_dwidth :% F %: false`**. That impulse is logged as an event and
-evaporates from active state at quiescence. **`++`** applies the delta and
-yields the updated value. When a constraint on that value becomes fully
-ground, the constraint is a trace (§12.2) and is logged under §12.3. An
-unapplied delta stays that SSA impulse.
+evaporates from active state at quiescence. **`++`** consumes that bound SSA
+delta variable and yields the updated value. When a constraint on that value
+becomes fully ground, the constraint is a trace (§12.2) and is logged under
+§12.3. An unapplied delta stays that SSA impulse.
 
 ---
 
@@ -2241,6 +2258,8 @@ OPERAND         = RELATION | TOOL | VAR | LITERAL | COLLECTION | AGGREGATE
                 | '(' OPERAND ')'
 -- '|' OPERAND '|' is cardinality (§5.2), including |#?x|.
 -- TOOL is an OPERAND so LVAR '=' ASYNC-ATOM fits VAR '=' OPERAND.
+-- SSA-VAR is a VAR, hence an OPERAND and an AGG-SLOT, including as the
+-- right operand of ++ after that variable is bound to a delta fact (§5.8).
 
 VAR             = LVAR | ASYNC-VAR | SSA-VAR | WILDCARD | UNKNOWN | '~' PATTERN
 UNKNOWN         = '?' '_' | '?' '_' NAME
@@ -2268,8 +2287,10 @@ AGG-SLOT        = ELEMENT
 
 DELTA-NAME      = 'd' NAME
 -- Glyph Δ NAME is the same prefix (§5.8). The prefix wins over NAME only in
--- delta position: the right operand of ++, a slot of an aggregate there, and
--- the DELTA-NAME '=' OPERAND clause above.
+-- delta position: a convenience right operand of ++ written as DELTA-NAME or
+-- DELTA-NAME '=' OPERAND, a slot of an aggregate in that convenience
+-- position, and the DELTA-NAME '=' OPERAND clause above.
+-- The bound form of ++ takes an SSA-VAR that was bound to the delta fact.
 
 LIST            = '[' LIST-EXPR ']'
 LIST-EXPR       = ELEMENT [ ELEMENT ]*
@@ -2358,9 +2379,11 @@ form is `%fail(?reason, ?explanation)` (§15.7).
 **Retraction sugar** — `¬A` is sugar for `A -: false` (§12.4).
 
 **Aggregates, deltas, combinator, cross product** — `AGGREGATE` is the value
-form of §4.1. **`++`** (glyph `⊕`) applies a `DELTA-NAME` or an aggregate of
-updates (§5.8) and yields the updated value. A delta binds the SSA variable
-**`$_`** NAME in **`$_dwidth :% F %: false`**. In **`A ++ DELTA-NAME = OPERAND`** the **`=`** belongs to that
+form of §4.1. **`++`** (glyph `⊕`) consumes a bound `SSA-VAR`, or in the
+convenience form a `DELTA-NAME`, `DELTA-NAME '=' OPERAND`, or an aggregate of
+updates (§5.8), and yields the updated value. A delta binds the SSA variable
+**`$_`** NAME to the delta fact **`F`** in **`$_dwidth :% F %: false`**. In
+**`A ++ DELTA-NAME = OPERAND`** the **`=`** belongs to that
 right operand. **`&`** between operands is the infix combinator (glyph `·`,
 §5.9), not `SPLICE` and not rest **`& VAR`** inside `LIST-EXPR`, `SET-EXPR`, or
 `MAP-EXPR`. **`x`** (glyph `×`) is cross product (§5.3). Precedence and

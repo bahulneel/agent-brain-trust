@@ -26,7 +26,12 @@ that what would otherwise be a gap has a definite meaning—avoiding three
 interpretations for every sentence.
 
 Examples: **`:- expr -:`** is a conceptual reading of **`expr -: true`** under §1.1.1; **`:% A`** →
-**`true :% A`**.
+**`true :% A`**. A bare impulse **`F %: false`** expands to
+**`true :% F %: false`**: the head is immediately true, and the false tail
+makes the impulse non-persistent. Forming a delta redirects that head to a
+lexically scoped SSA variable ([rpl.md §3](rpl.md#3-variables),
+[rpl.md §5.8](rpl.md#58-deltas)): **`$_dwidth :% F %: false`** expands to
+**`true :% $_dwidth :% F %: false`**.
 
 ### 1.2 Fact vs. Proof
 
@@ -58,8 +63,11 @@ In the base logic, these two are balanced. But at scale, managing these independ
 
 This logic governs **materialization and synchronization** of expressions. It introduces explicit lifecycle operators: **`:%`** (Head) and **`%:`** (Tail).
 
-**Assertion.** The **Log** is **assertion**: recording in the log is asserting what
-occurred. **`:%`** on the head side materialises that assertion ([§2.1](#21-the-four-operational-modes)).
+**Assertion.** The **Log** is the store of traces. Nothing is a log unless it
+contains only traces. **To log** a sentence is to write its trace; that is the
+same act as tracing it. **`:%`** on the head side materialises that assertion
+([§2.1](#21-the-four-operational-modes)). An impulse is traced as an event and
+is non-persistent.
 
 **Canonical log entries.** A [canonical trace entry in the Log](rpl.md#123-trace-format)
 (`op SEP meta SEP sentence`) is **`op ^ meta :% sentence`** in existential logic,
@@ -77,27 +85,35 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 | Mode         | Syntax                          | Concept              | Description                                                |
 |--------------|---------------------------------|----------------------|------------------------------------------------------------|
 | The Log      | `true :% A` / `false :% A`      | Assertion            | Permanent history—assertion or retraction in the Log       |
-| The Impulse  | `A %: false`                    | Transient Trigger    | Immediate—lasts until the next quiescence                  |
+| The Impulse  | `A %: false`                    | Transient Trigger    | Traced as an event; evaporates from active state at quiescence |
 | Consistency  | `true %: A`                     | Structural Invariant | Hard constraint—logic is invalid if it contradicts A       |
 | Eventually   | `A %: true`                     | Liveness Promise     | Pending—obligation until A is met                          |
 
-### 2.2 Analogy: The Lifecycle of the Swan
+### 2.2 Trace, impulse, and delta
 
-- **The Log** (`:% BlackSwan`, i.e. `true :% BlackSwan`):  
-  Grounded assertion. We found a black swan—it’s part of permanent history.
+- **The Log** (`true :% theme(:dark)`): the trace is written. The theme
+  assertion stays in the trace log.
 
-- **The Impulse** (`BlackSwan %: false`):  
-  Momentary sighting. Immediate effect; not necessarily a permanent law.
+- **The Impulse** (`true :% theme(:dark) %: false`): the impulse is traced as
+  an event. It evaporates from active state at the next quiescence.
 
-- **Consistency** (`true %: BlackSwan`):  
-  Invariant. It's a law that black swans must exist; absence is an error.
+- **The delta** (`$_dtheme :% theme(:dark) %: false`): a delta is that impulse
+  with the head redirected to the lexical SSA variable **`$_dtheme`**. It
+  expands to **`true :% $_dtheme :% theme(:dark) %: false`**. **`++`** applies
+  the delta and yields the updated value.
 
-- **Eventually** (`BlackSwan %: true`):  
-  Search. Pending until a black swan is found.
+- **Consistency** (`true %: theme(:dark)`): the theme must hold.
+
+- **Eventually** (`theme(:dark) %: true`): pending until the theme holds.
 
 ### 2.3 Reasoning: The Self-Cleaning Trace
 
-The **Impulse** is the key innovation. Using `A %: false` for intermediates (flags, steps) allows high-intensity reasoning without polluting the permanent log. Assuming `true` on an omitted side ([§1.1.1](#111-implicit-true)) gives **persistence**, while an impulse uses a **false tail** (`… %: false`) and is ephemeral—gone at quiescence. When the system reaches "Satisfactory Quiescence," impulses evaporate, keeping history a clear record of results rather than process clutter.
+The **Impulse** is the key innovation. Using `A %: false` for intermediates
+(flags, steps) records the event and keeps it out of active state after
+quiescence. Assuming `true` on an omitted side ([§1.1.1](#111-implicit-true))
+gives **persistence** for a bare assertion. An impulse uses a **false tail**
+(`… %: false`): it is traced, and it evaporates from active state at
+quiescence. A delta is that impulse with an SSA head (§1.1.1).
 
 ---
 
@@ -266,7 +282,7 @@ Reading this form in order:
 - **`#&[& ?reader]`** **splices** that gathered collection in at the assertion
   site ([rpl.md §5.7](rpl.md#57-expansion-and-collection-splice)).
 
-- **`:%`** records the spliced readers in the **Log** ([§2.1](#21-the-four-operational-modes)):
+- **`:%`** logs the spliced readers in the trace Log ([§2.1](#21-the-four-operational-modes)):
   a permanent assertion of what was materialised for this run.
 
 The relation **`rel(?a, ?b)`** is neutral illustration only; any head-compatible
@@ -311,7 +327,7 @@ The same two readings as §3:
 With existential anchors, precise assertions arise:
 
 - `true %: (theme(:dark) ~: :preferences)` — the stored theme is a structural invariant of **`:preferences`**.
-- `(:project :~ deadline(:friday)) %: false` — an impulse that reads the deadline out of **`:project`**.
+- `true :% (:project :~ deadline(:friday)) %: false` — an impulse that reads the deadline out of **`:project`**. The impulse is traced and evaporates from active state at quiescence.
 
 ### 5.3 Interpretive with existential and modal
 

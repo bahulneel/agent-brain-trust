@@ -215,7 +215,7 @@ pairing($id)              -- $id is produced by this relation
 ?answer = $ask("How are you?")
 ```
 
-**Not.** `$` is not a second sort of lvar; it is deduced (and may be async).
+**Not.** `$name` is not a second sort of lvar; it is deduced (and may be async). `$_` and `$_name` are SSA variables, not async vars (rpl.16).
 
 ---
 
@@ -345,23 +345,23 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ---
 
-### rpl.14 — A delta is an ephemeral impulse until `++`
+### rpl.14 — A delta is an SSA impulse; `++` yields the updated value
 
-**Law.** Prefix `d` / `Δ` denotes a delta: an event encoded as the impulse `F %: false`, ephemeral by default. `++` / `⊕` applies that delta and drops the ephemerality. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. The impulse is not the trace. An aggregate type’s own laws are not this rule.
+**Law.** Prefix `d` / `Δ` denotes a delta. A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta redirects that head to a lexically scoped SSA variable: `$_dwidth :% F %: false`, expanding to `true :% $_dwidth :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` applies that delta and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
 
 **FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
 
-**Surface.** `dwidth`, `Δwidth`, `<width, height> ++ <dwidth, dheight>`, `<width, height> ++ dwidth = 3`, `?box ⊕ Δwidth = 3`.
+**Surface.** `dwidth`, `Δwidth`, `$_dwidth :% F %: false`, `<width, height> ++ <dwidth, dheight>`, `<width, height> ++ dwidth = 3`, `?box ⊕ Δwidth = 3`.
 
-**Spec.** [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [logics.md §1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
 
 **Example.**
 
 ```rpl
-measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1 -: ?box ~ <?w, _>, ?w = 1
+measured(?box, ?next) :- ?box = <width, height>, $_dwidth :% ?box %: false, ?next = ?box ++ dwidth, dwidth = 1 -: ?next ~ <?w, _>, ?w = 1
 ```
 
-**Not.** `++` is not `union`, and it does not log the impulse. An unapplied delta evaporates at quiescence. Warrant and any other aggregate type state their invariants elsewhere.
+**Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. Warrant and any other aggregate type state their invariants elsewhere.
 
 ---
 
@@ -382,3 +382,23 @@ hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title
 ```
 
 **Not.** `nil` is not an unknown. `?_` does not propagate into a derived or outer head. `:scope` is not the hygiene key for an unknown. Conflicting `:given` values do not union.
+
+---
+
+### rpl.16 — `$_` and `$_name` are lexical SSA variables
+
+**Law.** `$_` is an anonymous SSA variable and `$_name` is a named SSA variable. Each is bound once and never mutated in place. Inside a rule, the variable is scoped to that rule. At the head of a standalone statement, it binds to the enclosing `#` / `--` lexical block ([`rpl-source.3`](source/rpl.md)). A delta binds such a variable (rpl.14).
+
+**FOL reading.** *Comment.* SSA is a binding discipline, not a new connective.
+
+**Surface.** `$_`, `$_dwidth`, `$_dwidth :% theme(:dark) %: false`.
+
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §17.5](../../docs/rpl/specification/rpl.md#175-scope-and---).
+
+**Example.**
+
+```rpl
+widened(?box, ?next) :- ?box = <width, height>, $_dwidth :% ?box %: false, ?next = ?box ++ dwidth, dwidth = 3
+```
+
+**Not.** `$_dwidth` is not the async var `$dwidth`. A second binding of the same SSA variable in the same scope is ill-formed.

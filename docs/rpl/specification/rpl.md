@@ -76,8 +76,11 @@ UNKNOWN   = '?' '_' | '?' '_' NAME
 1. **`?_`** immediately followed by a `NAME` is a **named unknown** (`?_call`).
 2. **`?_`** not followed by a `NAME` is an **anonymous unknown**.
 3. **`?`** immediately followed by a `NAME` is an ordinary lvar (`?call`).
-4. **`_`** immediately followed by a `NAME` is a **named wildcard** (`_call`).
-5. **`_`** alone is the **anonymous wildcard**.
+4. **`$_`** immediately followed by a `NAME` is a **named SSA variable** (`$_dwidth`).
+5. **`$_`** not followed by a `NAME` is an **anonymous SSA variable**.
+6. **`$`** immediately followed by a `NAME` is an async var (`$width`), or a tool when `(` follows.
+7. **`_`** immediately followed by a `NAME` is a **named wildcard** (`_call`).
+8. **`_`** alone is the **anonymous wildcard**.
 
 **`?_call`** is one token. It is not the lvar **`?`** beside **`_call`**, and it
 is not **`?_`** beside the name **`call`**. **`?call`** is an lvar. **`_call`**
@@ -236,8 +239,20 @@ declared relation name). An lvar **must not** appear in callee position:
 To abstract over an inner goal, bind an **argument** lvar to the subexpression
 (as above), or use a named relation and implication.
 
-Lvars are introduced before **async vars** (`$x`, §13) and **in-place patterns**
-(`~ PATTERN`, §6).
+**SSA variables `$_` and `$_name`.** An SSA variable is bound once and is
+never mutated in place. **`$_`** is anonymous. **`$_name`** is named.
+**`$_dwidth`** is one token. It is not the async var **`$`** beside
+**`_dwidth`**. SSA guards against imperative drift: a second binding of the
+same SSA variable in the same scope is ill-formed.
+
+Lexical scope follows the sentence. Inside a rule, **`$_`** and **`$_name`**
+are scoped to that rule. At the head of a standalone statement, they bind to
+the enclosing **`#`** / **`--`** lexical block
+([rpl-source.3](../../rpl/layer/source/rpl.md), §17.5). A delta binds a
+lexical SSA variable (§5.8).
+
+Lvars are introduced before **async vars** (`$x`, §13), **SSA variables**,
+and **in-place patterns** (`~ PATTERN`, §6).
 
 **Inferred (`?`) and deduced (`$`)** — An **`?x`** occurrence is **inferred**: it
 must be **bound from existing facts** before the surrounding relation can be read
@@ -625,24 +640,32 @@ stay **`label(?…)`** (§3, §9).
 
 ### 5.8 Deltas
 
-A **delta** is an event. The prefix **`d`** (glyph **`Δ`**) marks one. It is
-encoded as an **Impulse** **`F %: false`** ([logics.md §2](logics.md)): **`F`**
-is the fact the event concerns, the tail is **`false`**, and the impulse is
-**ephemeral by default**. It lasts until quiescence. It is not a Log entry
-(`:%`) and it is not Eventually (`F %: true`).
-
-**`++`** (glyph **`⊕`**) applies a delta and **drops that ephemerality**. The
-impulse is consumed. The updated value remains as ordinary data. **`++`** is
-not **`union`** (§5.3). ∪ is not a spelling of **`union`** or of **`++`**.
+A **delta** is an **impulse**, not a trace. The prefix **`d`** (glyph **`Δ`**)
+marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
+([logics.md §1.1.1](logics.md)) to **`true :% F %: false`**. Forming a delta
+redirects that head to a lexically scoped SSA variable (§3):
 
 ```
-?count ++ dcount = 4            -- ASCII; ?count is not an aggregate
-?count ⊕ Δcount = 4             -- same application, glyphs
+$_dwidth :% F %: false
 ```
 
-When the left operand is **not** an aggregate, the result is the update itself.
-`?count ++ dcount = 4` is `4`. There are no slots, and there is no invariant
-left for later.
+which expands to **`true :% $_dwidth :% F %: false`**. **`F`** is the fact the
+event concerns. The impulse is traced as an event and is **non-persistent**:
+it evaporates from active state at quiescence. A delta is not Eventually
+(`F %: true`).
+
+**`++`** (glyph **`⊕`**) applies that delta and yields the updated value.
+**`++`** is not **`union`** (§5.3). ∪ is not a spelling of **`union`** or of
+**`++`**.
+
+```rpl
+counted(?n, ?next) :- ?n = 3, $_dcount :% ?n %: false, ?next = ?n ++ dcount, dcount = 4
+```
+
+The glyph form of the same application is **`?n ⊕ Δcount`**. When the left
+operand is **not** an aggregate, the result is the update itself.
+**`?n ++ dcount`** with **`dcount = 4`** yields **`4`**. There are no slots,
+and there is no invariant left for later.
 
 **Prefix.** **`d`** or **`Δ`** is glued to the following name and means the
 delta of that name: **`dwidth`** and **`Δwidth`** are the delta of **`width`**.
@@ -673,10 +696,18 @@ failure and is reported as **`%fail(?reason, ?explanation)`** (§15.7, §18.6).
 contributes the update bound to that delta. Any other element is the update
 value.
 
+```rpl
+resized(?box, ?next) :-
+  ?box = <width, height>,
+  $_dwidth :% ?box %: false,
+  $_dheight :% ?box %: false,
+  dwidth = 3,
+  dheight = 4,
+  ?next = ?box ++ <dwidth, dheight>
 ```
-dwidth = 3, dheight = 4, <width, height> ++ <dwidth, dheight>
-<width, height> ++ <3, 4>
-```
+
+The positional form **`?box ++ <3, 4>`** is the same update with the values
+written in the aggregate.
 
 The two aggregates must have the same length. Where both sides are labeled, the
 right-hand label (the name under the prefix, when the component is a delta)
@@ -689,9 +720,18 @@ is the statement form **`dname = expr`** used as the right operand, so the
 delta need not have been bound earlier. The name under the prefix selects the
 labeled slot.
 
-```
-<width, height> ++ dwidth = 3
-<width, height> ++ dwidth = ?step
+```rpl
+widened(?box, ?next) :-
+  ?box = <width, height>,
+  $_dwidth :% ?box %: false,
+  ?next = ?box ++ dwidth,
+  dwidth = 3
+
+stepped(?box, ?step, ?next) :-
+  ?box = <width, height>,
+  $_dwidth :% ?box %: false,
+  ?next = ?box ++ dwidth,
+  dwidth = ?step
 ```
 
 A name that labels no slot is **ill-formed**. **`++`** does not add a slot.
@@ -704,15 +744,19 @@ application may sit in the body, and a match on the updated aggregate may sit
 in the tail:
 
 ```rpl
-measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1 -: ?box ~ <?w, _>, ?w = 1
+measured(?box, ?next) :-
+  ?box = <width, height>,
+  $_dwidth :% ?box %: false,
+  ?next = ?box ++ dwidth,
+  dwidth = 1
+  -: ?next ~ <?w, _>, ?w = 1
 ```
 
-`,` binds tighter than `:-` and `-:` (§5.6), so this is
-**`(measured(?box) :- ?box = <width, height>, ?box ++ dwidth = 1) -: (?box ~ <?w, _>, ?w = 1)`**.
-The tail match collapses **`?box`**. `?w` is the updated first slot.
+`,` binds tighter than `:-` and `-:` (§5.6). The tail match collapses
+**`?next`**. `?w` is the updated first slot.
 
-An unapplied delta stays the impulse **`F %: false`** and is not a trace
-(§12.6).
+An unapplied delta stays the SSA impulse **`$_dwidth :% F %: false`**. That
+impulse is traced and evaporates from active state at quiescence (§12.6).
 
 ### 5.9 Infix combinator
 
@@ -1244,9 +1288,10 @@ To relate trace keys to lvars (e.g. `?g` / `?d`), bind the map and match it (§6
 editing-goal(?g) ^^ ?b, ?b ~ {g ?g, d ?d} -: true
 ```
 
-The **Log** is the ordered **history of state** (**memory**). Ordering in the
-trace log is **significant** — each trace holds from introduction onward; later
-traces build on earlier ones.
+The **Log** is the ordered **history of state** (**memory**). It is a store
+that contains only traces. Ordering in that trace log is **significant** —
+each trace holds from introduction onward; later traces build on earlier ones.
+**To log** a sentence is to write its trace.
 
 **Canonical trace / log entry:**
 
@@ -1284,17 +1329,20 @@ editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: false
 **`{?g "publish", ?d "draft-0"}`**. A **`^ {…}`** metadata map still requires
 literal keys.
 
-`¬A` is sugar for `A -: false` (`¬A` ≡ `A -: false`). A robot moving from the
-hall to the kitchen is an event; the previous location is retracted:
+`¬A` is sugar for `A -: false` (`¬A` ≡ `A -: false`). A change of location is
+an impulse; the previous location is retracted:
 
-```
-move(:robot, :kitchen) %: false
-¬at(:robot, :hall)
-at(:robot, :kitchen)
+```rpl
+relocated(?who, ?to) :-
+  at(?who, ?from),
+  true :% move(?who, ?to) %: false,
+  ¬at(?who, ?from),
+  at(?who, ?to)
 ```
 
-`move(:robot, :kitchen) %: false` is the impulse (evaporates at quiescence) and
-`¬at(:robot, :hall)` is the retraction.
+**`true :% move(?who, ?to) %: false`** is the impulse. It is traced as an
+event and evaporates from active state at quiescence. **`¬at(?who, ?from)`**
+is the retraction.
 
 `¬` is explicit negation: a stated retraction, recorded in the trace log. `not`
 (§5.5) is negation by absence (failure to prove).
@@ -1320,12 +1368,17 @@ domain of an unknown.
 
 ### 12.6 Deltas and the trace
 
-A delta is the impulse **`F %: false`** (§5.8, [logics.md §2](logics.md)). That
-impulse is ephemeral: it is not a canonical log entry (§12.3) and it evaporates
-at quiescence. **`++`** drops the ephemerality by applying the update. What
-remains is the updated value, not the impulse. When a constraint on that value
-becomes fully ground, the constraint is a trace (§12.2) and logs under §12.3.
-A delta that is never applied stays an impulse and does not become a trace.
+A **log** is a store that contains only traces. The Log of §12.3 is that
+store. **To log** a sentence is to write its trace.
+
+A delta is an impulse, not a trace (§5.8, [logics.md §2](logics.md)). Forming
+the delta binds the lexical SSA variable in
+**`$_dwidth :% F %: false`**, which expands to
+**`true :% $_dwidth :% F %: false`**. That impulse is logged as an event and
+evaporates from active state at quiescence. **`++`** applies the delta and
+yields the updated value. When a constraint on that value becomes fully
+ground, the constraint is a trace (§12.2) and is logged under §12.3. An
+unapplied delta stays that SSA impulse.
 
 ---
 
@@ -1344,6 +1397,8 @@ $tool(...)   -- async tool call: result arrives asynchronously
 
 **`$name`** without parentheses is a bare avar. **`$name(...)`** invokes a **tool**
 (§14). Both share `$` and the same lifecycle; `(...)` disambiguates.
+**`$_`** and **`$_name`** are SSA variables (§3), not avars. Longest match
+reads **`$_name`** before **`$name`**.
 
 Prose emphasis `__word__` desugars to `$word` when the agent decides the value
 must be collected externally (§17.2).
@@ -1390,7 +1445,7 @@ Bare avar:
 $answer ^ ~ {:result "I'm fine, thanks"} -: true
 ```
 
-Values are ground; no free variables. Traces are the **message log** for async
+Values are ground; no free variables. Those traces are the trace log for async
 history; retract with `-: false` (§12.4).
 
 **Relational abstraction** — match tool results with **lvars** in metadata, not
@@ -1903,11 +1958,19 @@ parents.
 
 ### 17.5 Scope and `--`
 
-Heading **level** sets scope. `--` returns to the **parent** scope mid-document.
-This authoring scope is not a **graph** (§12.5) and not **`:scope`** (§11).
+Heading **level** sets scope. A heading opens its own lexical block.
+**`--`** returns to the **parent** scope only when that return is needed, and
+it does not start a new heading. Do not write **`--`** immediately followed by
+a heading: the heading already opens scope. This authoring scope is not a
+**graph** (§12.5) and not **`:scope`** (§11).
+
+A standalone **`$_`** or **`$_name`** binds to the enclosing **`#`** /
+**`--`** lexical block (§3).
 
 ```markdown
 # Scope 1
+
+$_theme :% theme(:dark) %: false
 
 ## Scope 1.1
 
@@ -1919,6 +1982,10 @@ Content here is at scope 1.
 
 ## Scope 1.3
 ```
+
+**`$_theme`** above is scoped to **`# Scope 1`**. The **`--`** returns the
+following content to that parent scope. **`## Scope 1.3`** opens its own
+scope; a **`--`** immediately before it would be redundant.
 
 ### 17.6 Naming Conventions
 
@@ -2175,11 +2242,14 @@ OPERAND         = RELATION | TOOL | VAR | LITERAL | COLLECTION | AGGREGATE
 -- '|' OPERAND '|' is cardinality (§5.2), including |#?x|.
 -- TOOL is an OPERAND so LVAR '=' ASYNC-ATOM fits VAR '=' OPERAND.
 
-VAR             = LVAR | ASYNC-VAR | WILDCARD | UNKNOWN | '~' PATTERN
+VAR             = LVAR | ASYNC-VAR | SSA-VAR | WILDCARD | UNKNOWN | '~' PATTERN
 UNKNOWN         = '?' '_' | '?' '_' NAME
 WILDCARD        = '_' NAME
+SSA-VAR         = '$' '_' | '$' '_' NAME
 -- UNKNOWN is recognised before LVAR, and WILDCARD before a bare '_'.
 -- '?_' NAME is one named unknown. '?_' alone is an anonymous unknown.
+-- '$_' NAME is one named SSA variable. '$_' alone is an anonymous SSA variable.
+-- SSA-VAR is recognised before ASYNC-VAR.
 -- '_' NAME is a named wildcard. '_' alone is the anonymous wildcard (LVAR).
 PATTERN         = MAP | LIST | SET | AGGREGATE | STRING | REGEX
 
@@ -2249,6 +2319,7 @@ REGEX-BODY      = [^/]+
 
 LVAR            = '?' NAME | '_'
 ASYNC-VAR       = '$' NAME
+-- '$' '_' is SSA-VAR, not ASYNC-VAR.
 NAME            = [a-z] [ a-z0-9\- ]*
 
 LABEL           = NAME | NS '#' NAME
@@ -2288,7 +2359,8 @@ form is `%fail(?reason, ?explanation)` (§15.7).
 
 **Aggregates, deltas, combinator, cross product** — `AGGREGATE` is the value
 form of §4.1. **`++`** (glyph `⊕`) applies a `DELTA-NAME` or an aggregate of
-updates (§5.8). In **`A ++ DELTA-NAME = OPERAND`** the **`=`** belongs to that
+updates (§5.8) and yields the updated value. A delta binds the SSA variable
+**`$_`** NAME in **`$_dwidth :% F %: false`**. In **`A ++ DELTA-NAME = OPERAND`** the **`=`** belongs to that
 right operand. **`&`** between operands is the infix combinator (glyph `·`,
 §5.9), not `SPLICE` and not rest **`& VAR`** inside `LIST-EXPR`, `SET-EXPR`, or
 `MAP-EXPR`. **`x`** (glyph `×`) is cross product (§5.3). Precedence and
@@ -2298,7 +2370,8 @@ associativity are §5.6. Infix **`OPERAND ~ PATTERN`** is the same reading as
 **Wildcards and unknowns** — **`_`** and **`_name`** (`WILDCARD`) are
 clause-scoped wildcards. **`?_`** and **`?_name`** (`UNKNOWN`) are unknown
 values (§3). Longest match distinguishes **`?_name`**, **`?_`**, **`?name`**,
-**`_name`**, and **`_`**. **`^^`** is recognised before **`^`**.
+**`_name`**, and **`_`**. **`$_name`** and **`$_`** (`SSA-VAR`) are lexical
+SSA variables, recognised before **`$name`**. **`^^`** is recognised before **`^`**.
 **`METADATA-ATTACH`** covers spaced **`^`** and **`^^`** forms, including
 **`^:given`**. Glued **`rel^label`** and **`column^label`** are separate.
 **`:given`** is not **`:scope`** (§11). **`nil`** is absent value, not an

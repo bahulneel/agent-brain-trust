@@ -461,8 +461,9 @@ If two rooms were quiet, `%book` would trigger with both answers, and the
 floor goal would fork once for each room.
 
 If `noise("r12", 35)` is retracted, evaluation writes a `false` trace for
-`%book("r12")`, with that answer's own warrant, because `desk("d4")` still
-holds. The updated warrant of the floor goal is no longer entailed, so
+`%book("r12")`, with that answer's own warrant, because the answer needs
+`quiet("r12")` and its warrant does not carry it. The updated warrant of the
+floor goal is no longer entailed, so
 `%which-floor(1)` stops applying. The floor goal's first trace is still in
 memory, with `?room` open. `booking("d4", "r12")` stays, because its rule does
 not use `quiet`.

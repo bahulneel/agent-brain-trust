@@ -317,7 +317,7 @@ user('foo')
 
 ### rpl.13 — Metadata is the agent’s meta space
 
-**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: repeating `^:memo` does not add a rubric, and a memo’s value changes only by writing a new trace for a statement ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene).
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: repeating `^:memo` does not add a rubric, and a memo’s value changes only by writing a new trace for a statement ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a goal's log entry ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 
@@ -361,7 +361,7 @@ When the agent cannot infer what an inferred value would even be — for example
 measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1
 ```
 
-**Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. Warrant and any other aggregate type state their invariants elsewhere.
+**Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
 
 ---
 

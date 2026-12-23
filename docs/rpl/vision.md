@@ -59,9 +59,11 @@ requirement: the ability to reason *about* a set of facts without enumerating th
 to accumulate constraints against a binding before committing to it, and to defer
 evaluation until progress genuinely requires it.
 
-LRPL extends RPL with lazy evaluation. A lazy expression `$<expr>` participates in
+LRPL defines a lazy evaluation model for RPL. Constraints are carried forward,
+and an expression is evaluated only when a value is needed, so formal evaluation
+is delayed as long as possible. A lazy expression `$<expr>` participates in
 constraint propagation — constraints accumulate against its free variables from
-outside — but its interior is not entered until forward progress stalls without it.
+outside — but its interior is not entered until a value is needed.
 When evaluation is finally triggered, the accumulated constraints act as a lens,
 minimising what must be scanned, read, or generated.
 
@@ -72,10 +74,15 @@ relation is referenced by name and reasoned about through constraints before any
 content is loaded. The read happens at the last possible moment, filtered to the
 minimum necessary.
 
-**Constraint memos** — before an lvar is bound, the agent records the worlds it
-is tracking as a set of rubrics. Binding is deferred while
-the constraint space remains large or uncertain. Conflicts surface early, before
-any concrete value is committed to.
+**Constraint memos** — the memo constrains possible solutions. Evaluation writes
+a memo on an unbound lvar as a rubric or a set of rubrics. Rules do not put it
+there. Binding is deferred while the constraint space remains large or uncertain.
+Conflicts surface early, before any concrete value is committed to.
+
+**Warrants** — the warrant constrains possible worlds. A warrant is introduced
+when a goal is introduced. It states the assumptions the goal rests on. When a
+later goal depends on a variable that an earlier goal has a memo on, that memo's
+constraint goes into the warrant of the new goal.
 
 **Satisfactory quiescence** — rather than deriving to full fixpoint on every
 timestep, the runtime identifies the minimal set of bindings that must be

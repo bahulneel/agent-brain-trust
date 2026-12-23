@@ -12,12 +12,13 @@
     }
   },
   {
-    "id": "lrpl-memo-shorthand-shape",
-    "description": "LRPL §3: :memo shorthand appears as a deferred candidate-world annotation.",
+    "id": "lrpl-memo-written-by-evaluation",
+    "description": "LRPL §3: evaluation writes a memo on an lvar; a rule may read that memo. An authored rule does not contain ^:memo except to read one.",
     "rpl": [
-      "pending-choice(?value) :- option(?value ^:memo $<approved(?value)>)",
       "option('v-1')",
-      "approved('v-1')"
+      "approved('v-1')",
+      "?value ^:memo $<approved(?value)>",
+      "pending-choice(?value) :- option(?value), approved(?value), ?value ^:memo ?memo"
     ],
     "output": "pending-choice(?value)",
     "expectation": {

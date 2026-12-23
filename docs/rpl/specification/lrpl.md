@@ -3,16 +3,29 @@
 Extends RPL ([rpl.md](rpl.md)). Defines only the delta. All base
 definitions are as specified in rpl.md unless explicitly overridden here.
 LRPL inherits the **declarative reading** of surface syntax (see [motivation.md](../motivation.md#language-overview-why-rpl-is-shaped-this-way)); sections
-below add **meaning** for lazy forms and memos, not a mandatory execution recipe.
+below add **meaning** for lazy evaluation, memos, and warrants, not a mandatory
+execution recipe.
+
+LRPL builds only on base RPL. It needs no modal, existential, or other
+additional logic.
 
 ---
 
 ## 1. Overview
 
-LRPL adds three capabilities to RPL:
+LRPL defines a lazy evaluation model for RPL. It says what lazy evaluation
+means so that constraint propagation can also be defined. Constraints are
+carried forward, and an expression is evaluated only when a value is needed,
+so formal evaluation is delayed as long as possible.
 
-- **Lazy expressions** — deferred evaluation until forward progress requires it
-- **Constraint memos** — candidate world tracking for unbound lvars as a set of rubrics
+The warrant constrains possible worlds and the memo constrains possible
+solutions.
+
+LRPL adds these capabilities to RPL:
+
+- **Lazy expressions** — an expression is evaluated only when a value is needed
+- **Constraint memos** — evaluation records possible solutions for an unbound lvar
+- **Warrants** — a goal carries the assumptions it rests on
 - **Satisfactory quiescence** — goal-relative quiescence boundary in place of
   full fixpoint
 
@@ -26,14 +39,14 @@ And standard library additions:
 **Session store (optional host)** — When the runtime can **write files** (via **`$write`**
 or an equivalent capability), it **should** persist **ground truth** and **intermediate
 constraint state** under a **`.rpl`** working directory and read **`.rplrc`** at session
-start (§7). This delta does not require a filesystem; it specifies how conforming hosts
+start (§9). This delta does not require a filesystem; it specifies how conforming hosts
 layer long- and short-term memory on top of one.
 
 **Lazy tool dispatch** — LRPL’s delta on rpl.md §14: a tool invocation **`$label(…)`**
 does not run its external capability until forward progress needs a result only
-that call can supply (normative detail §5.0). That is independent of **`$<expr>`**
-(§2), which defers when a wrapped subexpression counts as fully present for
-derivation; `$<$label(…)>` applies both mechanisms.
+that call can supply (normative detail §7.0). That is independent of **`$<expr>`**
+(§2), which holds a statement without evaluating it; `$<$label(…)>` applies both
+mechanisms.
 
 Academic grounding (Bloom, CALM, monotonic vs non-monotonic points) —
 [theory.md](../theory.md).
@@ -45,16 +58,12 @@ realisation are **monotonic** where facts accumulate; **rubric retraction**,
 ([theory.md](../theory.md#monotonic-and-non-monotonic-points-lrpl)). A memo’s
 value changes only by writing a new trace for a statement (rpl.md §12).
 
-**Additional logics** — Existential, modal, and interpretive operators are specified in
-[logics.md](logics.md). Hosts may also add tools and grammar in separate specs;
-normative text for such an extension lives only in its own document.
-
 ### 1.1 Extended Variable Space
 
 Adds to rpl.md §3:
 
 ```
-$<expr>    lazy: deferred until progress stalls or until `#$<expr>` expands it
+$<expr>    lazy: held until a value is needed, or until `#$<expr>` expands it
 ```
 
 All other variable forms are as in rpl.md.
@@ -65,24 +74,27 @@ All other variable forms are as in rpl.md.
 
 Adds to rpl.md §3, §10.
 
+Lazy evaluation means that constraints are carried forward, and an expression
+is evaluated only when a value is needed, so formal evaluation is delayed as
+long as possible.
+
 ```
 LAZY-EXPR = '$' '<' EXPR '>'
 ```
 
 **`$<`** is one opening token, recognised before **`$name`** and before an
 aggregate **`<`**. **`$`** already marks a value that arrives later, and a lazy
-expression is one.
+expression is one. `$<...>` holds a statement without evaluating it.
 
 Valid wherever LITERAL is valid (rpl.md §10). A bare **`<slot, ...>`** is an
 aggregate (rpl.md §4.1).
 
 The **meaning** of `$<expr>` includes **deferral**: constraints from outside may
 bear on its free variables, but the interior is **not** yet asserted as the same
-reading as plain `EXPR` until either progress **stalls** without the bindings it
-would yield, or **`#$<expr>`** supplies the **syntax** reading of the lazy wrapper
-at that site (rpl.md §5.7). Once the interior counts as **present** under that
-reading, accumulated constraints on those variables apply as usual; novelty and
-store updates follow rpl.md §18.2.
+reading as plain `EXPR` until a value is needed, or **`#$<expr>`** supplies the
+**syntax** reading of the lazy wrapper at that site (rpl.md §5.7). Once the
+interior counts as **present** under that reading, accumulated constraints on
+those variables apply as usual; novelty and store updates follow rpl.md §18.2.
 
 **Expansion at a lazy site.** `#$<expr>` is the form whose **meaning** is: at this
 position, the deferred body is read **as** `EXPR` (brackets dropped) for purposes
@@ -91,14 +103,14 @@ expansion case; all other expansion **meaning** is as in rpl.md.
 
 **Deferral without `#$<expr>`.** The lazy form still **says** that the interior is
 not yet contributing as a full `EXPR` would; **when** implementations widen that
-assertion (e.g. on stall) is not fixed by this delta (cf. [motivation.md](../motivation.md#language-overview-why-rpl-is-shaped-this-way) on non-prescriptive scheduling).
+assertion is not fixed by this delta (cf. [motivation.md](../motivation.md#language-overview-why-rpl-is-shaped-this-way) on non-prescriptive scheduling).
 
 **Free variable scope.** Variables appearing both inside and outside `$<expr>`
 are shared. Variables appearing only inside are scoped to the expression.
 
 **Avar interaction.** An avar inside `$<expr>` is not dispatched until the
 expression is entered. Dispatch then occurs in the next cycle's phase 8
-(§6 below).
+(§8 below).
 
 **Comparisons.** A comparison using **`<`**, **`>`**, **`<=`** or **`>=`**
 inside a lazy expression must be parenthesised: `$<(?age > 3)>`. Otherwise a
@@ -113,6 +125,11 @@ separators.
 
 Adds to rpl.md §11, §12.
 
+The memo constrains possible solutions. Evaluation writes a memo. Rules do not
+put it there. Adding a memo to a rule updates that rule's definition in a
+specific world, narrowing which parts can unify to specific values. The rule
+as written does not change.
+
 A lazy expression is a **rubric** because it is the value, or a member of the
 value, of `^:memo`. There is no extra marker. A **caveat** is a statement in a
 rubric; it narrows what precedes it. A rubric is a conjunction of caveats
@@ -120,10 +137,10 @@ written as one lazy expression, `$<caveat, caveat>`. It is met when every
 caveat holds. Caveat order does not change what it admits: the result of the
 narrowing is the same in any order. The caveats are held, not asserted.
 
-Before an lvar is bound, the agent records candidate worlds as a constraint
-memo. The value of `:memo` on an lvar is a set of rubrics, stored in the
-lvar's metadata. This is disjunctive normal form: the set is the disjunction
-and each rubric is a conjunction.
+The value of `:memo` on an lvar is a rubric or a set of rubrics, stored in the
+lvar's metadata. The set is 'or', and each rubric is a conjunction of caveats.
+
+Evaluation may write a memo such as:
 
 ```rpl
 ?room ^:memo #{
@@ -161,8 +178,8 @@ be written in it (rpl.md §3).
 ```
 
 A single rubric may be written without the set, because base RPL treats a
-singleton and a set of one as equivalent (rpl.md §18.2). `?room ^:memo ?memo`
-reads a memo.
+singleton and a set of one as equivalent (rpl.md §18.2). The first line is a
+memo evaluation has written. `?room ^:memo ?memo` reads a memo.
 
 ```
 RUBRIC = LAZY-EXPR
@@ -175,7 +192,7 @@ MEMO   = RUBRIC | '#' '{' RUBRIC [ RUBRIC ]* '}' | LVAR
 or uncertain.
 
 **Early conflict detection** — incompatible constraints on the same lvar surface
-before either rule fires.
+before a value is committed.
 
 **Constraint propagation** — the memo stays on the variable and carries the
 caveats that still hold.
@@ -195,15 +212,137 @@ An lvar is **realised** (bound to a ground value) when:
 - exactly one rubric remains and it is fully ground, including having no unknown left open, or
 - a downstream goal requires a ground value and no further progress is possible
 
-When no rubric remains, the result is `%fail(?reason, ?explanation)`
-(rpl.md §15.7).
+No rubric left means there is no solution in that world.
 
 Realisation is a last resort. Forced realisation is non-monotonic and is
 recorded in the trace.
 
 ---
 
-## 4. Satisfactory Quiescence
+## 4. Warrants
+
+Adds to rpl.md §11, §12, §15.
+
+The warrant constrains possible worlds. A warrant is introduced when a goal is
+introduced. It states what must hold, that is, the assumptions the goal rests
+on. A value handed to the goal is such an assumption from the moment the goal
+is introduced, however the goal is evaluated.
+
+Lazy evaluation is not the cause of the warrant. It is what makes the warrant
+easy to encode, because `$<...>` holds a statement without evaluating it.
+
+The surface is the metadata key `:warrant` on the goal's log entry. The value
+is `<RUBRIC, BINDING-MAP>`.
+
+```
+WARRANT = '<' RUBRIC ',' BINDING-MAP '>'
+```
+
+Caveats in a warrant may be fully ground under the bindings. The rules that a
+rubric mentions the memo's lvar, and that a rubric has something left to
+close, apply only to memos.
+
+If a warrant fails, that world is ruled out. The warrant also keeps parallel
+goals apart.
+
+A warrant may contain `?_name` placeholders that came from a memo (§5).
+
+---
+
+## 5. Propagation between goals
+
+When a new goal depends on a variable that an earlier goal has a memo on, that
+memo's constraint goes into the warrant of the new goal. What constrained
+possible solutions for the first goal constrains possible worlds for the
+second. The first goal's own warrant caveats carry over too. This is how
+constraints that leak out of a rule, and bindings already known, are kept
+without repeating the whole database beside the latest trace.
+
+### 5.1 Worked example
+
+The dialogue below is a simulated trace. In this example `;` stands in for SEP
+(rpl.md §12.3) and is not the activation token of rpl.md §16.
+
+User (rules):
+
+```rpl
+suitable(?room) :- room(?room)
+quiet(?room) :- noise(?room, ?level), ?level < 40
+booking(?desk, ?room) :- desk(?desk), suitable(?room)
+```
+
+User (facts):
+
+```rpl
+desk("d4")
+room("r12")
+room("r15")
+floor("r12", 1)
+floor("r15", 2)
+noise("r15", 60)
+```
+
+User: Book a quiet room for desk d4.
+
+The goal is introduced with the value `"d4"`. That value is an assumption of
+the goal from the moment the goal is introduced. The warrant records it.
+
+System:
+
+```
+true;
+{:warrant <$<desk(?desk)>, {?desk "d4"}>};
+%book(?room) :-
+  booking("d4", ?room),
+  quiet(?room).
+```
+
+`desk("d4")` holds, so this warrant holds. `booking("d4", ?room)` can use
+`desk("d4")` and either room, because `suitable` holds for every room.
+`quiet(?room)` needs a noise level below 40. The noise level of `r15` is 60,
+so `r15` is not quiet. The noise level of `r12` is not known, so `?room`
+stays open. Evaluation holds this memo:
+
+```rpl
+?room ^:memo $<noise(?room, ?_level), (?_level < 40)>
+```
+
+The memo is on `?room`. The rubric mentions that lvar. `?_level` is closed by
+the rubric. With one goal, the goal entry and its warrant are enough. The memo
+matters when a second goal depends on `?room`.
+
+User: Which floor will desk d4's room be on?
+
+The second goal depends on `?room`. The memo on `?room` goes into the warrant
+of the new goal, and the first goal's warrant caveat carries over too.
+
+System:
+
+```
+true;
+{:warrant <
+  $<desk(?desk), noise(?room, ?_level), (?_level < 40)>,
+  {?desk "d4"}>};
+%which-floor(?floor) :- floor(?room, ?floor).
+```
+
+User (fact): noise("r12", 35)
+
+`35` is below 40, so `r12` is quiet. The booking, the first goal, and the
+second goal can then be logged.
+
+System:
+
+```
+true;{};noise("r12", 35)
+true;{};booking("d4", "r12")
+true;{};%book("r12")
+true;{};%which-floor(1)
+```
+
+---
+
+## 6. Satisfactory Quiescence
 
 Overrides rpl.md §18.3.
 
@@ -212,7 +351,7 @@ Full quiescence (fixpoint over all relations) is neither required nor assumed.
 
 Bloom/CALM framing of satisfactory quiescence — [theory.md](../theory.md#satisfactory-quiescence-lrpl-bloomcalm-framing).
 
-### 4.1 Required Binding Set
+### 6.1 Required Binding Set
 
 For goal `%g`, the required binding set is the transitive closure of the goal's
 argument lvars and the lvars of every relation in its dependency graph,
@@ -220,12 +359,12 @@ excluding bindings inside lazy expressions until those expressions are entered.
 
 Quiescence of the required binding set is sufficient to select the goal.
 
-### 4.2 Runtime Responsibility
+### 6.2 Runtime Responsibility
 
 The satisfactory quiescence boundary is derived by the runtime from the
 dependency graph and memo state. It is never declared by authors.
 
-### 4.3 Exploration Heuristics
+### 6.3 Exploration Heuristics
 
 When no goal is selectable, the runtime explores by two drives:
 
@@ -240,9 +379,9 @@ These define the stopping shape, not the algorithm.
 
 ---
 
-## 5. Standard Library
+## 7. Standard Library
 
-### 5.0 Tool dispatch
+### 7.0 Tool dispatch
 
 For every **`$label(…)`** (rpl.md §14), the runtime must not invoke the external
 capability until derivation, goal satisfaction, or memo propagation **requires** a
@@ -253,7 +392,7 @@ eager tool execution is not prescribed by this document.
 ordinary syntax in the rule. Wrapping `$<$label(…)>` combines expression deferral with
 lazy tool dispatch; an unwrapped tool call is subject only to the latter.
 
-### 5.1 `$index`
+### 7.1 `$index`
 
 Maps an external source to an atom's argument positions.
 
@@ -276,9 +415,9 @@ by repeated application, each level carrying parent bindings forward.
 
 Accumulated constraints filter the scan before entry.
 
-### 5.2 `$read`
+### 7.2 `$read`
 
-Reads external content at a location into an lvar. Lazy dispatch (§5.0) applies.
+Reads external content at a location into an lvar. Lazy dispatch (§7.0) applies.
 
 ```
 $read(?location, ?options) ^:result ?content
@@ -304,7 +443,7 @@ may splice it with expansion (rpl.md §5.7):
 Head-position validity for `#?rels` is as in rpl.md §5.7: every expanded result
 must be valid for that head grammar site.
 
-### 5.3 `$generate`
+### 7.3 `$generate`
 
 ```
 $generate(?prompt) ^:result ?content
@@ -315,7 +454,7 @@ $generate(?prompt, ?options) ^:result ?content
 
 Generated values carry `:generated true` provenance in the trace.
 
-### 5.4 `$write`
+### 7.4 `$write`
 
 ```
 $write(?content, ?location)
@@ -325,19 +464,19 @@ $write(?content, ?location, ?options)
 A trace stratum written via `$write` is a valid `$index` source for a future
 stratum.
 
-### 5.5 `$json`
+### 7.5 `$json`
 
 Same semantics as rpl.md §14.2. **`$json`** is a **built-in** tool (no external
 capability URL): it **only** serializes an lvar’s **value reading** to **JSON**
 and appends **NDJSON** lines to the **chat** transcript.
 
-Lazy dispatch (§5.0) applies: the call is not executed until progress requires it.
+Lazy dispatch (§7.0) applies: the call is not executed until progress requires it.
 Authors use `$json(?x)` to **trace** or **debug** bindings visible to the user
 without defining a custom tool.
 
 ---
 
-## 6. Extended Timestep
+## 8. Extended Timestep
 
 Extends rpl.md §18. Phases 3, 7, and 8 are modified:
 
@@ -356,7 +495,7 @@ Extends rpl.md §18. Phases 3, 7, and 8 are modified:
 1. Apply accumulated constraints to each unbound lvar's memo.
 2. Retract a rubric when its caveats cannot all hold, and record that as a new trace.
 3. Realise lvars when exactly one rubric remains and it is fully ground, including having no unknown left open.
-4. When no rubric remains, the result is `%fail(?reason, ?explanation)` (rpl.md §15.7).
+4. When no rubric remains, there is no solution in that world.
 
 **Lazy dispatch** — avars inside `$<expr>` are not dispatched at phase 8 unless
 the expression has been entered (via stall or expansion `#$<expr>`).
@@ -364,21 +503,21 @@ the expression has been entered (via stall or expansion `#$<expr>`).
 **Additional failure modes** (extends rpl.md §18.6):
 
 ```
-Memo conflict (no rubric remains)      %fail(?reason, ?explanation) (rpl.md §15.7)
+Memo conflict (no rubric remains)      no solution in that world
 Lazy expr never entered                silent; goal may be unsatisfiable
 Realisation forced prematurely         agent warns; records in trace
 ```
 
 ---
 
-## 7. Session persistence: `.rpl` memory files and `.rplrc`
+## 9. Session persistence: `.rpl` memory files and `.rplrc`
 
 This section applies to **hosts** that give the agent **durable file output** (at
-minimum **`$write`**, rpl.md §14 / §5.4 here). It does not require a filesystem for
+minimum **`$write`**, rpl.md §14 / §7.4 here). It does not require a filesystem for
 core LRPL; it normatively describes how such hosts **separate** long-lived fact
 accumulation from ephemeral constraint work.
 
-### 7.1 Long-term vs short-term memory
+### 9.1 Long-term vs short-term memory
 
 **Long-term memory** is an **append-only** record of **ground truths** — facts and
 constraints that are already **fully grounded** in the sense of rpl.md §12 (traces,
@@ -393,7 +532,7 @@ treat as permanent ground. Hosts **may** split this across **one or more** files
 example by goal, topic, or stratum) and **may** truncate or rotate these files between
 sessions or tasks without contradicting long-term memory.
 
-### 7.2 The `.rpl` directory
+### 9.2 The `.rpl` directory
 
 Conforming hosts that implement file-backed memory **should** place these artifacts
 under a directory named **`.rpl`** at the **workspace root** (or the host’s
@@ -408,27 +547,27 @@ home). Typical layout:
 Exact paths and suffixes are **host-defined**; the **normative** requirements are:
 append-only long-term log, separate short-term store(s), both under **`.rpl`**.
 
-### 7.3 Committing ground truth (long-term)
+### 9.3 Committing ground truth (long-term)
 
 When the agent **can** write files, it **should** **append** newly established ground
 truths to the long-term log as they become traces (rpl.md §12.2–12.3). Encoding is
 **host-defined** (NDJSON lines, EDN, or canonical RPL sentence per line) but **must**
 be stable enough for **`$index`** or **`$read`** to reload in a later session if the
-host advertises that workflow (§5.1–5.2).
+host advertises that workflow (§7.1–7.2).
 
 **Must not** place intermediate or unrealised memo-only state in the long-term log;
-those belong in short-term memory (§7.4).
+those belong in short-term memory (§9.4).
 
-### 7.4 Committing intermediate results (short-term)
+### 9.4 Committing intermediate results (short-term)
 
 When the agent **can** write files, it **should** persist **constraint** and memo
 **intermediate results** — including rubric memos (§3), open invariants, and partial
 bindings — to **short-term** files under **`.rpl`**, not to the long-term append log.
 Hosts **may** merge or discard short-term files when a task completes, a session ends,
-or satisfactory quiescence (§4) settles the relevant bindings into ground form; at that
-point the **ground** outcomes **should** be appended to long-term memory (§7.3).
+or satisfactory quiescence (§6) settles the relevant bindings into ground form; at that
+point the **ground** outcomes **should** be appended to long-term memory (§9.3).
 
-### 7.5 `.rplrc` (session bootstrap)
+### 9.5 `.rplrc` (session bootstrap)
 
 Hosts **should** read a file named **`.rplrc`** at the **start of every session**
 (before user messages are applied, after programme load). Search order is
@@ -445,11 +584,11 @@ content into the initial store or metadata. **Conflict** with facts asserted lat
 the session is resolved by normal RPL semantics (later traces and user assertions
 win unless the host defines a different policy and documents it).
 
-### 7.6 Interaction with `$write`
+### 9.6 Interaction with `$write`
 
-**`$write`** (§5.4) is the natural surface for these commits. Hosts **may** map
+**`$write`** (§7.4) is the natural surface for these commits. Hosts **may** map
 `$write` targets under **`.rpl`** automatically or expose explicit paths; either way,
-behaviour in §7.1–7.5 **should** hold when file output is available.
+behaviour in §9.1–9.5 **should** hold when file output is available.
 
 ---
 
@@ -468,6 +607,7 @@ LAZY-EXPR  = '$' '<' EXPR '>'
 
 RUBRIC     = LAZY-EXPR
 MEMO       = RUBRIC | '#' '{' RUBRIC [ RUBRIC ]* '}' | LVAR
+WARRANT    = '<' RUBRIC ',' BINDING-MAP '>'
 
 INDEX-TOOL         = '$index' '(' INDEX-LOC [ ',' STRING ]? ')'
 INDEX-LOC          = STRING | ATOM-WITH-AVAR
@@ -482,6 +622,7 @@ STDLIB = '$index' | '$read' | '$generate' | '$write' | '$json' | '$copy'
 ```
 
 `:memo` is a reserved metadata key; its value must be `MEMO`.
+`:warrant` is a reserved metadata key; its value must be `WARRANT`.
 One `$`-marked arg per `$index` tool call.
 `READ-TOOL` is the surface form for the `$read` tool (label `read`).
 `STDLIB` names may not be used as user-defined predicate symbols.

@@ -52,6 +52,7 @@ LRPL's evaluation model follows **Bloom** (Hellerstein, Alvaro, et al.) and the
 implementation **if and only if** it is monotonic. Work such as *Keeping CALM:
 When Distributed Consistency Is Easy* (2019/2020) extends the story. The
 relational core is monotonic — facts accumulate, memos narrow, the trace grows.
+The warrant constrains possible worlds and the memo constrains possible solutions.
 Non-monotonic operations are the coordination points where the
 [`mck`](../../rpl/layer/mck.md) layer applies:
 

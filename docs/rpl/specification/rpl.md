@@ -397,7 +397,8 @@ of a lazy expression (§3, §5.7), not an aggregate.
 
 **Types.** `<` … `>` is the structural container only. An aggregate type
 defines its own invariants and operator laws in its own rules. Base RPL does
-not. Warrant, in RPL/n, is an example of such a type and is not specified here.
+not. A warrant is specified in LRPL ([lrpl.md §4](lrpl.md)), not as an
+aggregate type of base RPL.
 
 **A special kind of scalar.** An aggregate is a **special kind of scalar**. A
 scalar is one value used as a unit. Because the aggregate is a scalar, it may
@@ -1263,7 +1264,8 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 
 | Key | Role |
 |-----|------|
-| `:memo` | Constraint memo on an lvar: a set of rubrics ([lrpl.md §3](lrpl.md)) |
+| `:memo` | Constraint memo on an lvar: a rubric or a set of rubrics, written by evaluation ([lrpl.md §3](lrpl.md)) |
+| `:warrant` | Warrant on a goal's log entry: `<RUBRIC, BINDING-MAP>` ([lrpl.md §4](lrpl.md)) |
 | `:bindings` | Ground or pattern capture map (this section) |
 | `:result` | Primary tool-result slot (`$tool ^:result ?r`, §14) |
 | `:pred` | Predicate **signpost** — long form only: `^:pred #"rel(?x,?y)"` (no `'` shorthand). Stores a real value but **no direct interpretation** as truth: `rel(?x,?y)` alone is never ground; what holds is that the **expression exists**, signposting that `rel` is a relation with those arguments. May be asserted again for other relations. On `true` (and similar assertion heads), `:pred` differs between worlds only **after** branching (abduction, modal, etc.); a `:pred` recorded mid-interpretation is **schema-scoped** to that branch. |

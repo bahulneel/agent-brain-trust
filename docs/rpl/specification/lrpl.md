@@ -267,6 +267,10 @@ several rubrics, the warrant keeps that set as "or". It is not split into one
 warrant per rubric. Under `:warrant`, the second slot is read as a
 `BINDING-MAP`, even though an aggregate slot is an `ELEMENT`.
 
+Every plain lvar (`?name`) in a warrant's caveats must appear as a key in its
+binding map. A plain lvar that does not is free, and the warrant is invalid.
+An unknown (`?_name`) does not need a binding.
+
 A warrant carries only active constraints, meaning those that still restrict
 which worlds apply. It does not repeat what is already in memory. A constraint
 stays active while a variable in it is open. The noise limit cannot be dropped
@@ -281,6 +285,25 @@ one of the active constraints in its warrant.
 
 A failed warrant rules out the world. `%fail(?reason, ?explanation)` means
 this goal has no solution (§3.2).
+
+### 4.1 Scope
+
+Scope can be modelled with a depth. In this example `;` stands in for SEP
+(rpl.md §12.3) and is not the activation token of rpl.md §16.
+
+```rpl
+true;
+{:warrant <
+  $<(?_depth >= 2)>, {}>,
+ :depth 2};
+total(12).
+```
+
+`:depth 2` records the depth at which the trace was made. The warrant says
+the total applies at depth two and deeper. No extra facts are declared, and
+the warrant stays the same size however deep the scope is. The agent chooses
+how best to interpret `?_depth`. `:depth` is an ordinary metadata key for
+this example, not a reserved one.
 
 ---
 
@@ -386,10 +409,12 @@ User (fact): noise("r12", 35)
 
 `35` is below 40, so `r12` is quiet. The noise fact completes the bindings,
 and the answers follow. The user's `noise("r12", 35)` keeps an empty `{}`,
-because it was not produced for a goal and applies in every world.
-`booking("d4", "r12")` and `%book("r12")` were produced while evaluating
-`%book`, so they share that goal's warrant. The last warrant says which room
-that floor belongs to.
+because it was not produced for a goal and applies in every world. Every
+answer, and every intermediate fact, shares the warrant of the goal it was
+produced for. `booking("d4", "r12")` and `%book("r12")` share the warrant of
+`%book`. `%which-floor(1)` shares the floor goal's warrant, with `?room` now
+bound to `"r12"`, so it still says which room that floor belongs to. It keeps
+the noise limit because it shares the goal's warrant.
 
 System:
 
@@ -397,7 +422,11 @@ System:
 true;{};noise("r12", 35)
 true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};booking("d4", "r12")
 true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")
-true;{:warrant <$<booking("d4", ?room)>, {?room "r12"}>};%which-floor(1)
+true;
+{:warrant <
+  $<noise(?room, ?_level), (?_level < 40)>,
+  {?room "r12"}>};
+%which-floor(1).
 ```
 
 If two rooms were quiet, `%book` would trigger with both answers. Nothing

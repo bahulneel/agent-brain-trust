@@ -68,7 +68,7 @@ A warrant is the constraint on which worlds a trace applies in. It is not define
 
 Goal evaluation is where a warrant is first needed. A goal makes assumptions, and the warrant encodes them. A value handed to the goal is such an assumption from the moment the goal is introduced.
 
-The warrant is data. The surface is `:warrant`, with value `<MEMO, BINDING-MAP>`, for example `<$<desk(?desk)>, {?desk "d4"}>`. A repeated `:warrant` on one entry does not accumulate. A warrant carries only active constraints, meaning those that still restrict which worlds apply. It does not repeat what is already in memory. A constraint stays active while a variable in it is open.
+The warrant is data. The surface is `:warrant`, with value `<MEMO, BINDING-MAP>`, for example `<$<desk(?desk)>, {?desk "d4"}>`. A repeated `:warrant` on one entry does not accumulate. Every plain lvar (`?name`) in a warrant's caveats must appear as a key in its binding map; a plain lvar that does not is free, and the warrant is invalid, and an unknown (`?_name`) does not need a binding. A warrant carries only active constraints, meaning those that still restrict which worlds apply. It does not repeat what is already in memory. A constraint stays active while a variable in it is open.
 
 - If the memo has several rubrics, the warrant keeps that set as "or". It is not split into one warrant per rubric.
 - Caveats in a warrant may be fully ground under the bindings.

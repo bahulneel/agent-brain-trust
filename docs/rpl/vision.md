@@ -101,7 +101,7 @@ syntax- and runtime-focused. Section numbers in the bullets refer to that spec.
 
 - **Enabling, not limiting** — the spec states what RPL **may** express and what
   implementations **might** enforce at boundaries (e.g. collection literals vs
-  relation calls); it does not dictate a single workflow, planner, or authoring
+  atoms); it does not dictate a single workflow, planner, or authoring
   style.
 - **Readability-first surface** — when equivalent spellings exist (e.g. string
   delimiters, §2 in the base spec), prefer the form that makes each expression

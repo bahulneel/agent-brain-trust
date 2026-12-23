@@ -66,7 +66,9 @@ An **lvar** (logical variable) is `?` followed by a **name**. A leading **`?_`**
 is an unknown, not an lvar:
 
 ```
-NAME       = [a-z] [ a-z0-9\- ]*
+NAME-STEM  = [a-z] [ a-z0-9\- ]*
+PRIME      = '_' 'p'+
+NAME       = NAME-STEM PRIME?
 LVAR       = '?' NAME | '_'
 WILDCARD   = '_' NAME
 UNKNOWN    = '?' '_' | '?' '_' NAME
@@ -78,18 +80,40 @@ SSA-VAR    = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 
 1. **`?_`** immediately followed by a `NAME` is a **named unknown** (`?_call`).
 2. **`?_`** not followed by a `NAME` is an **anonymous unknown**.
-3. **`?`** immediately followed by a `NAME` is an ordinary lvar (`?call`).
+3. **`?`** immediately followed by a `NAME` is an ordinary lvar (`?call`, `?x_p`).
 4. **`$_`** immediately followed by a `DELTA-NAME` is a **named SSA variable** (`$_d_width`).
 5. **`$_`** immediately followed by a `NAME` is a **named SSA variable** (`$_theme`).
 6. **`$_`** not followed by a `NAME` or a `DELTA-NAME` is an **anonymous SSA variable**.
 7. **`$`** immediately followed by a `NAME` is an async var (`$width`), or a tool when `(` follows.
-8. **`d`** `_` `NAME` is one **`DELTA-NAME`** (`d_width`). Longest match takes that token, never `d` followed by the named wildcard `_width`.
+8. **`d`** `_` `NAME` is one **`DELTA-NAME`** (`d_width`, `d_p`, `d_x_p`). Longest match takes that token, never `d` followed by the named wildcard `_width`. `DELTA-NAME` comes first and wins over `NAME`, so **`d_p`** is the delta of **`p`**.
 9. **`_`** immediately followed by a `NAME` is a **named wildcard** (`_call`).
 10. **`_`** alone is the **anonymous wildcard**.
 
 **`?_call`** is one token. It is not the lvar **`?`** beside **`_call`**, and it
 is not **`?_`** beside the name **`call`**. **`?call`** is an lvar. **`_call`**
-is a wildcard. A form such as **`?__`** is ill-formed: **`_`** is not a `NAME`.
+is a wildcard. **`?x_p`** is one lvar, never **`?x`** followed by the named
+wildcard **`_p`**. **`?_p`** stays the unknown named **`p`**, and **`_p`** stays
+the wildcard named **`p`**. A form such as **`?__`** is ill-formed: **`_`** is
+not a `NAME`, and a prime suffix is **`_`** followed by one or more **`p`**.
+
+**Primes.** A name written `x'`, `x''` in mathematics is spelled **`x_p`**,
+**`x_pp`**, and so on, one **`p`** per prime. The suffix has no built-in
+meaning: **`?x`** and **`?x_p`** are two different variables. There is no prime
+glyph, because **`'`** already delimits strings.
+
+```
+two-steps(?x, ?x_pp) :- step(?x, ?x_p), step(?x_p, ?x_pp)
+```
+
+**`d_p`** could be read as the delta of **`p`** or as **`d`** prime. **`d_`**
+always means delta: delta is the likelier meaning, and `DELTA-NAME` comes first
+and wins. Reading left to right, the **`d_`** prefix is matched first and
+settles the token as a `DELTA-NAME`, so the trailing **`p`** is never considered
+as a prime. **`d_p`** is the delta of **`p`**, never **`d`** prime, and
+**`$_d_p`** is the SSA variable named for the delta of **`p`**. The name **`d`**
+on its own therefore cannot be primed as a bare name or after **`$_`**.
+**`?d_p`** is still an ordinary variable, because `LVAR` never contains a
+`DELTA-NAME`. **`d_x_p`** is the delta of **`x_p`**.
 
 **Anonymous wildcard `_`** — matches any value. Each occurrence is independent.
 Two **`_`** in the same literal do not co-refer, and **`_`** binds nothing.
@@ -687,8 +711,8 @@ name: **`d_width`** and **`Δwidth`** are the delta of **`width`**.
 **`d_box-width`** is the delta of **`box-width`**. The word after the prefix is
 unchanged. ASCII writes **`d`**, then **`_`**, then the name, as one token with
 no whitespace. The glyph form is **`Δ`** NAME, with no underscore.
-**`NAME`** has no **`_`**, so **`d_width`** is unambiguous. **`done`**,
-**`draft`**, and similar tokens are ordinary names everywhere.
+`DELTA-NAME` comes first and wins, so **`d_width`** and **`d_p`** are deltas.
+**`done`**, **`draft`**, and similar tokens are ordinary names everywhere.
 
 **Delta position** is a literal **`DELTA-NAME`** **`=`** operand, the convenience
 right operand of **`++`** written as **`DELTA-NAME`** or
@@ -955,7 +979,9 @@ editing-goal(?g)             -- correct
 collect-name(?first, ?last)  -- incorrect: imperative
 ```
 
-All names use **kebab-case**. **Keywords** use `:` (e.g. `:tel` in arguments).
+All names use **kebab-case**. The optional prime suffix **`_p`**, **`_pp`**,
+and so on is the only underscore allowed in a name (§3). **Keywords** use `:`
+(e.g. `:tel` in arguments).
 
 **Namespaces** — names may be scoped with `#` (full convention in §17.7).
 
@@ -2019,8 +2045,8 @@ scope; a **`--`** immediately before it would be redundant.
 
 ### 17.6 Naming Conventions
 
-As in §9: declarative relation names, kebab-case, `?` for variables, `:` for
-keywords, `_` anonymous.
+As in §9: declarative relation names, kebab-case, an optional prime suffix
+**`_p`**, `?` for variables, `:` for keywords, `_` anonymous.
 
 ### 17.7 Namespaces
 
@@ -2294,6 +2320,9 @@ SSA-VAR         = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 -- SSA-VAR is recognised before ASYNC-VAR.
 -- DELTA-NAME is recognised by longest match before WILDCARD: 'd_width' is one
 -- DELTA-NAME, never 'd' followed by the named wildcard '_width'.
+-- '?x_p' is one LVAR, never '?x' followed by the named wildcard '_p'.
+-- DELTA-NAME comes first and wins over NAME: 'd_p' is the delta of 'p'.
+-- '?_p' is the unknown named 'p'. '_p' is the wildcard named 'p'.
 -- '_' NAME is a named wildcard. '_' alone is the anonymous wildcard (LVAR).
 PATTERN         = MAP | LIST | SET | AGGREGATE | STRING | REGEX
 
@@ -2312,7 +2341,8 @@ AGG-SLOT        = ELEMENT
 
 DELTA-NAME      = 'd' '_' NAME
 -- One token, no whitespace. Glyph Δ NAME is the same prefix, with no underscore (§5.8).
--- NAME has no '_', so the prefix is unambiguous. 'done' and 'draft' are ordinary names.
+-- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p', never 'd' prime.
+-- 'd_x_p' is the delta of 'x_p'. 'done' and 'draft' are ordinary names.
 -- DELTA-NAME may appear as a convenience right operand of ++, as
 -- DELTA-NAME '=' OPERAND, as a slot of an aggregate in that convenience
 -- position, and as the DELTA-NAME '=' OPERAND literal above.
@@ -2367,7 +2397,9 @@ REGEX-BODY      = [^/]+
 LVAR            = '?' NAME | '_'
 ASYNC-VAR       = '$' NAME
 -- '$' '_' is SSA-VAR, not ASYNC-VAR.
-NAME            = [a-z] [ a-z0-9\- ]*
+NAME-STEM       = [a-z] [ a-z0-9\- ]*
+PRIME           = '_' 'p'+
+NAME            = NAME-STEM PRIME?
 
 LABEL           = NAME | NS '#' NAME
 NS              = NAME | NAME '#' NS
@@ -2419,9 +2451,12 @@ associativity are §5.6. Infix **`OPERAND ~ PATTERN`** is the same reading as
 literal-scoped wildcards: co-reference of `_name` is one comma-separated body
 part (`LITERAL`). **`?_`** and **`?_name`** (`UNKNOWN`) are unknown
 values (§3). Longest match distinguishes **`?_name`**, **`?_`**, **`?name`**,
-**`_name`**, and **`_`**. **`$_name`**, **`$_d_width`**, and **`$_`** (`SSA-VAR`) are lexical
+**`_name`**, and **`_`**. **`?x_p`** is one lvar, never **`?x`** followed by
+**`_p`**. **`$_name`**, **`$_d_width`**, and **`$_`** (`SSA-VAR`) are lexical
 SSA variables, recognised before **`$name`**. **`d_width`** is one `DELTA-NAME`,
-recognised before the named wildcard **`_width`**. **`^^`** is recognised before **`^`**.
+recognised before the named wildcard **`_width`**. `DELTA-NAME` comes first and
+wins over `NAME`, so **`d_p`** is the delta of **`p`**. **`^^`** is recognised
+before **`^`**.
 **`METADATA-ATTACH`** covers spaced **`^`** and **`^^`** forms, including
 **`^:given`**. Glued **`rel^label`** and **`column^label`** are separate.
 **`:given`** is not **`:scope`** (§11). **`nil`** is absent value, not an

@@ -10,7 +10,7 @@
 
 ### rpl.1 — Relations name facts, not actions
 
-**Law.** Relation labels are declarative. Names are kebab-case.
+**Law.** Relation labels are declarative. Names are kebab-case. An optional prime suffix `_p`, `_pp`, and so on is a naming convention only: `?x` and `?x_p` are two different variables.
 
 **FOL reading.** The predicates of `fol`, with an authoring restriction.
 
@@ -347,7 +347,7 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ### rpl.14 — A delta is an SSA impulse; `++` yields the updated value
 
-**Law.** Prefix `d_` / `Δ` denotes a delta. A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
+**Law.** Prefix `d_` / `Δ` denotes a delta. `d_` always means delta: delta is the likelier meaning of `d_p`, and `DELTA-NAME` comes first and wins. A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
 
 **FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
 

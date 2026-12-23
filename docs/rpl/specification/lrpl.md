@@ -318,7 +318,11 @@ chosen. `<:book, "d4", :room>` means the `?room` of the `%book` goal for desk
 A shared variable may be open or known when the later goal is defined. If it
 is open, the later goal's warrant binds it to an unknown with `^:given`. If
 its value is already known, that value is an assumption of the later goal, and
-the warrant binds the variable to the value.
+the warrant binds the variable to the value. The warrant also carries the
+condition that gave the value, so the later goal stops applying if that
+condition stops holding. If several values are already known, each is a
+separate assumption, so the later goal is written once for each value, with
+its own warrant.
 
 A goal's warrant is written with the constraints that are active for that goal
 (§4). A new trace is written when a constraint changes.

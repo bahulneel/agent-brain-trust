@@ -4,13 +4,13 @@
 
 **Depends on.** [`rpl`](rpl.md).
 
-**Not provided.** A new relational core. Warrant, memo, rubric, caveat, mandate, collapse, and any algebra over answer sets stay [`lrpl`](lrpl.md) where that layer is taken. Modal places stay [`modal`](modal.md). Nucleus itself is not this layer: [Nucleus](https://github.com/michaelwhitford/nucleus) (AGPL). This repository is MIT.
+**Not provided.** A new relational core. Warrant, memo, rubric, and caveat stay [`lrpl`](lrpl.md) where that layer is taken. Modal places stay [`modal`](modal.md). Nucleus itself is not this layer: [Nucleus](https://github.com/michaelwhitford/nucleus).
 
 ---
 
 ### rpln.1 — Two languages, two meeting places
 
-**Law.** RPL/n is two separate, orthogonal languages used together. Nucleus is for execution. RPL is for belief. Neither encodes the other. Nucleus is an execution language for modelling cognition. It is not a checker. They meet in two places only, and only what crosses there has to be compatible: RPL is Nucleus's knowledge base, and Nucleus queries it; RPL's async relations are where Nucleus surfaces from RPL's side. A symbol that appears in both languages does not matter unless it crosses.
+**Law.** RPL/n is two separate, orthogonal languages used together. Nucleus is for execution. RPL is for belief. Neither encodes the other. Nucleus is an execution language for modelling cognition. They meet in two places only, and only what crosses there has to be compatible: RPL is Nucleus's knowledge base, and Nucleus queries it; RPL's async relations are where Nucleus surfaces from RPL's side. A symbol that appears in both languages does not matter unless it crosses.
 
 **FOL reading.** *Comment.* Two languages. Compatibility is required only of what crosses.
 
@@ -26,9 +26,9 @@
 
 ### rpln.2 — A query runs against one or more worlds
 
-**Law.** Nucleus sees belief through contextual queries, each run against one or more worlds. A world can match any subgraph of the belief graph. A modal world, a time frame, and plain `now` are all worlds. A world is built by narrowing, step by step, in RPL's own logic or in plain text. Plain text is for a world that is hard to describe in logic and easy to describe in English. The agent's understanding is at work in that step. A plain-text step is a step of the same kind as a step in logic. Because the world is chosen outside the query, the query itself needs only first-order or second-order logic.
+**Law.** Nucleus sees belief through contextual queries, each run against one or more worlds. A world can match any subgraph of the belief graph. A modal world, a time frame, and plain `now` are all worlds. A world is built by narrowing, step by step, in RPL's own logic or in plain text. Plain text is for a world that is hard to describe in logic and easy to describe in English. The agent's understanding is at work in that step. A plain-text step is a step of the same kind as a step in logic. Choosing the world outside the query also helps reduce the many logics to first-order or second-order logic. A warrant is not a world; a trace applies in a world when that world entails the trace's warrant ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
 
-**FOL reading.** The query is first-order or second-order. The world is chosen outside it.
+**FOL reading.** Choosing the world outside the query also helps reduce the many logics to first-order or second-order logic.
 
 **Surface.** The world or worlds of a query form (rpln.3).
 
@@ -42,7 +42,7 @@
 
 ### rpln.3 — Three query forms
 
-**Law.** The query forms are exactly `query(select, where, in: [W...])`, `join(select, on: { where: [W...] })`, and `diff(select, where, in-src, in-dst)`. `select` comes first in every form and is the lvars that act as the head. `where` is the query. `in` is the world or worlds. In `query`, several worlds mean union: an answer that holds in any of them. In `join`, each query is paired with a list of worlds and must hold in all of them, and the `select` lvars are the joint head of all the queries. `diff` is one query against exactly two worlds and gives three sets: answers only in `in-src`, answers only in `in-dst`, and answers in both.
+**Law.** The query forms are exactly `query(select, where, in: [W...])`, `join(select, on: { where: [W...] })`, and `diff(select, where, in-src, in-dst)`. `select` comes first in every form and is the lvars that act as the head. `where` is the query. `in` is the world or worlds. In `query`, several worlds mean union: an answer that holds in any of them. In `join`, each query is paired with a list of worlds and must hold in all of them, and the `select` lvars are the joint head of all the queries. `where` in `on: { where: [W...] }` stands for a query. It is not a literal key. Each key of `on` is a query. Its value is the list of worlds that query must hold in. `diff` is one query against exactly two worlds and gives three sets: answers only in `in-src`, answers only in `in-dst`, and answers in both.
 
 **FOL reading.** `query` is satisfaction in some chosen world. `join` is satisfaction in every world of each paired list. `diff` compares one query in two worlds.
 
@@ -50,7 +50,7 @@
 
 **Spec.** [rpln.md §3](../../docs/rpl/specification/rpln.md#3-query-forms).
 
-**Example.** `query(select, where, in: [W...])`.
+**Example.** `query(select, where, in: [W...])`. `join(select, on: { q1: [W1, W2], q2: [W3] })`.
 
 **Not.** A fourth query form.
 
@@ -58,23 +58,23 @@
 
 ### rpln.4 — An answer is a set of bindings
 
-**Law.** RPL thinks in bindings, not values. An answer is a set of bindings for the `select` lvars. RPL/n fixes no result format. It relies on RPL's existing loose treatment of results.
+**Law.** RPL thinks in bindings, not values. An answer is a set of bindings for the `select` lvars. A result coming back from Nucleus is matched with lvars in metadata, as in Relational abstraction ([rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint)).
 
 **FOL reading.** An answer is a set of substitutions for the head lvars.
 
 **Surface.** Bindings of the `select` lvars.
 
-**Spec.** [rpln.md §4](../../docs/rpl/specification/rpln.md#4-answers), [rpl.md §15.9](../../docs/rpl/specification/rpl.md#159-rpl-shell-mode-user-message-convention).
+**Spec.** [rpln.md §4](../../docs/rpl/specification/rpln.md#4-answers), [rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint).
 
 **Example.** An answer for `select` lvar `?bed` is a set of bindings for `?bed`.
 
-**Not.** A fixed serialisation of answers.
+**Not.** A result treated as a value rather than as bindings matched with lvars in metadata.
 
 ---
 
 ### rpln.5 — One closed async form
 
-**Law.** The hook from RPL into Nucleus is one closed general form: `async(label, binding: {lvars: val}, world)`. Nucleus defines a multimethod. This form dispatches on `label` to an explicit method for that label, with a default method for labels it does not know. The form RPL depends on stays closed and can always fall back. The set of methods stays open. Dispatch sites compose over several sources.
+**Law.** The hook from RPL into Nucleus is one closed general form: `async(label, binding: {lvars: val}, world)`. Nucleus defines a multimethod. This form dispatches on `label` to an explicit method for that label, with a default method for labels it does not know. The method for a label has the explicit form `rpl[label](world, ...lvars)`. The form RPL depends on stays closed and can always fall back. The set of methods stays open. Dispatch sites compose over several sources.
 
 **FOL reading.** *Comment.* Dispatch on a label, with a default. Not a new RPL connective.
 
@@ -90,7 +90,7 @@
 
 ### rpln.6 — A source is a fact; an action becomes belief as a trace
 
-**Law.** A source is a fact like any other. Acquiring one is an action of the agent, recorded as a trace, so it takes part in reasoning. The sources active at a point are therefore also a world. Two sources that disagree are a matter of which world applies. Facts from a conversation may be contingent on sources, and sources on conversation facts, in any combination. Any action Nucleus takes becomes belief once it is recorded as a trace. The trace is not a special async mechanism. Async is one use of it.
+**Law.** A source is a fact like any other. Acquiring one is an action of the agent, recorded as a trace, so it takes part in reasoning. Acquiring a source is temporal and conflicts between sources are modal, so the sources active at a point are also a world. Two sources that disagree are a matter of which world applies. Provenance in a fact's metadata records what the fact is contingent on ([rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata)). Facts from a conversation may be contingent on sources, and sources on conversation facts, in any combination. Any action Nucleus takes becomes belief once it is recorded as a trace. The trace is not a special async mechanism. Async is one use of it.
 
 **FOL reading.** *Comment.* Sources and Nucleus actions enter the same memory as other traces ([`rpl.6`](rpl.md)).
 

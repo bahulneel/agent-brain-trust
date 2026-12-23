@@ -36,7 +36,7 @@ Before an lvar is bound, the agent records candidate worlds as a constraint memo
 In the second form, `?level` and `?station` would have to come from the decorated statement, so the rubric does not close them. In the first form the rubric does.
 
 - Every rubric in the memo mentions the lvar the memo is attached to.
-- Inside a rubric, `?_name` marks a value the rubric itself must close. A plain lvar `?name` is not the rubric's to close.
+- Inside a rubric, `?_name` marks a value the rubric itself must close. Any other plain lvar `?name` is not the rubric's to close.
 - A rubric with an unknown still open is not finished.
 - Each rubric is its own scope for unknown names. `?_station` in one rubric does not co-refer with `?_station` in another rubric of the same set.
 - A rubric is a held value, not a rule body, so unknowns may be written in it.
@@ -52,7 +52,21 @@ In the second form, `?level` and `?station` would have to come from the decorate
 - Retract a rubric when its caveats cannot all hold. That retraction is non-monotonic and is recorded as a new trace.
 
 **Change**:
-A memo's value changes only by writing a new trace for a statement. Repeating `^:memo` does not add a rubric.
+A memo's value changes only by writing a new trace for a statement. A second memo never adds an alternative to the set; it narrows the ones that are there. Memos accumulate by conjunction: the combined memo pairs every rubric of one memo with every rubric of the other, and each pair holds the caveats of both. The combined memo is written as a new trace. Unknowns from the two rubrics stay distinct. Repeating the same memo changes nothing.
+
+```rpl
+?room ^:memo $<quiet(?room)>
+?room ^:memo #{ $<cheap(?room)> $<near-station(?room)> }
+```
+
+combine to
+
+```rpl
+?room ^:memo #{
+  $<quiet(?room), cheap(?room)>
+  $<quiet(?room), near-station(?room)>
+}
+```
 
 **Realisation**:
 An lvar is realised (bound to a ground value) when:
@@ -81,5 +95,5 @@ Further LRPL-related **additional logics** (existential, modal, interpretive) ar
 
 ## 5. Extended Timestep
 Phases 3, 7, and 8 of the eager timestep are modified:
-- **Phase 3 & 7 (Quiesce + propagate memos)**: Apply constraints to memos, retract a rubric when its caveats cannot all hold, realise lvars when exactly one rubric remains and it is fully ground, including having no unknown left open, and report `%fail(?reason, ?explanation)` when no rubric remains.
+- **Phase 3 & 7 (Quiesce + propagate memos)**: Apply constraints to memos, combine different memos on the same lvar by conjunction, retract a rubric when its caveats cannot all hold, realise lvars when exactly one rubric remains and it is fully ground, including having no unknown left open, and report `%fail(?reason, ?explanation)` when no rubric remains.
 - **Phase 8 (Dispatch asyncs)**: Lazy expressions are excluded from dispatch unless entered.

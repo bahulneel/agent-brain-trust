@@ -146,9 +146,9 @@ meant.
 
 The memo says something about the lvar it is attached to, so every rubric in
 the memo mentions that lvar. Inside a rubric, an unknown `?_name` marks a
-value the rubric itself must close. A plain lvar `?name` is not the rubric's
-to close: its value has to be provided by the statement the memo decorates. A
-rubric with an unknown still open is not finished.
+value the rubric itself must close. Any other plain lvar `?name` is not the
+rubric's to close: its value has to be provided by the statement the memo
+decorates. A rubric with an unknown still open is not finished.
 
 Each rubric is its own scope for unknown names. Occurrences of `?_station` in
 one rubric co-refer, and `?_station` in another rubric of the same set is a
@@ -186,9 +186,38 @@ trace (rpl.md §12).
 
 ### 3.2 Change and Realisation
 
-A memo's value changes only by writing a new trace for a statement. Repeating
-`^:memo` does not add a rubric, so `:memo` is an exception to the
-accumulate-as-a-set rule for metadata, alongside `:given` (rpl.md §11).
+A memo's value changes only by writing a new trace for a statement. A second
+memo never adds an alternative to the set; it narrows the ones that are there.
+`:memo` is an exception to the accumulate-as-a-set rule for metadata,
+alongside `:given` (rpl.md §11).
+
+Memos accumulate by conjunction. When two rules put different memos on the
+same lvar, the lvar must satisfy both. The combined memo pairs every rubric
+of one memo with every rubric of the other. Each pair is one rubric that
+holds the caveats of both. The combined memo is written as a new trace, so
+the rule that a memo's value changes only by a new trace still holds. A pair
+whose caveats cannot all hold drops out, as any rubric does. If no pair is
+left, the result is `%fail(?reason, ?explanation)`. This is how incompatible
+constraints on one lvar surface before either rule fires. Unknown names are
+scoped per rubric, so when two rubrics are combined, their unknowns stay
+distinct: `?_x` from one and `?_x` from the other are not made to co-refer.
+Rename one of them if the names clash. Repeating the same memo changes
+nothing.
+
+```rpl
+?room ^:memo $<quiet(?room)>
+?room ^:memo #{ $<cheap(?room)> $<near-station(?room)> }
+```
+
+combine to
+
+```rpl
+?room ^:memo #{
+  $<quiet(?room), cheap(?room)>
+  $<quiet(?room), near-station(?room)>
+}
+```
+
 Retraction of a rubric is non-monotonic.
 
 An lvar is **realised** (bound to a ground value) when:
@@ -354,9 +383,10 @@ Extends rpl.md §18. Phases 3, 7, and 8 are modified:
 
 **Memo propagation** (phases 3 and 7, after standard quiescence):
 1. Apply accumulated constraints to each unbound lvar's memo.
-2. Retract a rubric when its caveats cannot all hold, and record that as a new trace.
-3. Realise lvars when exactly one rubric remains and it is fully ground, including having no unknown left open.
-4. When no rubric remains, the result is `%fail(?reason, ?explanation)` (rpl.md §15.7).
+2. When two rules put different memos on the same lvar, combine them by conjunction and write the combined memo as a new trace.
+3. Retract a rubric when its caveats cannot all hold, and record that as a new trace.
+4. Realise lvars when exactly one rubric remains and it is fully ground, including having no unknown left open.
+5. When no rubric remains, the result is `%fail(?reason, ?explanation)` (rpl.md §15.7).
 
 **Lazy dispatch** — avars inside `$<expr>` are not dispatched at phase 8 unless
 the expression has been entered (via stall or expansion `#$<expr>`).

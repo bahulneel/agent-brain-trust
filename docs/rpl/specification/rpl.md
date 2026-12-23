@@ -1233,8 +1233,9 @@ existing members; across worlds (abductive branches, etc.) the
 results **union**. Metadata is never **set** in the destructive sense (replacing a
 single value). Asserting a key again **adds** another member—e.g. **`:pred`** may
 be recorded for one relation and asserted again for another without overwriting
-the first. **`:memo`** does not accumulate: repeating **`^:memo`** does not add a
-rubric. A memo’s value changes only by writing a new trace for a statement
+the first. **`:memo`** does not accumulate as a set: a second memo never adds
+an alternative; it narrows the rubrics that are there, by conjunction. A
+memo’s value changes only by writing a new trace for a statement
 ([lrpl.md §3](lrpl.md)).
 
 **Distribution** — `^` on a grouped body distributes only to literals whose vars

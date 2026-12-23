@@ -21,6 +21,7 @@ reasoning state is easier to inspect, question, and improve.
 | [bots/rpl-bot.md](bots/rpl-bot.md) | Starting brief for the RPL test bot: closure, kernel probes, gaps |
 | [rpl spec](specification/rpl.md) | Normative base spec: syntax, semantics, runtime, grammar |
 | [lrpl spec](specification/lrpl.md) | Normative LRPL delta (lazy expressions, memos, stdlib) |
+| [rpln spec](specification/rpln.md) | Normative RPL/n: RPL for belief, Nucleus for execution |
 | [logics.md](specification/logics.md) | Additional logics: existential, modal, interpretive (`:@`, `@:`) |
 | [glyphs.md](glyphs.md) | Presentation glyphs for the logic-pair connectives (ASCII stays canonical) |
 | [tutorial/](tutorial/) | Continuations of the worked example (full recipe protocol, cook mode, kitchen context, scheduling, handoff) |
@@ -284,6 +285,8 @@ RPL is a protocol language, not a programming language:
 
 - [rpl spec](specification/rpl.md) — Base specification: syntax, semantics, execution model, grammar.
 - [lrpl spec](specification/lrpl.md) — LRPL delta: lazy evaluation, memos, satisfactory quiescence, stdlib.
+- [rpln spec](specification/rpln.md) — RPL/n: RPL for belief and Nucleus for execution, meeting at queries and async relations.
+- [rpln layer](../../rpl/layer/rpln.md) — Layer laws for RPL/n.
 - [logics.md](specification/logics.md) — Additional logic frameworks: existential, modal, and interpretive operators.
 - [glyphs.md](glyphs.md) — Presentation glyphs for the logic-pair connectives; ASCII remains canonical.
 - [tutorial/](tutorial/) — Full recipe protocol, cook mode, kitchen context, scheduling, handoff.

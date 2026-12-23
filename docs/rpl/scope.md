@@ -129,4 +129,5 @@ tooling may still be specified in separate normative documents when needed.
 - [enterprise.md](enterprise.md) — enterprise boundaries and HCI fit.
 - [specification/rpl.md](specification/rpl.md) — base normative specification.
 - [specification/lrpl.md](specification/lrpl.md) — LRPL delta specification.
+- [specification/rpln.md](specification/rpln.md) — RPL/n: RPL for belief, Nucleus for execution.
 - [specification/logics.md](specification/logics.md) — additional logics (existential, modal, interpretive).

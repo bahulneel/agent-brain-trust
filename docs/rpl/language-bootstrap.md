@@ -9,6 +9,7 @@ The language is offered as **named layers**. A layer depends on zero or more oth
 Language **layers** live under [`rpl/layer/`](../../rpl/layer/). **Normative specifications** live under [`docs/rpl/specification/`](specification/).
 
 - **Normative:** [rpl.md](specification/rpl.md), and [lrpl.md](specification/lrpl.md) where a host adopts `lrpl`.
+- **RPL/n:** [rpln.md](specification/rpln.md) where a host adopts `rpln`.
 - **Optional logics:** [logics.md](specification/logics.md) — layers `existential`, `modal`, `interpretive`.
 - **Grounding (non-normative):** [theory.md](theory.md), [motivation.md](motivation.md), [vision.md](vision.md), [scope.md](scope.md).
 
@@ -41,6 +42,7 @@ Each law uses: **Law**, **FOL reading** (or *comment*), **Surface**, **Spec**, *
 | [`modal`](../../rpl/layer/modal.md) | Perspective `~:` `:~` | `rpl` | [logics.md](specification/logics.md) §3 |
 | [`interpretive`](../../rpl/layer/interpretive.md) | Languages `:@` `@:` | `rpl` | [logics.md](specification/logics.md) §4 |
 | [`lrpl`](../../rpl/layer/lrpl.md) | Lazy evaluation, memos, satisfactory quiescence, lazy stdlib | `rpl` | [lrpl.md](specification/lrpl.md) |
+| [`rpln`](../../rpl/layer/rpln.md) | RPL for belief and Nucleus for execution; queries against worlds; one closed async form | `rpl` | [rpln.md](specification/rpln.md) |
 
 ```mermaid
 flowchart BT
@@ -56,6 +58,7 @@ flowchart BT
   modal --> rpl
   interpretive --> rpl
   lrpl --> rpl
+  rpln --> rpl
 ```
 
 `fol` is not full classical first-order logic. It is the definite Horn / Datalog-shaped fragment the specs write. `not` is negation by absence (failure to prove); `¬A` is stated retraction, sugar for `A -: false` ([fol.5](../../rpl/layer/fol.md), [rpl.md §12.4](specification/rpl.md#124-trace-retraction)).
@@ -100,7 +103,7 @@ ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
 ## Related documents
 
 - Layer files: [`rpl/layer/`](../../rpl/layer/)
-- [rpl.md](specification/rpl.md), [lrpl.md](specification/lrpl.md), [logics.md](specification/logics.md)
+- [rpl.md](specification/rpl.md), [lrpl.md](specification/lrpl.md), [rpln.md](specification/rpln.md), [logics.md](specification/logics.md)
 - [theory.md](theory.md), [motivation.md](motivation.md), [README.md](README.md)
 - [bootstrapping.md](bootstrapping.md) — not a layer
 - [bots/rpl-bot.md](bots/rpl-bot.md) — test-bot brief for the metacognitive kernel; not a layer

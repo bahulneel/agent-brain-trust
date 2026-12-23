@@ -12,15 +12,15 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.1 — Lazy expressions
 
-**Law.** `<expr>` participates in outward constraints on its free variables. Its interior is not the same reading as bare `EXPR` until progress requires it or `#<expr>` expands it.
+**Law.** `$<expr>` participates in outward constraints on its free variables. Its interior is not the same reading as bare `EXPR` until progress requires it or `#$<expr>` expands it. `$<` is one opening token. A comparison inside `$<...>` is parenthesised.
 
 **FOL reading.** *Comment.* Evaluation control, not a new connective on truth.
 
-**Surface.** `<expr>`, `#<expr>`.
+**Surface.** `$<expr>`, `#$<expr>`.
 
 **Spec.** [lrpl.md §2](../../docs/rpl/specification/lrpl.md#2-lazy-expressions).
 
-**Example.** An avar inside `<expr>` is not dispatched until the expression is entered.
+**Example.** An avar inside `$<expr>` is not dispatched until the expression is entered.
 
 **Not.** A third variable sigil. `?` and `$` stay [`rpl`](rpl.md).
 
@@ -28,11 +28,11 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.2 — Constraint memos
 
-**Law.** Before an lvar is bound, candidate worlds may be recorded as a DNF memo on its metadata. Unsatisfiable disjuncts retract.
+**Law.** Before an lvar is bound, candidate worlds may be recorded as a memo whose value is a set of rubrics. A rubric is one lazy expression `$<caveat, caveat>`. A rubric drops out when its caveats cannot all hold. Repeating `^:memo` does not add a rubric.
 
 **FOL reading.** *Comment.* Tracked disjunctions of constraints. Retraction is non-monotonic ([`mck`](mck.md)).
 
-**Surface.** `?x ^ {:memo DNF-EXPR}`, `?x ^:memo ?dnf`.
+**Surface.** `?x ^:memo #{ $<caveat> }`, `?x ^:memo $<caveat>`, `?x ^:memo ?memo`.
 
 **Spec.** [lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos).
 
@@ -68,6 +68,6 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Spec.** [lrpl.md §1](../../docs/rpl/specification/lrpl.md#1-overview), [lrpl.md §5](../../docs/rpl/specification/lrpl.md), [lrpl.md §7](../../docs/rpl/specification/lrpl.md).
 
-**Example.** `<$label(...)>` is lazy expression plus lazy tool dispatch.
+**Example.** `$<$label(...)>` is lazy expression plus lazy tool dispatch.
 
 **Not.** A requirement that every host have a filesystem.

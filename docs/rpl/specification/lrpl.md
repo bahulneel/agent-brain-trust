@@ -12,7 +12,7 @@ below add **meaning** for lazy forms and memos, not a mandatory execution recipe
 LRPL adds three capabilities to RPL:
 
 - **Lazy expressions** — deferred evaluation until forward progress requires it
-- **Constraint memos** — candidate world tracking for unbound lvars in DNF
+- **Constraint memos** — candidate world tracking for unbound lvars as a set of rubrics
 - **Satisfactory quiescence** — goal-relative quiescence boundary in place of
   full fixpoint
 
@@ -31,18 +31,19 @@ layer long- and short-term memory on top of one.
 
 **Lazy tool dispatch** — LRPL’s delta on rpl.md §14: a tool invocation **`$label(…)`**
 does not run its external capability until forward progress needs a result only
-that call can supply (normative detail §5.0). That is independent of **`<expr>`**
+that call can supply (normative detail §5.0). That is independent of **`$<expr>`**
 (§2), which defers when a wrapped subexpression counts as fully present for
-derivation; `<$label(…)>` applies both mechanisms.
+derivation; `$<$label(…)>` applies both mechanisms.
 
 Academic grounding (Bloom, CALM, monotonic vs non-monotonic points) —
 [theory.md](../theory.md).
 
 **LRPL coordination points** — Lazy evaluation, memo narrowing, and forced
-realisation are **monotonic** where facts and memos accumulate; **memo disjunct
-retraction**, **lazy entry**, and **forced lvar realisation** are additional
+realisation are **monotonic** where facts accumulate; **rubric retraction**,
+**lazy entry**, and **forced lvar realisation** are additional
 **non-monotonic coordination points** alongside those in [rpl.md §18.1](rpl.md#181-two-layers)
-([theory.md](../theory.md#monotonic-and-non-monotonic-points-lrpl)).
+([theory.md](../theory.md#monotonic-and-non-monotonic-points-lrpl)). A memo’s
+value changes only by writing a new trace for a statement (rpl.md §12).
 
 **Additional logics** — Existential, modal, and interpretive operators are specified in
 [logics.md](logics.md). Hosts may also add tools and grammar in separate specs;
@@ -53,7 +54,7 @@ normative text for such an extension lives only in its own document.
 Adds to rpl.md §3:
 
 ```
-<expr>    lazy: deferred until progress stalls or until `#<expr>` expands it
+$<expr>    lazy: deferred until progress stalls or until `#$<expr>` expands it
 ```
 
 All other variable forms are as in rpl.md.
@@ -65,34 +66,46 @@ All other variable forms are as in rpl.md.
 Adds to rpl.md §3, §10.
 
 ```
-LAZY-EXPR = '<' EXPR '>'
+LAZY-EXPR = '$' '<' EXPR '>'
 ```
 
-Valid wherever LITERAL is valid (rpl.md §10).
+**`$<`** is one opening token, recognised before **`$name`** and before an
+aggregate **`<`**. **`$`** already marks a value that arrives later, and a lazy
+expression is one.
 
-The **meaning** of `<expr>` includes **deferral**: constraints from outside may
+Valid wherever LITERAL is valid (rpl.md §10). A bare **`<slot, ...>`** is an
+aggregate (rpl.md §4.1).
+
+The **meaning** of `$<expr>` includes **deferral**: constraints from outside may
 bear on its free variables, but the interior is **not** yet asserted as the same
 reading as plain `EXPR` until either progress **stalls** without the bindings it
-would yield, or **`#<expr>`** supplies the **syntax** reading of the lazy wrapper
+would yield, or **`#$<expr>`** supplies the **syntax** reading of the lazy wrapper
 at that site (rpl.md §5.7). Once the interior counts as **present** under that
 reading, accumulated constraints on those variables apply as usual; novelty and
 store updates follow rpl.md §18.2.
 
-**Expansion at a lazy site.** `#<expr>` is the form whose **meaning** is: at this
+**Expansion at a lazy site.** `#$<expr>` is the form whose **meaning** is: at this
 position, the deferred body is read **as** `EXPR` (brackets dropped) for purposes
 of constraints and derivation (rpl.md §3, §5.7). That is the LRPL-specific
 expansion case; all other expansion **meaning** is as in rpl.md.
 
-**Deferral without `#<expr>`.** The lazy form still **says** that the interior is
+**Deferral without `#$<expr>`.** The lazy form still **says** that the interior is
 not yet contributing as a full `EXPR` would; **when** implementations widen that
 assertion (e.g. on stall) is not fixed by this delta (cf. [motivation.md](../motivation.md#language-overview-why-rpl-is-shaped-this-way) on non-prescriptive scheduling).
 
-**Free variable scope.** Variables appearing both inside and outside `<expr>`
+**Free variable scope.** Variables appearing both inside and outside `$<expr>`
 are shared. Variables appearing only inside are scoped to the expression.
 
-**Avar interaction.** An avar inside `<expr>` is not dispatched until the
+**Avar interaction.** An avar inside `$<expr>` is not dispatched until the
 expression is entered. Dispatch then occurs in the next cycle's phase 8
-(§8 below).
+(§6 below).
+
+**Comparisons.** A comparison using **`<`**, **`>`**, **`<=`** or **`>=`**
+inside a lazy expression must be parenthesised: `$<(?age > 3)>`. Otherwise a
+closing **`>`** can be read as a comparison, as in `[$<?a> ?b]`.
+
+**Commas.** Commas inside `$<...>` are conjunction, as in any body, not slot
+separators.
 
 ---
 
@@ -100,18 +113,31 @@ expression is entered. Dispatch then occurs in the next cycle's phase 8
 
 Adds to rpl.md §11, §12.
 
+A **rubric** is a conjunction of caveats written as one lazy expression,
+`$<caveat, caveat>`. It is met when every caveat holds. Caveat order does not
+change what it admits. The caveats are held, not asserted. This is disjunctive
+normal form: the set is the disjunction and each rubric is a conjunction.
+
 Before an lvar is bound, the agent records candidate worlds as a constraint
-memo in **disjunctive normal form** (DNF), stored under `:memo` in the lvar's
-metadata:
+memo. The value of `:memo` on an lvar is a set of rubrics, stored in the
+lvar's metadata:
 
 ```rpl
-?x ^ {:memo DNF-EXPR}
-?x ^:memo ?dnf
+?room ^:memo #{
+  $<quiet(?room), cheap(?room)>
+  $<near-station(?room)>
+}
+?room ^:memo $<quiet(?room), cheap(?room)>
+?room ^:memo ?memo
 ```
 
+A single rubric may be written without the set, because base RPL treats a
+singleton and a set of one as equivalent (rpl.md §18.2). `?room ^:memo ?memo`
+reads a memo.
+
 ```
-DNF-EXPR = DNF-CONJ | DNF-CONJ '|' DNF-EXPR
-DNF-CONJ = '(' BODY ')'
+RUBRIC = LAZY-EXPR
+MEMO   = RUBRIC | '#' '{' RUBRIC [ RUBRIC ]* '}' | LVAR
 ```
 
 ### 3.1 Purpose
@@ -122,16 +148,26 @@ or uncertain.
 **Early conflict detection** — incompatible constraints on the same lvar surface
 before either rule fires.
 
-**Non-monotonic reasoning** — unsatisfiable disjuncts are retracted as new
-facts arrive. Retraction is recorded in the trace (rpl.md §12.4).
+**Constraint propagation** — the memo stays on the variable and carries the
+caveats that still hold.
 
-### 3.2 Accumulation and Realisation
+**Non-monotonic reasoning** — a rubric drops out when its caveats cannot all
+hold. That is retraction, it is non-monotonic, and it is recorded as a new
+trace (rpl.md §12).
 
-Memos accumulate monotonically. Retraction of a disjunct is non-monotonic.
+### 3.2 Change and Realisation
+
+A memo's value changes only by writing a new trace for a statement. Repeating
+`^:memo` does not add a rubric, so `:memo` is an exception to the
+accumulate-as-a-set rule for metadata, alongside `:given` (rpl.md §11).
+Retraction of a rubric is non-monotonic.
 
 An lvar is **realised** (bound to a ground value) when:
-- exactly one fully-ground disjunct remains, or
+- exactly one rubric remains and it is fully ground, or
 - a downstream goal requires a ground value and no further progress is possible
+
+When no rubric remains, the result is `%fail(?reason, ?explanation)`
+(rpl.md §15.7).
 
 Realisation is a last resort. Forced realisation is non-monotonic and is
 recorded in the trace.
@@ -184,13 +220,13 @@ capability until derivation, goal satisfaction, or memo propagation **requires**
 value, binding, or effect that only that invocation can provide. Speculative or
 eager tool execution is not prescribed by this document.
 
-**`<expr>`** (§2) is a different axis: it defers when the interior participates as
-ordinary syntax in the rule. Wrapping `<$label(…)>` combines expression deferral with
-lazy tool dispatch; an unwrapped call is subject only to the latter.
+**`$<expr>`** (§2) is a different axis: it defers when the interior participates as
+ordinary syntax in the rule. Wrapping `$<$label(…)>` combines expression deferral with
+lazy tool dispatch; an unwrapped tool call is subject only to the latter.
 
 ### 5.1 `$index`
 
-Maps an external source to a relation's argument positions.
+Maps an external source to an atom's argument positions.
 
 ```
 $index(LOCATION)
@@ -205,7 +241,7 @@ When the string names an **interpretive language** (see [logics.md](logics.md) �
 hosts apply the projection / reading rules associated with that label; otherwise
 the string is an opaque host-defined hint.
 
-**Collection avar** — the `$`-marked argument in a source relation identifies
+**Collection avar** — the `$`-marked argument in a source atom identifies
 the collection to enumerate. One `$`-marked arg per call. Nesting is unwound
 by repeated application, each level carrying parent bindings forward.
 
@@ -289,17 +325,17 @@ Extends rpl.md §18. Phases 3, 7, and 8 are modified:
 
 **Memo propagation** (phases 3 and 7, after standard quiescence):
 1. Apply accumulated constraints to each unbound lvar's memo.
-2. Retract unsatisfiable disjuncts.
-3. Realise lvars with exactly one ground disjunct.
-4. Surface conflict if no disjuncts remain.
+2. Retract a rubric when its caveats cannot all hold, and record that as a new trace.
+3. Realise lvars when exactly one rubric remains and it is fully ground.
+4. When no rubric remains, the result is `%fail(?reason, ?explanation)` (rpl.md §15.7).
 
-**Lazy dispatch** — avars inside `<expr>` are not dispatched at phase 8 unless
-the expression has been entered (via stall or expansion `#<expr>`).
+**Lazy dispatch** — avars inside `$<expr>` are not dispatched at phase 8 unless
+the expression has been entered (via stall or expansion `#$<expr>`).
 
 **Additional failure modes** (extends rpl.md §18.6):
 
 ```
-Memo conflict (no disjuncts remain)    agent surfaces; user decides
+Memo conflict (no rubric remains)      %fail(?reason, ?explanation) (rpl.md §15.7)
 Lazy expr never entered                silent; goal may be unsatisfiable
 Realisation forced prematurely         agent warns; records in trace
 ```
@@ -357,7 +393,7 @@ those belong in short-term memory (§7.4).
 ### 7.4 Committing intermediate results (short-term)
 
 When the agent **can** write files, it **should** persist **constraint** and memo
-**intermediate results** — including DNF memos (§3), open invariants, and partial
+**intermediate results** — including rubric memos (§3), open invariants, and partial
 bindings — to **short-term** files under **`.rpl`**, not to the long-term append log.
 Hosts **may** merge or discard short-term files when a task completes, a session ends,
 or satisfactory quiescence (§4) settles the relevant bindings into ground form; at that
@@ -394,26 +430,29 @@ Extends rpl.md Appendix. Nonterminals not listed here are unchanged there—incl
 `STRING`, which allows both single- and double-quoted strings (rpl.md §2).
 
 ```
-VAR      += LAZY-EXPR
-LAZY-EXPR = '<' EXPR '>'
+VAR       += LAZY-EXPR
+EXPANSION += '#' LAZY-EXPR
+LAZY-EXPR  = '$' '<' EXPR '>'
+-- '$<' is one opening token, recognised before '$' NAME and before AGGREGATE.
+-- A comparison inside LAZY-EXPR is parenthesised: $<(?age > 3)>.
+-- Commas inside LAZY-EXPR are conjunction, not slot separators.
 
-MEMO      = DNF-EXPR
-DNF-EXPR  = DNF-CONJ | DNF-CONJ '|' DNF-EXPR
-DNF-CONJ  = '(' BODY ')'
+RUBRIC     = LAZY-EXPR
+MEMO       = RUBRIC | '#' '{' RUBRIC [ RUBRIC ]* '}' | LVAR
 
-INDEX-CALL         = '$index' '(' INDEX-LOC [ ',' STRING ]? ')'
-INDEX-LOC          = STRING | RELATION-WITH-AVAR
-RELATION-WITH-AVAR = LABEL '(' [ INDEX-ARG [ ',' INDEX-ARG ]* ]? ')'
-INDEX-ARG          = LVAR | ASYNC-VAR | CONSTANT | '_'
+INDEX-TOOL         = '$index' '(' INDEX-LOC [ ',' STRING ]? ')'
+INDEX-LOC          = STRING | ATOM-WITH-AVAR
+ATOM-WITH-AVAR     = LABEL '(' [ INDEX-ARG [ ',' INDEX-ARG ]* ]? ')'
+INDEX-ARG          = LVAR | ASYNC-VAR | SSA-VAR | WILDCARD | UNKNOWN | CONSTANT | '_'
 
-READ-CALL          = '$read' '(' READ-ARG ',' READ-ARG ')'
+READ-TOOL          = '$read' '(' READ-ARG ',' READ-ARG ')'
 READ-ARG           = LVAR | STRING
 
 STDLIB = '$index' | '$read' | '$generate' | '$write' | '$json' | '$copy'
        | '$transform'
 ```
 
-`:memo` is a reserved metadata key; its value must be `DNF-EXPR`.
-One `$`-marked arg per `$index` call.
-`READ-CALL` is the surface form for the `$read` tool (label `read`).
-`STDLIB` names may not be used as user-defined relation names.
+`:memo` is a reserved metadata key; its value must be `MEMO`.
+One `$`-marked arg per `$index` tool call.
+`READ-TOOL` is the surface form for the `$read` tool (label `read`).
+`STDLIB` names may not be used as user-defined predicate symbols.

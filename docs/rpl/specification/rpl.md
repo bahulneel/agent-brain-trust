@@ -184,7 +184,7 @@ dependence is the identity across a merge or an expansion. The same annotation
 gives an anonymous **`?_`** a global identity.
 
 **`:given` does not accumulate.** Other metadata keys union a set of values
-(§11). **`:given`** identifies one unknown’s dependence. Two **`:given`**
+(§11), except **`:memo`** ([lrpl.md §3](lrpl.md)). **`:given`** identifies one unknown’s dependence. Two **`:given`**
 values on the same unknown must unify. Conflicting dependences fail
 unification or merge. They are not unioned into a set of incompatible
 dependences. A local **`?_name`** with no **`^:given`** is alpha-renamed
@@ -247,8 +247,8 @@ argument goes beyond plain Datalog, which has no such form.
 **`?`** or an lvar starts **lvar expansion** (`#?x`); **`"`** or **`'`** starts
 **string unquote** (`#"…"`, §5.7); **`&`** starts **collection
 splice** (`#&`); **`{`** starts a **set** (`#{…}`); a **name** in a
-**label** is **`NS#NAME`** (§9); in LRPL, **`<`** after **`#`** expands a lazy
-expression (`#<expr>`, [lrpl.md](lrpl.md)).
+**label** is **`NS#NAME`** (§9); in LRPL, **`$<`** after **`#`** expands a lazy
+expression (`#$<expr>`, [lrpl.md](lrpl.md)).
 
 Together, this is **declarative**: it states what the sentence **asserts** about
 values and forms, not how an engine **schedules** work.
@@ -388,15 +388,10 @@ lvars with `_`.
 an aggregate. `<=` and `>=` are unchanged and are never brackets.
 
 **Not an LRPL lazy expression.** [lrpl.md](lrpl.md) §2 spells a lazy expression
-as `<` EXPR `>`. The ASCII brackets are the same pair. In this specification a
-matched pair whose interior is a slot list is an **aggregate**. A matched pair
-whose interior is an `EXPR` that is not a slot list — an atom, or an
-interior that contains `:-` — remains the lazy expression where LRPL is
-adopted. Inside an aggregate the comma **separates slots**; it is not
-conjunction, so `<?x, ?y>` is two slots. The glyph form is only an aggregate.
-`#<expr>` remains LRPL expansion of a lazy expression (§3, §5.7), not an
-aggregate. LRPL’s own text is unchanged by this section; the priority here is
-the reading for base RPL.
+as `$<` EXPR `>`. A bare matched pair `<` … `>` is an **aggregate**. Inside an
+aggregate the comma **separates slots**; it is not conjunction, so `<?x, ?y>`
+is two slots. The glyph form is only an aggregate. `#$<expr>` is LRPL expansion
+of a lazy expression (§3, §5.7), not an aggregate.
 
 **Types.** `<` … `>` is the structural container only. An aggregate type
 defines its own invariants and operator laws in its own rules. Base RPL does
@@ -639,7 +634,7 @@ at the splice site—for example **`#&[& ?reader]`** after a rule whose head is
 (Appendix `LITERAL`, `OPERAND`).
 
 **Not confused with** — The character immediately after **`#`** distinguishes
-these forms from **`#{…}`** sets, **`file#name`** labels, and LRPL **`#<expr>`**
+these forms from **`#{…}`** sets, **`file#name`** labels, and LRPL **`#$<expr>`**
 (§3). Infix **`&`** (§5.9) is not **`#&`**: splice is **`#`** glued to **`&`**,
 then a collection; the combinator has an operand on each side and no **`#`**.
 
@@ -1231,12 +1226,14 @@ without **`^:given`** alpha-renames across a graph merge and across a rule
 expansion. **`:scope`** is written scope tracking and is not this key.
 
 **Binding metadata semantics** — Binding is **unify** and **union**: bound values
-for a key **accumulate as a set**, except **`:given`**. Within one world, new bindings **unify** with
-existing members; across worlds (memo disjuncts, abductive branches, etc.) the
+for a key **accumulate as a set**, except **`:given`** and **`:memo`**. Within one world, new bindings **unify** with
+existing members; across worlds (abductive branches, etc.) the
 results **union**. Metadata is never **set** in the destructive sense (replacing a
 single value). Asserting a key again **adds** another member—e.g. **`:pred`** may
 be recorded for one relation and asserted again for another without overwriting
-the first.
+the first. **`:memo`** does not accumulate: repeating **`^:memo`** does not add a
+rubric. A memo’s value changes only by writing a new trace for a statement
+([lrpl.md §3](lrpl.md)).
 
 **Distribution** — `^` on a grouped body distributes only to literals whose vars
 appear in the pattern (examples use `->` as “same programme, rewritten for
@@ -1264,7 +1261,7 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 
 | Key | Role |
 |-----|------|
-| `:memo` | Constraint memo in DNF on an lvar ([lrpl.md §3](lrpl.md)) |
+| `:memo` | Constraint memo on an lvar: a set of rubrics ([lrpl.md §3](lrpl.md)) |
 | `:bindings` | Ground or pattern capture map (this section) |
 | `:result` | Primary tool-result slot (`$tool ^:result ?r`, §14) |
 | `:pred` | Predicate **signpost** — long form only: `^:pred #"rel(?x,?y)"` (no `'` shorthand). Stores a real value but **no direct interpretation** as truth: `rel(?x,?y)` alone is never ground; what holds is that the **expression exists**, signposting that `rel` is a relation with those arguments. May be asserted again for other relations. On `true` (and similar assertion heads), `:pred` differs between worlds only **after** branching (abduction, modal, etc.); a `:pred` recorded mid-interpretation is **schema-scoped** to that branch. |
@@ -2098,7 +2095,7 @@ Bloom/CALM background; normative split in
 [theory.md § Layers](../theory.md#layers-formal-and-mck)).
 
 With **LRPL**, additional coordination points include **lazy expression
-realisation**, **memo disjunct retraction**, and **forced lvar realisation**
+realisation**, **rubric retraction**, and **forced lvar realisation**
 ([lrpl.md](lrpl.md), [theory.md § Monotonic and non-monotonic points (LRPL)](../theory.md#monotonic-and-non-monotonic-points-lrpl)).
 
 ### 18.2 Binding Store
@@ -2336,8 +2333,8 @@ AGG-SLOT        = ELEMENT
 -- Glyph brackets ⟪ ⟫ are the same production (§4.1).
 -- Commas inside AGGREGATE separate slots; they are not conjunction.
 -- A '<' between operands is comparison (§5.1), not AGGREGATE.
--- LRPL '<' EXPR '>' stays a lazy expression when the interior is not a slot
--- list (lrpl.md §2, §4.1). #<expr> is that expansion, not an aggregate.
+-- A bare '<' ... '>' is an aggregate. LRPL lazy form is '$<' EXPR '>'
+-- (lrpl.md §2). '#$' '<' EXPR '>' is that expansion, not an aggregate.
 
 DELTA-NAME      = 'd' '_' NAME
 -- One token, no whitespace. Glyph Δ NAME is the same prefix, with no underscore (§5.8).

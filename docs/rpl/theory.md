@@ -61,7 +61,7 @@ Monotonic:
   memo narrowing, trace growth
 
 Non-monotonic (mck coordination):
-  memo disjunct retraction, constraint conflict resolution,
+  rubric retraction, constraint conflict resolution,
   lazy expression entry, goal selection under ambiguity,
   non-monotonic schema change, forced lvar realisation
 ```

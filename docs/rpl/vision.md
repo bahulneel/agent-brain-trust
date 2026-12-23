@@ -59,7 +59,7 @@ requirement: the ability to reason *about* a set of facts without enumerating th
 to accumulate constraints against a binding before committing to it, and to defer
 evaluation until progress genuinely requires it.
 
-LRPL extends RPL with lazy evaluation. A lazy expression `<expr>` participates in
+LRPL extends RPL with lazy evaluation. A lazy expression `$<expr>` participates in
 constraint propagation — constraints accumulate against its free variables from
 outside — but its interior is not entered until forward progress stalls without it.
 When evaluation is finally triggered, the accumulated constraints act as a lens,
@@ -73,7 +73,7 @@ content is loaded. The read happens at the last possible moment, filtered to the
 minimum necessary.
 
 **Constraint memos** — before an lvar is bound, the agent records the worlds it
-is tracking as constraints in disjunctive normal form. Binding is deferred while
+is tracking as a set of rubrics. Binding is deferred while
 the constraint space remains large or uncertain. Conflicts surface early, before
 any concrete value is committed to.
 

@@ -288,24 +288,7 @@ this goal has no solution (§3.2).
 
 ### 4.1 Scope
 
-Scope can be modelled with a depth. In this example `;` stands in for SEP
-(rpl.md §12.3) and is not the activation token of rpl.md §16.
-
-```rpl
-true;
-{:warrant <
-  $<(?_depth >= 2)>, {}>,
- :depth 2};
-total(12).
-```
-
-`:depth 2` records the depth at which the trace was made. The warrant says
-the total applies at depth two and deeper. The warrant stays fixed while the
-depth changes. The constraint makes depth part of the world, and its value
-updates naturally. No extra facts are declared, and the warrant stays the
-same size however deep the scope is. The agent chooses how best to interpret
-`?_depth`. `:depth` is an ordinary metadata key for this example, not a
-reserved one.
+The spec does not define scope. The agent manages it, and can use the warrant to do so.
 
 ---
 

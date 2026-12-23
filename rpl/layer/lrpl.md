@@ -60,7 +60,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.4 — Propagation between goals
 
-**Law.** Goals communicate through constraints, in both directions. A constraint on a shared variable goes from the earlier goal's memo into the later goal's warrant. A constraint the later goal puts on that variable goes back as a new trace that adds to the memo on it. That trace carries the earlier goal's warrant, because it updates that goal's memo. What passes between goals is constraints, not chosen values. `^:given` says that both goals mean the same variable, so constraints from either goal build up on it. A shared variable may be open or known when the later goal is defined. If it is open, the later goal's warrant binds it to an unknown with `^:given`. If its value is already known, that value is an assumption of the later goal, and the warrant binds the variable to the value. A new trace is written when a constraint changes. An answer holds while its goal still has the complete binding that gave it. When that binding is lost, evaluation writes a `false` trace for the answer, with the answer's own warrant.
+**Law.** Goals communicate through constraints, in both directions. A constraint on a shared variable goes from the earlier goal's memo into the later goal's warrant. While the variable is open, a constraint the later goal puts on that variable goes back as a new trace that adds to the memo on it. That trace carries the earlier goal's warrant, because it updates that goal's memo. While the variable is open, what passes between goals is constraints, not chosen values. `^:given` says that both goals mean the same variable, so constraints from either goal build up on it. A shared variable may be open or known when the later goal is defined. If it is open, the later goal's warrant binds it to an unknown with `^:given`. If its value is already known, that value is an assumption of the later goal, and the warrant binds the variable to the value. A new trace is written when a constraint changes. An answer holds while its goal still has the complete binding that gave it. When that binding is lost, evaluation writes a `false` trace for the answer, with the answer's own warrant.
 
 **FOL reading.** *Comment.* A solution constraint of one goal becomes a world constraint of a later goal that depends on the same variable.
 
@@ -68,7 +68,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Spec.** [lrpl.md §5](../../docs/rpl/specification/lrpl.md#5-propagation-between-goals).
 
-**Example.** After a booking goal leaves `?room` open under `$<noise(?room, ?_level), (?_level < 40)>`, a floor goal that depends on `?room` carries that active constraint and `{?room ?_room ^:given <:book, "d4", :room>}` in its warrant.
+**Example.** After a booking goal leaves `?room` open under `$<quiet(?room)>`, a floor goal that depends on `?room` carries that active constraint and `{?room ?_room ^:given <:book, "d4", :room>}` in its warrant.
 
 **Not.** A copy of the whole database beside the latest trace.
 

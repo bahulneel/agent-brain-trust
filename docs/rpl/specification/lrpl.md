@@ -304,10 +304,11 @@ The spec does not define scope. The agent manages it, and can use the warrant to
 
 Goals communicate through constraints, in both directions. A constraint on a
 shared variable goes from the earlier goal's memo into the later goal's
-warrant. A constraint the later goal puts on that variable goes back as a new
-trace that adds to the memo on it. That trace carries the earlier goal's
-warrant, because it updates that goal's memo. What passes between goals is
-constraints, not chosen values.
+warrant. While the variable is open, a constraint the later goal puts on that
+variable goes back as a new trace that adds to the memo on it. That trace
+carries the earlier goal's warrant, because it updates that goal's memo. While
+the variable is open, what passes between goals is constraints, not chosen
+values.
 
 `^:given` says that both goals mean the same variable, so constraints from
 either goal build up on it. It is not a lookup of a value the first goal has
@@ -375,31 +376,30 @@ this memo as a trace of the same goal:
 ```
 true;
 {:warrant <$<desk(?desk)>, {?desk "d4"}>};
-%book(?room ^:memo $<noise(?room, ?_level), (?_level < 40)>) :-
+%book(?room ^:memo $<quiet(?room)>) :-
   booking("d4", ?room),
   quiet(?room).
 ```
 
-The memo is on `?room`. The rubric mentions that lvar. `?_level` is closed by
-the rubric. The rule as first written is still in memory. The memo matters
-when a second goal depends on `?room`.
+The memo is on `?room`, and the rubric mentions that lvar. The rule as first
+written is still in memory. The memo matters when a second goal depends on
+`?room`.
 
 User: Which floor will desk d4's room be on?
 
 The second goal depends on `?room`. The active constraint from the memo goes
-into the warrant of the new goal, because the new goal relies on it and
-`?room` is still open. The desk check is an assumption of the first goal, so
-it stays in that goal's warrant. The binding map binds the goal's own `?room`
-to an unknown. `^:given` says that both goals
-mean the same variable. `<:book, "d4", :room>` means the `?room` of the
-`%book` goal for desk `"d4"`.
+into the warrant of the new goal, because the new goal relies on it. The desk
+check is an assumption of the first goal, so it stays in that goal's warrant.
+`?room` is still open, so the binding map binds the goal's own `?room` to an
+unknown. `^:given` says that both goals mean the same variable.
+`<:book, "d4", :room>` means the `?room` of the `%book` goal for desk `"d4"`.
 
 System:
 
 ```
 true;
 {:warrant <
-  $<noise(?room, ?_level), (?_level < 40)>,
+  $<quiet(?room)>,
   {?room ?_room ^:given <:book, "d4", :room>}>};
 %which-floor(?floor) :- floor(?room, ?floor).
 ```
@@ -424,7 +424,7 @@ true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};booking("d4", "r12")
 true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")
 true;
 {:warrant <
-  $<noise(?room, ?_level), (?_level < 40)>,
+  $<quiet(?room)>,
   {?room ?_room ^:given <:book, "d4", :room>}>,
  :bindings {?room "r12"}};
 %which-floor(1).

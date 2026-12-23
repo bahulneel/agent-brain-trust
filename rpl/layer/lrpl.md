@@ -28,7 +28,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.2 — Constraint memos
 
-**Law.** Before an lvar is bound, candidate worlds may be recorded as a memo whose value is a set of rubrics. A lazy expression is a rubric because it is that value, or a member of it. Every rubric mentions the lvar the memo is attached to. Inside a rubric, `?_name` is a value the rubric itself must close; `?name` must come from the decorated statement. Each rubric is its own scope for unknown names. A rubric drops out when its caveats cannot all hold. Repeating `^:memo` does not add a rubric.
+**Law.** Before an lvar is bound, candidate worlds may be recorded as a memo whose value is a set of rubrics. A lazy expression is a rubric because it is that value, or a member of it. A caveat is a statement in a rubric; it narrows what precedes it. The result of the narrowing is the same in any order. Every rubric mentions the lvar the memo is attached to. Inside a rubric, `?_name` is a value the rubric itself must close; `?name` must come from the decorated statement. Each rubric is its own scope for unknown names. A rubric drops out when its caveats cannot all hold. Repeating `^:memo` does not add a rubric.
 
 **FOL reading.** *Comment.* Tracked disjunctions of constraints. Retraction is non-monotonic ([`mck`](mck.md)).
 

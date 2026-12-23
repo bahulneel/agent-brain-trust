@@ -15,7 +15,7 @@ LRPL extends RPL with lazy evaluation, constraint memos, and goal-relative quies
 - **Aggregates**: A bare `<slot, ...>` is an aggregate.
 
 ## 2. Constraint Memos
-A lazy expression is a rubric because it is the value, or a member of the value, of `^:memo`. The statements inside it are then its caveats. There is no extra marker. A rubric is a conjunction of caveats written as one lazy expression, `$<caveat, caveat>`. It is met when every caveat holds. Caveat order does not change what it admits. The caveats are held, not asserted.
+A lazy expression is a rubric because it is the value, or a member of the value, of `^:memo`. There is no extra marker. A caveat is a statement in a rubric; it narrows what precedes it. A rubric is a conjunction of caveats written as one lazy expression, `$<caveat, caveat>`. It is met when every caveat holds. Caveat order does not change what it admits: the result of the narrowing is the same in any order. The caveats are held, not asserted.
 
 Before an lvar is bound, the agent records candidate worlds as a constraint memo. The value of `:memo` on an lvar is a set of rubrics.
 

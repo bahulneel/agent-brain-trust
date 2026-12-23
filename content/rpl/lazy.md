@@ -44,7 +44,7 @@ In the second form, `?level` and `?station` would have to come from the decorate
 - Every rubric in the memo mentions the lvar the memo is attached to.
 - Inside a rubric, `?_name` marks a value the rubric itself must close. Any other plain lvar `?name` is not the rubric's to close.
 - A rubric with an unknown still open is not finished.
-- Each rubric is its own scope for unknown names. `?_station` in one rubric does not co-refer with `?_station` in another rubric of the same set. Inside a rubric, in a memo or a warrant, `?_name` is local to that rubric. `^:given` is what makes two unknowns the same.
+- Each rubric is its own scope for unknown names. `?_station` in one rubric does not co-refer with `?_station` in another rubric of the same set. Inside a rubric, in a memo or a warrant, `?_name` is local to that rubric. In a warrant's binding map, it is local to that warrant. Across those boundaries, only `^:given` makes two unknowns the same.
 - A rubric is a held value, not a rule body, so unknowns may be written in it.
 - `?room ^:memo $<quiet(?room), cheap(?room)>` is one rubric evaluation has written. A singleton and a set of one are equivalent.
 - `?room ^:memo ?memo` reads a memo.

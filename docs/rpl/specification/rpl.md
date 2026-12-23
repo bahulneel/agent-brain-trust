@@ -140,15 +140,16 @@ yet. It uses **`?`** because an unknown still unifies. **`nil`** does not
   co-refer.
 - **`?_name`** — named unknown. The name is for **local** unification. Every
   occurrence of the same **`?_name`** in the same **graph** co-refers, outside
-  a rubric. A graph is the facts and rules of the current stratum held
-  together (§12.5).
+  a rubric or a warrant. A graph is the facts and rules of the current stratum
+  held together (§12.5).
 
 Unknowns are written as values: in facts and assertions, in rule heads, and in
 partial knowledge. A rule body stays in ordinary form, with **`_`**, **`_name`**,
 or an lvar such as **`?x`**. The body does not switch to unknown syntax.
 A rubric is a held value, not a rule body, so unknowns may be written in it
 ([lrpl.md §3](lrpl.md)). Inside a rubric, in a memo or a warrant, `?_name` is
-local to that rubric. `^:given` is what makes two unknowns the same.
+local to that rubric. In a warrant's binding map, it is local to that warrant.
+Across those boundaries, only `^:given` makes two unknowns the same.
 
 Two uses:
 
@@ -1454,9 +1455,10 @@ relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
 
 **Graph.** A **graph** is the co-reference domain of **`?_name`** outside a
-rubric: the facts and rules held together in the current stratum’s store. The
-same **`?_name`** co-refers inside that graph, outside a rubric (§3). A graph
-is not Markdown heading scope (§17.5), and it is not **`:scope`**.
+rubric or a warrant: the facts and rules held together in the current
+stratum’s store. The same **`?_name`** co-refers inside that graph, outside a
+rubric or a warrant (§3). A graph is not Markdown heading scope (§17.5), and
+it is not **`:scope`**.
 **`:scope`** is written scope tracking
 (§11). Heading scope decides which prose and rules belong to a section.
 **`:scope`** records a written scope value. Neither one is the co-reference

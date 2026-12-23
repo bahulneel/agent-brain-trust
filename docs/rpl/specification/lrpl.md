@@ -274,6 +274,8 @@ warrant per rubric. Under `:warrant`, the second slot is read as a
 Every plain lvar (`?name`) in a warrant's caveats must appear as a key in its
 binding map. A plain lvar that does not is free, and the warrant is invalid.
 An unknown (`?_name`) does not need a binding.
+An unknown in the binding map is local to that warrant, and `^:given`
+identifies it outside.
 
 A goal's warrant is written with the constraints that are active for that goal
 at that moment: the assumptions the goal was introduced with, and the

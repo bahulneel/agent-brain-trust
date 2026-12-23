@@ -135,7 +135,7 @@ names-workflow-phase("explore")
 
 ### rpl.6 — A trace is memory
 
-**Law.** Every statement modifies memory, including a statement that updates a rule in a world by adding metadata to it. A trace is a format, and it is memory. What is not a trace is not remembered. Memory is the aggregate of all traces so far. A later trace adds to earlier ones and does not replace them. There is no distinction between open traces and other traces. Being ground is not a condition of being a trace. Every trace holds from introduction onward. An ungrounded constraint is a live check, re-evaluated during quiescence as new bindings touch it. Re-evaluation does not by itself write a new trace. A new trace is written when a constraint is added, narrowed, or retracted. When every variable is bound, the constraint is settled. Traces are ordinary relations.
+**Law.** Every statement modifies memory, including a statement that updates a rule in a world by adding metadata to it. A trace is a format, and it is memory. What is not a trace is not remembered. Memory is the aggregate of all traces so far. A later trace adds to earlier ones and does not replace them. There is no distinction between open traces and other traces. Being ground is not a condition of being a trace. Every trace holds from introduction onward. An ungrounded constraint is a live check, re-evaluated during quiescence as new bindings touch it. Re-evaluation does not by itself write a new trace. A new trace is written when a constraint is added, narrowed, or retracted. When every variable is bound, the constraint is settled. When the meta field holds other metadata, such as a warrant, the bindings may stay on the sentence with `^^`. Traces are ordinary relations.
 
 **FOL reading.** A sentence recorded as memory, whether it is open or ground.
 
@@ -347,7 +347,7 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ### rpl.14 — A delta is an SSA impulse; `++` yields the updated value
 
-**Law.** Prefix `d_` / `Δ` denotes a delta. `d_` always means delta: delta is the likelier meaning of `d_p`, and `DELTA-NAME` comes first and wins. A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
+**Law.** Prefix `d_` / `Δ` denotes a delta. `d_` always means delta: delta is the likelier meaning of `d_p`, and `DELTA-NAME` comes first and wins. A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. Logging the impulse writes a trace recording that the event happened. That trace stays in the log. The impulse itself is gone from active state at quiescence and cannot be read back from the trace. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
 
 **FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
 
@@ -361,7 +361,7 @@ When the agent cannot infer what an inferred value would even be — for example
 measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1
 ```
 
-**Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
+**Not.** `++` is not `union`. A delta is not a trace. Logging the impulse writes a trace recording that the event happened. That trace stays in the log. The impulse itself is gone from active state at quiescence and cannot be read back from the trace. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
 
 ---
 

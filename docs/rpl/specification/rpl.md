@@ -1407,6 +1407,9 @@ S ^^ M -: true   →   true SEP M SEP S
 S ^^ M -: false  →   false SEP M SEP S
 ```
 
+When the meta field holds other metadata, such as a warrant, the bindings may
+stay on the sentence with `^^`.
+
 ### 12.4 Trace Retraction
 
 Retract by asserting the same constraint with `-: false`:
@@ -1464,9 +1467,11 @@ store. **To log** a sentence is to write its trace.
 A delta is an impulse, not a trace (§5.8, [logics.md §2](logics.md)). Forming
 the delta binds the lexical SSA variable to the delta fact **`F`** in
 **`$_d_width :% F %: false`**, which expands to
-**`true :% $_d_width :% F %: false`**. That impulse is logged as an event and
-evaporates from active state at quiescence. **`++`** consumes that bound SSA
-delta variable and yields the updated value. A constraint on that value is a
+**`true :% $_d_width :% F %: false`**. Logging the impulse writes a trace
+recording that the event happened. That trace stays in the log. The impulse
+itself is gone from active state at quiescence and cannot be read back from
+the trace. **`++`** consumes that bound SSA delta variable and yields the
+updated value. A constraint on that value is a
 trace from the moment it is introduced, whether or not it is ground. When it
 grounds, it is settled. An unapplied delta stays that SSA impulse.
 

@@ -107,6 +107,8 @@ assertion is not fixed by this delta (cf. [motivation.md](../motivation.md#langu
 
 **Free variable scope.** Variables appearing both inside and outside `$<expr>`
 are shared. Variables appearing only inside are scoped to the expression.
+In a rubric, a plain lvar that appears only inside is still not the rubric's
+to close (§3).
 
 **Avar interaction.** An avar inside `$<expr>` is not dispatched until the
 expression is entered. Dispatch then occurs in the next cycle's phase 8
@@ -166,7 +168,8 @@ value the rubric itself must close. Any other plain lvar `?name` is not the
 rubric's to close: its value has to be provided by the statement the memo
 decorates. A rubric with an unknown still open is not finished.
 
-Each rubric is its own scope for unknown names. Occurrences of `?_station` in
+Each rubric is its own scope for unknown names. Inside a rubric, this
+overrides the graph scope of `?_name` in rpl.md §3. Occurrences of `?_station` in
 one rubric co-refer, and `?_station` in another rubric of the same set is a
 different unknown. A rubric is a held value, not a rule body, so unknowns may
 be written in it (rpl.md §3).
@@ -206,17 +209,19 @@ accumulate-as-a-set rule for metadata, alongside `:given` and `:warrant`
 (rpl.md §11).
 Retraction of a rubric is non-monotonic.
 
-In one world, the constraints from every trace of the same statement must all
-hold. Rubrics within one memo remain alternatives. Two traces are of the same
-statement when their sentences are the same up to renaming variables, once
-metadata is removed. A separate trace never adds an alternative to an earlier
-memo. It adds a constraint. Allowing an alternative again means retracting the
-narrower trace first.
+Constraints from traces of the same statement must all hold when those traces
+carry the same warrant (§4). A trace with no warrant applies in every world,
+so its constraints hold there too. Rubrics within one memo remain
+alternatives. Two traces are of the same statement when their sentences are
+the same up to renaming variables, once metadata is removed. A separate trace
+never adds an alternative to an earlier memo. It adds a constraint. Allowing
+an alternative again means retracting the narrower trace first.
 
 A goal can trigger once it has at least one complete binding, and it may
-trigger with more than one answer. A binding is not complete while an active
-constraint in the warrant is unmet (§4). Being able to trigger does not mean
-the goal must trigger at once.
+trigger with more than one answer. A goal does not wait for every variable in
+its statement's traces to be settled. One complete binding is enough. A
+binding is not complete while an active constraint in the warrant is unmet
+(§4). Being able to trigger does not mean the goal must trigger at once.
 
 When no rubric is left, there is no solution in that world and the goal fails
 as `%fail(?reason, ?explanation)`. `%fail(?reason, ?explanation)` means this
@@ -245,10 +250,12 @@ from the moment the goal is introduced, however the goal is evaluated.
 The warrant is data. Without warrants there is no clean way to handle
 constraints, so evaluation is forced into order. Putting memos on the whole
 goal would modify the goal. The warrant is enough metadata to keep concurrent
-evaluations separate. Traces whose warrants bind the same variable to
-different values cannot be about the same world. A goal that assumes `?desk`
-is `"d4"` and one that assumes `?desk` is `"d5"` stay apart even when both
-warrants hold.
+evaluations separate. The name of a plain lvar is local to its trace, and the
+warrant and the sentence of that trace share it. Two warrants are the same
+when they differ only in the names of plain lvars. A goal that assumes desk
+`"d4"` and one that assumes desk `"d5"` have different warrants, so they stay
+apart even when both warrants hold. Using the same name in two traces does
+not relate them. `^:given` does.
 
 Lazy evaluation is not the cause of the warrant. It is what makes the warrant
 easy to encode, because `$<...>` holds a statement without evaluating it.
@@ -273,8 +280,11 @@ An unknown (`?_name`) does not need a binding.
 
 A warrant carries only active constraints, meaning those that still restrict
 which worlds apply. It does not repeat what is already in memory. A constraint
-stays active while a variable in it is open. The noise limit cannot be dropped
-while `?room` is open.
+stays active while it still restricts which worlds the trace applies in.
+Binding a variable, or meeting the constraint, does not drop it.
+
+Completing a binding does not change the warrant. The value is carried by the
+trace's bindings (rpl.md §12.3).
 
 Caveats in a warrant may be fully ground under the bindings. The rules that a
 rubric mentions the memo's lvar, and that a rubric has something left to
@@ -283,8 +293,8 @@ close, apply only to memos.
 Evaluation reads the warrant. A goal is re-evaluated when a new trace affects
 one of the active constraints in its warrant.
 
-A failed warrant rules out the world. `%fail(?reason, ?explanation)` means
-this goal has no solution (§3.2).
+A failed warrant rules out that world. The goal fails as
+`%fail(?reason, ?explanation)` only when no world is left for it.
 
 ### 4.1 Scope
 
@@ -311,6 +321,8 @@ A warrant carries only active constraints (§4). A new trace is written when a
 constraint changes.
 
 An answer holds while its goal still has the complete binding that gave it.
+When a fact it needs is retracted, evaluation retracts the answer by writing a
+`false` trace for it (rpl.md §12.4).
 
 ### 5.1 Worked example
 
@@ -378,7 +390,8 @@ the first goal, so the second warrant does not repeat it. The binding map
 binds the goal's own `?room` to an unknown. `^:given` says that both goals
 mean the same variable. `<:book, "d4", :room>` means the `?room` of the
 `%book` goal for desk `"d4"`. `?_level` in the warrant is the same unknown as
-in the memo. The noise limit stays in the warrant while `?room` is open.
+in the memo. The noise limit stays in the warrant. Binding `?room`, or meeting
+the constraint, does not drop it.
 
 System:
 
@@ -397,9 +410,11 @@ and the answers follow. The user's `noise("r12", 35)` keeps an empty `{}`,
 because it was not produced for a goal and applies in every world. Every
 answer, and every intermediate fact, shares the warrant of the goal it was
 produced for. `booking("d4", "r12")` and `%book("r12")` share the warrant of
-`%book`. `%which-floor(1)` shares the floor goal's warrant, with `?room` now
-bound to `"r12"`, so it still says which room that floor belongs to. It keeps
-the noise limit because it shares the goal's warrant.
+`%book`. `%which-floor(1)` shares the floor goal's warrant, unchanged.
+Completing the binding does not rewrite the warrant, which still binds
+`?room` to `?_room ^:given <:book, "d4", :room>`. The value is carried by the
+trace's own bindings, `^^ {?room "r12"}`. The answer keeps the noise limit
+because it shares the goal's warrant.
 
 System:
 
@@ -410,16 +425,16 @@ true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")
 true;
 {:warrant <
   $<noise(?room, ?_level), (?_level < 40)>,
-  {?room "r12"}>};
-%which-floor(1).
+  {?room ?_room ^:given <:book, "d4", :room>}>};
+%which-floor(1) ^^ {?room "r12"}.
 ```
 
 If two rooms were quiet, `%book` would trigger with both answers. Nothing
 has to choose between them first.
 
-An answer holds while its goal still has the complete binding that gave it.
-If `noise("r12", 35)` is retracted, `%book("r12")` and `%which-floor(1)` stop
-holding. `booking("d4", "r12")` stays, because its rule does not use `quiet`.
+If `noise("r12", 35)` is retracted, evaluation writes `false` traces for
+`%book("r12")` and `%which-floor(1)`. `booking("d4", "r12")` stays, because
+its rule does not use `quiet`.
 
 ---
 
@@ -573,11 +588,12 @@ Extends rpl.md §18. Phases 3, 7, and 8 are modified:
 8. Dispatch asyncs — lazy exprs excluded         (extended)
 ```
 
-**Memo propagation** (phases 3 and 7, after standard quiescence):
+**Memo propagation** (phases 3 and 7, after satisfactory quiescence (§6)):
 1. Apply accumulated constraints to each unbound lvar's memo.
 2. Retract a rubric when its caveats cannot all hold, and record that as a new trace.
 3. Goal triggering is §3.2.
-4. When no rubric remains, there is no solution in that world and the goal fails as `%fail(?reason, ?explanation)`.
+4. Re-evaluate a goal when a new trace affects an active constraint in its warrant (§4).
+5. When no rubric remains, there is no solution in that world and the goal fails as `%fail(?reason, ?explanation)`.
 
 **Lazy dispatch** — avars inside `$<expr>` are not dispatched at phase 8 unless
 the expression has been entered (via stall or expansion `#$<expr>`).
@@ -632,9 +648,10 @@ Hosts **should** read a file named **`.rplrc`** at the **start of every session*
 **host-defined**; a common rule is: **`.rplrc`** in the workspace root, then optional
 fallbacks (user home, etc.) if the host documents them.
 
-**Purpose** — propagate **preferences** (tone, defaults, tool choices) and **background
-knowledge** (stable facts the user wants treated as always-on context) **between**
-sessions without duplicating them in the trace log.
+**Purpose** — `.rplrc` is input read at the start of each session, not memory.
+A fact taken from it is remembered when it is written as a trace. It can carry
+preferences (tone, defaults, tool choices) and background knowledge (stable
+facts the user wants treated as always-on context) between sessions.
 
 **Format** — not fixed by this spec: plain prose, markdown, EDN/RPL fragments, or a
 small structured block are all acceptable if the host defines how it merges **`.rplrc`**

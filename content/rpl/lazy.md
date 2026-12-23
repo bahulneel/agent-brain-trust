@@ -10,7 +10,7 @@ A warrant is the constraint on which worlds a trace applies in. The memo constra
 - **Opening token**: `$<` is one opening token, recognised before `$name` and before an aggregate `<`. `$` already marks a value that arrives later, and a lazy expression is one.
 - **Deferral**: The interior of `$<expr>` is not asserted until a value is needed or `#$<expr>` expands it. `$<...>` holds a statement without evaluating it.
 - **Expansion**: `#$<expr>` supplies the syntax reading of the lazy wrapper at that site.
-- **Free Variables**: Variables appearing both inside and outside `$<expr>` are shared. Variables appearing only inside are scoped to the expression.
+- **Free Variables**: Variables appearing both inside and outside `$<expr>` are shared. Variables appearing only inside are scoped to the expression. In a rubric, a plain lvar that appears only inside is still not the rubric's to close (section 2).
 - **Async Interaction**: An avar inside `$<expr>` is not dispatched until the expression is entered.
 - **Comparisons**: A comparison using `<`, `>`, `<=` or `>=` inside a lazy expression must be parenthesised: `$<(?age > 3)>`. Otherwise a closing `>` can be read as a comparison, as in `[$<?a> ?b]`.
 - **Commas**: Commas inside `$<...>` are conjunction, as in any body, not slot separators.
@@ -44,7 +44,7 @@ In the second form, `?level` and `?station` would have to come from the decorate
 - Every rubric in the memo mentions the lvar the memo is attached to.
 - Inside a rubric, `?_name` marks a value the rubric itself must close. Any other plain lvar `?name` is not the rubric's to close.
 - A rubric with an unknown still open is not finished.
-- Each rubric is its own scope for unknown names. `?_station` in one rubric does not co-refer with `?_station` in another rubric of the same set.
+- Each rubric is its own scope for unknown names. Inside a rubric, this overrides the graph scope of `?_name` in rpl.md section 3. `?_station` in one rubric does not co-refer with `?_station` in another rubric of the same set.
 - A rubric is a held value, not a rule body, so unknowns may be written in it.
 - `?room ^:memo $<quiet(?room), cheap(?room)>` is one rubric evaluation has written. A singleton and a set of one are equivalent.
 - `?room ^:memo ?memo` reads a memo.
@@ -57,9 +57,9 @@ In the second form, `?level` and `?station` would have to come from the decorate
 - Retract a rubric when its caveats cannot all hold. That retraction is non-monotonic and is recorded as a new trace.
 
 **Change**:
-A memo changes only by writing a new trace for a statement. Repeating `^:memo` does not add a rubric. In one world, the constraints from every trace of the same statement must all hold. Rubrics within one memo remain alternatives. A separate trace never adds an alternative to an earlier memo. It adds a constraint. Allowing an alternative again means retracting the narrower trace first.
+A memo changes only by writing a new trace for a statement. Repeating `^:memo` does not add a rubric. Constraints from traces of the same statement must all hold when those traces carry the same warrant (section 3). A trace with no warrant applies in every world, so its constraints hold there too. Rubrics within one memo remain alternatives. A separate trace never adds an alternative to an earlier memo. It adds a constraint. Allowing an alternative again means retracting the narrower trace first.
 
-A goal can trigger once it has at least one complete binding, and it may trigger with more than one answer. A binding is not complete while an active constraint in the warrant is unmet. Being able to trigger does not mean the goal must trigger at once.
+A goal can trigger once it has at least one complete binding, and it may trigger with more than one answer. A goal does not wait for every variable in its statement's traces to be settled. One complete binding is enough. A binding is not complete while an active constraint in the warrant is unmet. Being able to trigger does not mean the goal must trigger at once.
 
 When no rubric is left, there is no solution in that world and the goal fails as `%fail(?reason, ?explanation)`. `%fail(?reason, ?explanation)` means this goal has no solution. An empty `#{}` memo is never written. The last rubric's retraction is what is logged.
 
@@ -68,17 +68,17 @@ A warrant is the constraint on which worlds a trace applies in. It is not define
 
 Goal evaluation is where a warrant is first needed. A goal makes assumptions, and the warrant encodes them. A value handed to the goal is such an assumption from the moment the goal is introduced.
 
-The warrant is data. The surface is `:warrant`, with value `<MEMO, BINDING-MAP>`, for example `<$<desk(?desk)>, {?desk "d4"}>`. A repeated `:warrant` on one entry does not accumulate. Every plain lvar (`?name`) in a warrant's caveats must appear as a key in its binding map; a plain lvar that does not is free, and the warrant is invalid, and an unknown (`?_name`) does not need a binding. A warrant carries only active constraints, meaning those that still restrict which worlds apply. It does not repeat what is already in memory. A constraint stays active while a variable in it is open.
+The warrant is data. The surface is `:warrant`, with value `<MEMO, BINDING-MAP>`, for example `<$<desk(?desk)>, {?desk "d4"}>`. A repeated `:warrant` on one entry does not accumulate. Every plain lvar (`?name`) in a warrant's caveats must appear as a key in its binding map; a plain lvar that does not is free, and the warrant is invalid, and an unknown (`?_name`) does not need a binding. A warrant carries only active constraints, meaning those that still restrict which worlds apply. It does not repeat what is already in memory. A constraint stays active while it still restricts which worlds the trace applies in. Binding a variable, or meeting the constraint, does not drop it. Completing a binding does not change the warrant. The value is carried by the trace's bindings (rpl.md section 12.3). The name of a plain lvar is local to its trace, and the warrant and the sentence of that trace share it. Two warrants are the same when they differ only in the names of plain lvars. A goal that assumes desk `"d4"` and one that assumes desk `"d5"` have different warrants, so they stay apart even when both warrants hold. Using the same name in two traces does not relate them. `^:given` does.
 
 - If the memo has several rubrics, the warrant keeps that set as "or". It is not split into one warrant per rubric.
 - Caveats in a warrant may be fully ground under the bindings.
 - The rules that a rubric mentions the memo's lvar, and that a rubric has something left to close, apply only to memos.
 - Evaluation reads the warrant. A goal is re-evaluated when a new trace affects one of the active constraints in its warrant.
-- A failed warrant rules out the world.
+- A failed warrant rules out that world. The goal fails as `%fail(?reason, ?explanation)` only when no world is left for it.
 - `WARRANT = '<' MEMO ',' BINDING-MAP '>'`
 
 ## 4. Propagation between goals
-Goals communicate through constraints, in both directions. A constraint on a shared variable goes from the earlier goal's memo into the later goal's warrant. A constraint the later goal puts on that variable goes back as a new trace that adds to the memo on it. What passes between goals is constraints, not chosen values. `^:given` says that both goals mean the same variable, so constraints from either goal build up on it. It is not a lookup of a value the first goal has chosen. A `?_name` copied from a memo into a warrant is the same unknown. A new trace is written when a constraint changes. An answer holds while its goal still has the complete binding that gave it.
+Goals communicate through constraints, in both directions. A constraint on a shared variable goes from the earlier goal's memo into the later goal's warrant. A constraint the later goal puts on that variable goes back as a new trace that adds to the memo on it. What passes between goals is constraints, not chosen values. `^:given` says that both goals mean the same variable, so constraints from either goal build up on it. It is not a lookup of a value the first goal has chosen. A `?_name` copied from a memo into a warrant is the same unknown. A new trace is written when a constraint changes. An answer holds while its goal still has the complete binding that gave it. When a fact it needs is retracted, evaluation retracts the answer by writing a `false` trace for it (rpl.md section 12.4).
 
 ## 5. Satisfactory Quiescence
 LRPL replaces full fixpoint quiescence with goal-relative quiescence.
@@ -98,5 +98,5 @@ LRPL replaces full fixpoint quiescence with goal-relative quiescence.
 
 ## 7. Extended Timestep
 Phases 3, 7, and 8 of the eager timestep are modified:
-- **Phase 3 & 7 (Quiesce + propagate memos)**: Apply constraints to memos, retract a rubric when its caveats cannot all hold, and when no rubric is left the goal fails as `%fail(?reason, ?explanation)`. A goal can trigger once it has at least one complete binding, and it may trigger with more than one answer.
+- **Phase 3 & 7 (Quiesce + propagate memos)**: After satisfactory quiescence, apply constraints to memos, retract a rubric when its caveats cannot all hold, re-evaluate a goal when a new trace affects an active constraint in its warrant, and when no rubric is left the goal fails as `%fail(?reason, ?explanation)`. A goal can trigger once it has at least one complete binding, and it may trigger with more than one answer. A goal does not wait for every variable in its statement's traces to be settled. One complete binding is enough.
 - **Phase 8 (Dispatch asyncs)**: Lazy expressions are excluded from dispatch unless entered.

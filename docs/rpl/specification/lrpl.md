@@ -300,10 +300,12 @@ total(12).
 ```
 
 `:depth 2` records the depth at which the trace was made. The warrant says
-the total applies at depth two and deeper. No extra facts are declared, and
-the warrant stays the same size however deep the scope is. The agent chooses
-how best to interpret `?_depth`. `:depth` is an ordinary metadata key for
-this example, not a reserved one.
+the total applies at depth two and deeper. The warrant stays fixed while the
+depth changes. The constraint makes depth part of the world, and its value
+updates naturally. No extra facts are declared, and the warrant stays the
+same size however deep the scope is. The agent chooses how best to interpret
+`?_depth`. `:depth` is an ordinary metadata key for this example, not a
+reserved one.
 
 ---
 

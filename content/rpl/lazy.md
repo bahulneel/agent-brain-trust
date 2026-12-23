@@ -29,14 +29,14 @@ Evaluation may write a memo such as:
 ?room ^:memo #{
   $<noise(?room, ?_level), (?_level < 40)>
   $<near(?room, ?_station), open(?_station)>
-}
+}.
 ```
 
 ```rpl
 ?room ^:memo #{
   $<noise(?room, ?level), (?level < 40)>
   $<near(?room, ?station), open(?station)>
-}
+}.
 ```
 
 In the second form, `?level` and `?station` would have to come from the decorated statement, so the rubric does not close them. In the first form the rubric does.

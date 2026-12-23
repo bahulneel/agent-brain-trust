@@ -189,6 +189,7 @@ Rules combine heads and tails using implication (`:-`).
 - **Implication**: `head :- tail`
 - **Conjunction**: `head :- rel1(?x), rel2(?x)`
 - **Disjunction**: `head :- rel1(?x) | rel2(?x)`
+- **Multi-line statements**: If a line ends still needing its right-hand side, after an arrow, a conjunction, `;`, or any other punctuation that splits clauses, the statement carries on. A multi-line statement ends with `.`. A single-line statement does not take one. This applies to rules, goals, and trace entries, including a statement spread over lines by brackets. The closing `.` is not the cons `.` inside a list, set, or map (`[?f . ?s]`), and not the `.` in a decimal (`3.14`). Cons stands inside those brackets, a decimal `.` stands between digits, and the closing `.` stands after the statement is complete and is not followed by a digit.
 
 **Metadata** (`^` and `^^`):
 Attaches provenance or bindings to clauses (map keys **literal** in `^ ~` / `^^` forms; spec §11).

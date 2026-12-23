@@ -55,11 +55,11 @@ not advance this unless the user confirms the step is done.
 And extend your RPL block:
 
 ```rpl
-cook-mode-anchored(?title, ?o, ?t)
-  :- current-workflow-phase("cook"),
-     active-recipe-title(?title),
-     committed-recipe-title(?title),
-     current-recipe-step(?o, ?t)
+cook-mode-anchored(?title, ?o, ?t) :-
+  current-workflow-phase("cook"),
+  active-recipe-title(?title),
+  committed-recipe-title(?title),
+  current-recipe-step(?o, ?t).
 ```
 
 `cook-mode-anchored` is deliberately redundant: if the model drifts `title`,

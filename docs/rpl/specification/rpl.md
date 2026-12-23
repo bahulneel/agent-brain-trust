@@ -696,7 +696,7 @@ updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of
 counted(?n, ?next) :-
   ?n = 3,
   $_d_count :% (d_count = 4) %: false,
-  ?next = ?n ++ $_d_count
+  ?next = ?n ++ $_d_count.
 ```
 
 The glyph form of the same application is **`?n ⊕ $_d_count`**. When the left
@@ -739,7 +739,7 @@ resized(?box, ?next) :-
   ?box = <width, height>,
   $_d_width :% (d_width = 3) %: false,
   $_d_height :% (d_height = 4) %: false,
-  ?next = ?box ++ <$_d_width, $_d_height>
+  ?next = ?box ++ <$_d_width, $_d_height>.
 ```
 
 The positional form **`?box ++ <3, 4>`** is the same update with the values
@@ -759,12 +759,12 @@ variable. The name under the prefix of that delta selects the labeled slot.
 widened(?box, ?next) :-
   ?box = <width, height>,
   $_d_width :% (d_width = 3) %: false,
-  ?next = ?box ++ $_d_width
+  ?next = ?box ++ $_d_width.
 
 stepped(?box, ?step, ?next) :-
   ?box = <width, height>,
   $_d_width :% (d_width = ?step) %: false,
-  ?next = ?box ++ $_d_width
+  ?next = ?box ++ $_d_width.
 ```
 
 **Convenience form.** **`A ++ d_name = expr`** binds and applies the delta in
@@ -775,7 +775,7 @@ value, and the **`=`** is the delta binding (§5.6), not comparison.
 ```rpl
 widened-inline(?box, ?next) :-
   ?box = <width, height>,
-  ?next = ?box ++ d_width = 3
+  ?next = ?box ++ d_width = 3.
 ```
 
 A name that labels no slot is **ill-formed**. **`++`** does not add a slot.
@@ -791,8 +791,8 @@ in the tail:
 measured(?box, ?next) :-
   ?box = <width, height>,
   $_d_width :% (d_width = 1) %: false,
-  ?next = ?box ++ $_d_width
-  -: ?next ~ <?w, _>, ?w = 1
+  ?next = ?box ++ $_d_width -:
+    ?next ~ <?w, _>, ?w = 1.
 ```
 
 `,` binds tighter than `:-` and `-:` (§5.6). The tail match collapses
@@ -997,6 +997,19 @@ Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 - an expression (body only),
 - `HEAD :- BODY` (implication),
 - optionally followed by `;` **abductives** (§16) and/or `-:` **TAIL** (§12).
+
+**Multi-line statements.** If a line ends still needing its right-hand side —
+after an arrow, a conjunction, `;`, or any other punctuation that splits
+clauses — the statement carries on. A multi-line statement ends with `.`. A
+single-line statement does not take one. This applies to rules, goals, and
+trace entries, including a statement spread over lines by brackets.
+
+`.` is already used inside lists, sets, and maps, where it separates a head
+from a tail (§8), and in decimals (§2). The closing `.` of a multi-line
+statement is told apart by position. A cons `.` stands inside `[` `]`,
+`#{` `}`, or `{` `}`. A decimal `.` stands between the digits of a `NUMBER`.
+The closing `.` stands after the statement is complete, outside those
+brackets, and it is not followed by a digit.
 
 ```
 RULE        = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
@@ -1350,6 +1363,8 @@ that contains only traces. Ordering in that trace log is **significant** —
 each trace holds from introduction onward; later traces build on earlier ones.
 **To log** a sentence is to write its trace.
 
+A trace entry is a statement, so a multi-line trace entry follows §10.
+
 **Canonical trace / log entry:**
 
 ```
@@ -1394,7 +1409,7 @@ relocated(?who, ?to) :-
   at(?who, ?from),
   true :% move(?who, ?to) %: false,
   ¬at(?who, ?from),
-  at(?who, ?to)
+  at(?who, ?to).
 ```
 
 **`true :% move(?who, ?to) %: false`** is the impulse. It is traced as an
@@ -2213,13 +2228,13 @@ Trace sketch:
 (edit-brief(?d, ?focus) :-
   (draft(?draft-id) :- ...) ^^ {?draft-id "doc-42"},
   (focus($focus) :- ...) ^^ {?focus "unknown"}
-) ^^ {?d "doc-42", ?focus "unknown"} -: true
+) ^^ {?d "doc-42", ?focus "unknown"} -: true.
 %needs-discovery ^^ {?d "doc-42"} -: true
 
 (edit-brief(?d, ?focus) :-
   (draft(?draft-id) :- ...) ^^ {?draft-id "doc-42"},
   (focus($focus) :- ...) ^^ {?focus "clarity"}
-) ^^ {?d "doc-42", ?focus "clarity"} -: true
+) ^^ {?d "doc-42", ?focus "clarity"} -: true.
 %needs-edit ^^ {?d "doc-42"} -: true
 ```
 
@@ -2233,6 +2248,9 @@ Complete syntax (semantics in preceding sections).
 
 ```
 SENTENCE        = RULE | EXPR | NESTED-RULE
+-- A multi-line SENTENCE ends with '.'. A single-line SENTENCE does not.
+-- That closing '.' is not the cons '.' inside LIST, SET, or MAP (§8),
+-- and not the '.' inside NUMBER (§2).
 
 RULE            = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
 NESTED-RULE     = HEAD ':-' '(' RULE ')'

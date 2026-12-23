@@ -232,10 +232,10 @@ A Specification is the linguist's semantic theory — it tells the agent how to 
 **Diversity of representation.** Any Language whose Interpretations are RPL-compatible can contribute facts and structure to the same program. Here a SQL statement is interpreted to derive a projection, which then drives indexing into JSON data:
 
 ```rpl
-user(?id, ?email, ?verified) :- 
+user(?id, ?email, ?verified) :-
     'SELECT * FROM Users' @: sql(?projection),
     $index('/path/to/data', ?projection)^:result ?json,
-    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}})
+    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).
 ```
 
 **Cross-linguistic bridging.** Because every Interpretation is RPL, unification works across Languages without special machinery. Here a markdown table and a SQL query are bridged via a shared `?code`:
@@ -244,7 +244,7 @@ user(?id, ?email, ?verified) :-
 errors(?id, ?message, ?timestamp) :-
     $read('tables.md#Message+Codes', _) @: markdown(~ message-codes(?code, ?message)),
     $query('SELECT id, code, timestamp FROM error') ^:result ?error,
-    #?error @: sql(~ error(?id, ?code, ?timestamp))
+    #?error @: sql(~ error(?id, ?code, ?timestamp)).
 ```
 
 ### 4.4 Implicit Languages

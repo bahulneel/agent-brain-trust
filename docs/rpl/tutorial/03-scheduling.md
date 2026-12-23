@@ -38,10 +38,10 @@ prose or with a lightweight predicate such as `step-in-stage(?stepOrdinal,
 ```rpl
 stages([& ?so ?st ?th]) :- recipe-stage(?so, ?st, ?th)
 
-scheduled-brief(?serve, ?stages, ?steps)
-  :- serve-target-time(?serve),
-     stages(?stages),
-     recipe-steps(?steps)
+scheduled-brief(?serve, ?stages, ?steps) :-
+  serve-target-time(?serve),
+  stages(?stages),
+  recipe-steps(?steps).
 ```
 
 If you do not yet collect explicit stages, omit `recipe-stage` and keep

@@ -402,3 +402,25 @@ widened(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 3) %: fa
 ```
 
 **Not.** `$_d_width` is not an async var, a wildcard, or an unknown. A second binding of the same SSA variable in the same scope is ill-formed.
+
+---
+
+### rpl.17 — A multi-line statement ends with `.`
+
+**Law.** If a line ends still needing its right-hand side, after an arrow, a conjunction, `;`, or any other punctuation that splits clauses, the statement carries on. A multi-line statement ends with `.`. A single-line statement does not take one. This applies to rules, goals, and trace entries, including a statement spread over lines by brackets. The closing `.` is not the cons `.` inside a list, set, or map, and not the `.` inside a decimal: cons stands inside those brackets, a decimal `.` stands between digits, and the closing `.` stands after the statement is complete, outside those brackets, and is not followed by a digit.
+
+**FOL reading.** *Comment.* Line layout, not a new connective.
+
+**Surface.** A continued line ends with `:-`, `,`, `;`, `|`, or another clause-splitting mark. The finished multi-line statement ends with `.`.
+
+**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication).
+
+**Example.**
+
+```rpl
+counted(?n, ?next) :-
+  ?n = 3,
+  ?next = ?n + 1.
+```
+
+**Not.** A single-line statement does not end with `.`.

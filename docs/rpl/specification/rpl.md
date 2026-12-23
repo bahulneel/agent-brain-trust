@@ -139,14 +139,16 @@ yet. It uses **`?`** because an unknown still unifies. **`nil`** does not
 - **`?_`** — anonymous unknown. Each occurrence is independent and does not
   co-refer.
 - **`?_name`** — named unknown. The name is for **local** unification. Every
-  occurrence of the same **`?_name`** in the same **graph** co-refers. A graph
-  is the facts and rules of the current stratum held together (§12.5).
+  occurrence of the same **`?_name`** in the same **graph** co-refers, outside
+  a rubric. A graph is the facts and rules of the current stratum held
+  together (§12.5).
 
 Unknowns are written as values: in facts and assertions, in rule heads, and in
 partial knowledge. A rule body stays in ordinary form, with **`_`**, **`_name`**,
 or an lvar such as **`?x`**. The body does not switch to unknown syntax.
 A rubric is a held value, not a rule body, so unknowns may be written in it
-([lrpl.md §3](lrpl.md)).
+([lrpl.md §3](lrpl.md)). Inside a rubric, in a memo or a warrant, `?_name` is
+local to that rubric. `^:given` is what makes two unknowns the same.
 
 Two uses:
 
@@ -1353,6 +1355,9 @@ is written when a constraint is added, narrowed, or retracted. When every
 variable is bound, the constraint is settled. A constraint that never grounds
 remains a live check for the lifetime of the program.
 
+Settled does not mean final. Retracting a fact re-checks every constraint that
+relied on it.
+
 ### 12.3 Trace Format
 
 A trace is a format, and it is memory. What is not a trace is not remembered.
@@ -1407,9 +1412,6 @@ S ^^ M -: true   →   true SEP M SEP S
 S ^^ M -: false  →   false SEP M SEP S
 ```
 
-When the meta field holds other metadata, such as a warrant, the bindings may
-stay on the sentence with `^^`.
-
 ### 12.4 Trace Retraction
 
 Retract by asserting the same constraint with `-: false`:
@@ -1451,10 +1453,11 @@ memory: the aggregate of all traces so far. Those remembered statements remain
 relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
 
-**Graph.** A **graph** is the co-reference domain of **`?_name`**: the facts
-and rules held together in the current stratum’s store. The same **`?_name`**
-co-refers inside that graph (§3). A graph is not Markdown heading scope
-(§17.5), and it is not **`:scope`**. **`:scope`** is written scope tracking
+**Graph.** A **graph** is the co-reference domain of **`?_name`** outside a
+rubric: the facts and rules held together in the current stratum’s store. The
+same **`?_name`** co-refers inside that graph, outside a rubric (§3). A graph
+is not Markdown heading scope (§17.5), and it is not **`:scope`**.
+**`:scope`** is written scope tracking
 (§11). Heading scope decides which prose and rules belong to a section.
 **`:scope`** records a written scope value. Neither one is the co-reference
 domain of an unknown.
@@ -1467,11 +1470,9 @@ store. **To log** a sentence is to write its trace.
 A delta is an impulse, not a trace (§5.8, [logics.md §2](logics.md)). Forming
 the delta binds the lexical SSA variable to the delta fact **`F`** in
 **`$_d_width :% F %: false`**, which expands to
-**`true :% $_d_width :% F %: false`**. Logging the impulse writes a trace
-recording that the event happened. That trace stays in the log. The impulse
-itself is gone from active state at quiescence and cannot be read back from
-the trace. **`++`** consumes that bound SSA delta variable and yields the
-updated value. A constraint on that value is a
+**`true :% $_d_width :% F %: false`**. That impulse is logged as an event and
+evaporates from active state at quiescence. **`++`** consumes that bound SSA
+delta variable and yields the updated value. A constraint on that value is a
 trace from the moment it is introduced, whether or not it is ground. When it
 grounds, it is settled. An unapplied delta stays that SSA impulse.
 
@@ -2418,6 +2419,7 @@ MAP-ENTRY       = ELEMENT ELEMENT
 
 METADATA-MAP    = '{' [ METADATA-ENTRY [ ',' METADATA-ENTRY ]* ]? '}'
 METADATA-ENTRY  = METADATA-KEY ELEMENT
+                | ':bindings' BINDING-MAP
                 | ':warrant' WARRANT
 METADATA-KEY    = CONSTANT
 -- METADATA-MAP is the map form in literal ^ {…} and literal ^ ~ {…} (§11).

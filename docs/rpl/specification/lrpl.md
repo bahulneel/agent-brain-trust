@@ -51,12 +51,13 @@ mechanisms.
 Academic grounding (Bloom, CALM, monotonic vs non-monotonic points) —
 [theory.md](../theory.md).
 
-**LRPL coordination points** — Lazy evaluation, memo narrowing, and forced
-realisation are **monotonic** where facts accumulate; **rubric retraction**,
-**lazy entry**, and **forced lvar realisation** are additional
-**non-monotonic coordination points** alongside those in [rpl.md §18.1](rpl.md#181-two-layers)
-([theory.md](../theory.md#monotonic-and-non-monotonic-points-lrpl)). A memo’s
-value changes only by writing a new trace for a statement (rpl.md §12).
+**LRPL coordination points** — Lazy evaluation and memo narrowing are
+**monotonic** where facts accumulate. **Rubric retraction**, **lazy entry**,
+and **forced lvar realisation** are additional **non-monotonic coordination
+points** alongside those in [rpl.md §18.1](rpl.md#181-two-layers)
+([theory.md](../theory.md#monotonic-and-non-monotonic-points-lrpl)). Forced
+realisation is non-monotonic, as §3.2 says. A memo’s value changes only by
+writing a new trace for a statement (rpl.md §12).
 
 ### 1.1 Extended Variable Space
 
@@ -205,14 +206,18 @@ trace (rpl.md §12).
 
 A memo's value changes only by writing a new trace for a statement. Repeating
 `^:memo` does not add a rubric, so `:memo` is an exception to the
-accumulate-as-a-set rule for metadata, alongside `:given` (rpl.md §11).
+accumulate-as-a-set rule for metadata, alongside `:given` and `:warrant`
+(rpl.md §11).
 Retraction of a rubric is non-monotonic.
 
 An lvar is **realised** (bound to a ground value) when:
 - exactly one rubric remains and it is fully ground, including having no unknown left open, or
 - a downstream goal requires a ground value and no further progress is possible
 
-No rubric left means there is no solution in that world.
+When no rubric is left, there is no solution in that world and the goal fails
+as `%fail(?reason, ?explanation)`. `%fail(?reason, ?explanation)` means this
+goal has no solution. A failed warrant rules out the world (§4). An empty
+`#{}` memo is never written. The last rubric's retraction is what is logged.
 
 Realisation is a last resort. Forced realisation is non-monotonic and is
 recorded in the trace.
@@ -232,18 +237,27 @@ Lazy evaluation is not the cause of the warrant. It is what makes the warrant
 easy to encode, because `$<...>` holds a statement without evaluating it.
 
 The surface is the metadata key `:warrant` on the goal's log entry. The value
-is `<RUBRIC, BINDING-MAP>`.
+is `<MEMO, BINDING-MAP>`. One goal entry has one warrant. `:warrant` does not
+accumulate. It is an exception to the accumulate-as-a-set rule, like `:memo`
+and `:given`.
 
 ```
-WARRANT = '<' RUBRIC ',' BINDING-MAP '>'
+WARRANT = '<' MEMO ',' BINDING-MAP '>'
 ```
+
+The bare `LVAR` alternative of `MEMO` reads a memo. A warrant states the
+caveats it holds, so that alternative is not a warrant value. If the memo has
+several rubrics, the warrant keeps that set as "or". It is not split into one
+warrant per rubric. Under `:warrant`, the second slot is read as a
+`BINDING-MAP`, even though an aggregate slot is an `ELEMENT`.
 
 Caveats in a warrant may be fully ground under the bindings. The rules that a
 rubric mentions the memo's lvar, and that a rubric has something left to
 close, apply only to memos.
 
-If a warrant fails, that world is ruled out. The warrant also keeps parallel
-goals apart.
+If a warrant fails, that world is ruled out. A failed warrant rules out the
+world. `%fail(?reason, ?explanation)` means this goal has no solution (§3.2).
+The warrant also keeps parallel goals apart.
 
 A warrant may contain `?_name` placeholders that came from a memo (§5).
 
@@ -254,9 +268,18 @@ A warrant may contain `?_name` placeholders that came from a memo (§5).
 When a new goal depends on a variable that an earlier goal has a memo on, that
 memo's constraint goes into the warrant of the new goal. What constrained
 possible solutions for the first goal constrains possible worlds for the
-second. The first goal's own warrant caveats carry over too. This is how
-constraints that leak out of a rule, and bindings already known, are kept
-without repeating the whole database beside the latest trace.
+second. The first goal's own warrant caveats carry over only when the new goal
+depends on that goal. Those caveats are added to each rubric of the warrant.
+This is how constraints that leak out of a rule, and bindings already known,
+are kept without repeating the whole database beside the latest trace.
+
+A warrant follows the memo it came from. When a memo on the earlier goal's
+variable changes, a new trace of the dependent goal is written with the
+updated warrant, in the same way that a memo changes only by a new trace.
+When the value becomes known, the new trace has the value in the binding map
+in place of the unknown. The later goal does not choose the value itself. If
+it needs a ground value and no further progress is possible, the earlier
+goal's variable is realised first, under the rule in §3.2.
 
 ### 5.1 Worked example
 
@@ -314,7 +337,14 @@ matters when a second goal depends on `?room`.
 User: Which floor will desk d4's room be on?
 
 The second goal depends on `?room`. The memo on `?room` goes into the warrant
-of the new goal, and the first goal's warrant caveat carries over too.
+of the new goal. The new goal depends on the first goal, so the first goal's
+warrant caveat `desk(?desk)` carries over too. The first goal's entry stays as
+it is. It already has the connection, because `booking("d4", ?room)` is in its
+body. The new goal has no such connection, so its warrant carries it. The
+binding map binds the goal's own `?room` to an unknown, and `^:given` says
+what that unknown depends on, namely the room from booking desk d4. That
+dependence is its identity (rpl.md §3), so the unknown is not renamed apart
+from the first goal's room.
 
 System:
 
@@ -322,14 +352,18 @@ System:
 true;
 {:warrant <
   $<desk(?desk), noise(?room, ?_level), (?_level < 40)>,
-  {?desk "d4"}>};
+  {?desk "d4",
+   ?room ?_room ^:given <:book, "d4", :room>}>};
 %which-floor(?floor) :- floor(?room, ?floor).
 ```
 
 User (fact): noise("r12", 35)
 
-`35` is below 40, so `r12` is quiet. The booking, the first goal, and the
-second goal can then be logged.
+`35` is below 40, so `r12` is quiet. The booking and the first goal can then
+be settled. The memo on the first goal's `?room` has changed, so a new trace
+of the second goal is written with the updated warrant. The value is now
+known, so the binding map has `"r12"` in place of the unknown. The second
+goal does not choose that value itself.
 
 System:
 
@@ -337,6 +371,11 @@ System:
 true;{};noise("r12", 35)
 true;{};booking("d4", "r12")
 true;{};%book("r12")
+true;
+{:warrant <
+  $<desk(?desk), noise(?room, ?_level), (?_level < 40)>,
+  {?desk "d4", ?room "r12"}>};
+%which-floor(?floor) :- floor(?room, ?floor).
 true;{};%which-floor(1)
 ```
 
@@ -494,8 +533,8 @@ Extends rpl.md §18. Phases 3, 7, and 8 are modified:
 **Memo propagation** (phases 3 and 7, after standard quiescence):
 1. Apply accumulated constraints to each unbound lvar's memo.
 2. Retract a rubric when its caveats cannot all hold, and record that as a new trace.
-3. Realise lvars when exactly one rubric remains and it is fully ground, including having no unknown left open.
-4. When no rubric remains, there is no solution in that world.
+3. Realise an lvar when exactly one rubric remains and it is fully ground, including having no unknown left open, or when a downstream goal requires a ground value and no further progress is possible.
+4. When no rubric remains, there is no solution in that world and the goal fails as `%fail(?reason, ?explanation)`.
 
 **Lazy dispatch** — avars inside `$<expr>` are not dispatched at phase 8 unless
 the expression has been entered (via stall or expansion `#$<expr>`).
@@ -503,7 +542,7 @@ the expression has been entered (via stall or expansion `#$<expr>`).
 **Additional failure modes** (extends rpl.md §18.6):
 
 ```
-Memo conflict (no rubric remains)      no solution in that world
+Memo conflict (no rubric remains)      the goal fails as %fail(?reason, ?explanation); this goal has no solution
 Lazy expr never entered                silent; goal may be unsatisfiable
 Realisation forced prematurely         agent warns; records in trace
 ```
@@ -607,7 +646,9 @@ LAZY-EXPR  = '$' '<' EXPR '>'
 
 RUBRIC     = LAZY-EXPR
 MEMO       = RUBRIC | '#' '{' RUBRIC [ RUBRIC ]* '}' | LVAR
-WARRANT    = '<' RUBRIC ',' BINDING-MAP '>'
+WARRANT    = '<' MEMO ',' BINDING-MAP '>'
+-- The bare LVAR alternative of MEMO is not a warrant value.
+-- Under :warrant the second slot is read as BINDING-MAP.
 
 INDEX-TOOL         = '$index' '(' INDEX-LOC [ ',' STRING ]? ')'
 INDEX-LOC          = STRING | ATOM-WITH-AVAR
@@ -623,6 +664,7 @@ STDLIB = '$index' | '$read' | '$generate' | '$write' | '$json' | '$copy'
 
 `:memo` is a reserved metadata key; its value must be `MEMO`.
 `:warrant` is a reserved metadata key; its value must be `WARRANT`.
+One goal entry has one `:warrant`. `:warrant` does not accumulate.
 One `$`-marked arg per `$index` tool call.
 `READ-TOOL` is the surface form for the `$read` tool (label `read`).
 `STDLIB` names may not be used as user-defined predicate symbols.

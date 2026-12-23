@@ -2,11 +2,11 @@
 
 RPL is a declarative logic language for defining agent behaviors. It builds progressively from basic data types to complex rules.
 
-## RPL shell mode (trailing `%` line)
+## RPL shell mode (final `%` statement)
 
-When the **user’s message ends with a non-empty line whose first non-whitespace character is `%`**, use **RPL shell mode** for **that assistant turn only**:
+When the **user’s message ends with a statement whose first non-whitespace character is `%`**, use **RPL shell mode** for **that assistant turn only**. A goal may span lines, and a multi-line statement ends with `.`:
 
-1. Treat **only that final line** as an RPL **goal** to **evaluate**; lines above are **context** (facts, prose, protocol).
+1. Treat **only that final statement** as an RPL **goal** to **evaluate**; lines above are **context** (facts, prose, protocol).
 2. **If the goal head has capture arguments** (`%name(?a, ?b, …)`): reply with **only** the **values or result** those arguments ask for—no preamble or explanation unless the query itself demands prose.
 3. **If there is no substantive output** (no capture values to show, and no chat payload from tools such as **`$json`**): reply with exactly **`true`** if the goal is **satisfied**, or a **short reason** if it is **unsatisfied**.
 

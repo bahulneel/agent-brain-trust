@@ -65,22 +65,24 @@ An lvar is realised (bound to a ground value) when:
 1. Exactly one rubric remains and it is fully ground, including having no unknown left open.
 2. A downstream goal requires a ground value and no further progress is possible.
 
-No rubric left means there is no solution in that world.
+When no rubric is left, there is no solution in that world and the goal fails as `%fail(?reason, ?explanation)`. `%fail(?reason, ?explanation)` means this goal has no solution. A failed warrant rules out the world. An empty `#{}` memo is never written. The last rubric's retraction is what is logged.
 
 ## 3. Warrants
 The warrant constrains possible worlds. A warrant is introduced when a goal is introduced. It states what must hold, that is, the assumptions the goal rests on. A value handed to the goal is such an assumption from the moment the goal is introduced, however the goal is evaluated.
 
 Lazy evaluation is not the cause of the warrant. It is what makes the warrant easy to encode, because `$<...>` holds a statement without evaluating it.
 
-- Surface: `:warrant` on the goal's log entry, with value `<RUBRIC, BINDING-MAP>`, for example `<$<desk(?desk)>, {?desk "d4"}>`.
+- Surface: `:warrant` on the goal's log entry, with value `<MEMO, BINDING-MAP>`, for example `<$<desk(?desk)>, {?desk "d4"}>`.
+- One goal entry has one warrant. `:warrant` does not accumulate.
+- If the memo has several rubrics, the warrant keeps that set as "or". It is not split into one warrant per rubric.
 - Caveats in a warrant may be fully ground under the bindings.
 - The rules that a rubric mentions the memo's lvar, and that a rubric has something left to close, apply only to memos.
-- If a warrant fails, that world is ruled out.
+- If a warrant fails, that world is ruled out. A failed warrant rules out the world. `%fail(?reason, ?explanation)` means this goal has no solution.
 - The warrant also keeps parallel goals apart.
-- `WARRANT = '<' RUBRIC ',' BINDING-MAP '>'`
+- `WARRANT = '<' MEMO ',' BINDING-MAP '>'`
 
 ## 4. Propagation between goals
-When a new goal depends on a variable that an earlier goal has a memo on, that memo's constraint goes into the warrant of the new goal. What constrained possible solutions for the first goal constrains possible worlds for the second. The first goal's own warrant caveats carry over too. A warrant may contain `?_name` placeholders that came from a memo. This is how constraints that leak out of a rule, and bindings already known, are kept without repeating the whole database beside the latest trace.
+When a new goal depends on a variable that an earlier goal has a memo on, that memo's constraint goes into the warrant of the new goal. What constrained possible solutions for the first goal constrains possible worlds for the second. The first goal's own warrant caveats carry over only when the new goal depends on that goal, and those caveats are added to each rubric. A warrant may contain `?_name` placeholders that came from a memo. The binding map binds the new goal's own variable to an unknown, and `^:given` says what that unknown depends on. That dependence is its identity, so the unknown is not renamed apart from the earlier goal's variable. When the memo changes, a new trace of the dependent goal is written with the updated warrant. When the value becomes known, the new trace has the value in the binding map in place of the unknown. The later goal does not choose the value itself. If it needs a ground value and no further progress is possible, the earlier goal's variable is realised first. This is how constraints that leak out of a rule, and bindings already known, are kept without repeating the whole database beside the latest trace.
 
 ## 5. Satisfactory Quiescence
 LRPL replaces full fixpoint quiescence with goal-relative quiescence.
@@ -100,5 +102,5 @@ LRPL replaces full fixpoint quiescence with goal-relative quiescence.
 
 ## 7. Extended Timestep
 Phases 3, 7, and 8 of the eager timestep are modified:
-- **Phase 3 & 7 (Quiesce + propagate memos)**: Apply constraints to memos, retract a rubric when its caveats cannot all hold, realise lvars when exactly one rubric remains and it is fully ground, including having no unknown left open, and treat no rubric left as no solution in that world.
+- **Phase 3 & 7 (Quiesce + propagate memos)**: Apply constraints to memos, retract a rubric when its caveats cannot all hold, realise an lvar when exactly one rubric remains and it is fully ground, including having no unknown left open, or when a downstream goal requires a ground value and no further progress is possible, and when no rubric is left the goal fails as `%fail(?reason, ?explanation)`.
 - **Phase 8 (Dispatch asyncs)**: Lazy expressions are excluded from dispatch unless entered.

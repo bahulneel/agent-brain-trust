@@ -186,7 +186,8 @@ dependence is the identity across a merge or an expansion. The same annotation
 gives an anonymous **`?_`** a global identity.
 
 **`:given` does not accumulate.** Other metadata keys union a set of values
-(§11), except **`:memo`** ([lrpl.md §3](lrpl.md)). **`:given`** identifies one unknown’s dependence. Two **`:given`**
+(§11), except **`:memo`** ([lrpl.md §3](lrpl.md)) and **`:warrant`**
+([lrpl.md §4](lrpl.md)). **`:given`** identifies one unknown’s dependence. Two **`:given`**
 values on the same unknown must unify. Conflicting dependences fail
 unification or merge. They are not unioned into a set of incompatible
 dependences. A local **`?_name`** with no **`^:given`** is alpha-renamed
@@ -1057,7 +1058,9 @@ optionally annotated with **`METADATA-ATTACH`** (§11), a
 such as **`?x = ?y`**, **`$focus = "unknown"`**, **`$w = <$r, ?t>`**, and
 **`$l = |#?x|`**. The async bind sugar **`LVAR '=' ASYNC-ATOM`** (§13.3) is
 that same literal: an **`ASYNC-ATOM`** is a **`TOOL`** or an **`ASYNC-VAR`**,
-and both are an **`OPERAND`**. Goals, tools, variables, constants, expansions,
+and both are an **`OPERAND`**. A comparison between operands is also a
+literal, such as **`?level < 40`**, **`?x != ?y`**, **`?x > ?y`**,
+**`?x <= ?y`**, and **`?x >= ?y`** (§5.1). Goals, tools, variables, constants, expansions,
 splices, aggregates, and a parenthesised expression are RPL extensions beyond
 Datalog and remain accepted as literals (Appendix **`LITERAL`**,
 **`'(' EXPR ')'`**). **`^^`** is recognised before
@@ -1242,14 +1245,16 @@ without **`^:given`** alpha-renames across a graph merge and across a rule
 expansion. **`:scope`** is written scope tracking and is not this key.
 
 **Binding metadata semantics** — Binding is **unify** and **union**: bound values
-for a key **accumulate as a set**, except **`:given`** and **`:memo`**. Within one world, new bindings **unify** with
+for a key **accumulate as a set**, except **`:given`**, **`:memo`**, and
+**`:warrant`**. Within one world, new bindings **unify** with
 existing members; across worlds (abductive branches, etc.) the
 results **union**. Metadata is never **set** in the destructive sense (replacing a
 single value). Asserting a key again **adds** another member—e.g. **`:pred`** may
 be recorded for one relation and asserted again for another without overwriting
 the first. **`:memo`** does not accumulate: repeating **`^:memo`** does not add a
 rubric. A memo’s value changes only by writing a new trace for a statement
-([lrpl.md §3](lrpl.md)).
+([lrpl.md §3](lrpl.md)). **`:warrant`** does not accumulate: one goal entry has
+one warrant ([lrpl.md §4](lrpl.md)).
 
 **Distribution** — `^` on a grouped body distributes only to literals whose vars
 appear in the pattern (examples use `->` as “same programme, rewritten for
@@ -1278,7 +1283,7 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 | Key | Role |
 |-----|------|
 | `:memo` | Constraint memo on an lvar: a rubric or a set of rubrics, written by evaluation ([lrpl.md §3](lrpl.md)) |
-| `:warrant` | Warrant on a goal's log entry: `<RUBRIC, BINDING-MAP>` ([lrpl.md §4](lrpl.md)) |
+| `:warrant` | Warrant on a goal's log entry: `<MEMO, BINDING-MAP>`. One goal entry has one warrant. `:warrant` does not accumulate ([lrpl.md §4](lrpl.md)) |
 | `:bindings` | Ground or pattern capture map (this section) |
 | `:result` | Primary tool-result slot (`$tool ^:result ?r`, §14) |
 | `:pred` | Predicate **signpost** — long form only: `^:pred #"rel(?x,?y)"` (no `'` shorthand). Stores a real value but **no direct interpretation** as truth: `rel(?x,?y)` alone is never ground; what holds is that the **expression exists**, signposting that `rel` is a relation with those arguments. May be asserted again for other relations. On `true` (and similar assertion heads), `:pred` differs between worlds only **after** branching (abduction, modal, etc.); a `:pred` recorded mid-interpretation is **schema-scoped** to that branch. |
@@ -1837,18 +1842,19 @@ On completion suggest trying %needs-discovery only if context is still missing.
 
 ### 15.9 RPL shell mode (user message convention)
 
-Some hosts treat a **suffix line** on the user message as a **one-shot query**
+Some hosts treat a **final statement** on the user message as a **one-shot query**
 against the current programme. This section normatively defines that **RPL shell
 mode** for conforming assistants.
 
 **Trigger** — The assistant enters **RPL shell mode** for **this reply only**
-when the user’s message **ends with** a **non-empty line** whose **first
-non-whitespace character** is **`%`**. That line alone is the **query line**,
-parsed as RPL; **all preceding** lines are **context** (prose, prior facts,
+when the user’s message **ends with** a **statement** whose **first
+non-whitespace character** is **`%`**. That statement is the **query**,
+parsed as RPL. A goal may span lines, and a multi-line statement ends with
+**`.`** (§10). **All preceding** lines are **context** (prose, prior facts,
 protocol document) unless the host specifies otherwise. Leading whitespace on the
-query line is stripped before parsing.
+query statement is stripped before parsing.
 
-**Parse** — The query line **must** be a **goal** form (§15.1): root `% :- …`,
+**Parse** — The query statement **must** be a **goal** form (§15.1): root `% :- …`,
 named `%name :- …`, or `%name(?a, …) :- …` with optional capture arguments. The
 assistant **evaluates** that goal against the active store, rules, and tools as
 usual for the timestep model (§18).
@@ -2300,9 +2306,16 @@ LITERAL         = ATOM [ METADATA-ATTACH ]*
                 | '(' EXPR ')' [ METADATA-ATTACH ]*
                 | VAR '=' OPERAND [ METADATA-ATTACH ]*
                 | DELTA-NAME '=' OPERAND [ METADATA-ATTACH ]*
+                | OPERAND '!=' OPERAND [ METADATA-ATTACH ]*
+                | OPERAND '<' OPERAND [ METADATA-ATTACH ]*
+                | OPERAND '>' OPERAND [ METADATA-ATTACH ]*
+                | OPERAND '<=' OPERAND [ METADATA-ATTACH ]*
+                | OPERAND '>=' OPERAND [ METADATA-ATTACH ]*
 -- VAR '=' OPERAND covers ?x = ?y, $focus = "unknown", $w = <$r, ?t>,
 -- and $l = |#?x|. Equality is a built-in atom. LVAR '=' ASYNC-ATOM is the
 -- same literal: ASYNC-ATOM is TOOL or ASYNC-VAR, and both are OPERAND (§13.3).
+-- A '<' between operands is comparison (§5.1), including ?level < 40.
+-- A '<' that starts an operand and is closed by '>' is AGGREGATE.
 -- GOAL, TOOL, VAR, CONSTANT, EXPANSION, SPLICE, AGGREGATE, and '(' EXPR ')'
 -- remain accepted as literals. They are RPL extensions beyond Datalog.
 METADATA-ATTACH = '^^' VAR
@@ -2389,18 +2402,23 @@ MAP-EXPR        = MAP-ENTRY [ ',' MAP-ENTRY ]*
                 | MAP-ENTRY '&' VAR
 MAP-ENTRY       = ELEMENT ELEMENT
 
-METADATA-MAP    = '{' METADATA-ENTRY [ ',' METADATA-ENTRY ]* '}'
+METADATA-MAP    = '{' [ METADATA-ENTRY [ ',' METADATA-ENTRY ]* ]? '}'
 METADATA-ENTRY  = METADATA-KEY ELEMENT
 METADATA-KEY    = CONSTANT
 -- METADATA-MAP is the map form in literal ^ {…} and literal ^ ~ {…} (§11).
+-- '{}' is an empty metadata map, including the meta field of a trace entry.
 -- Keys must be METADATA-KEY (constant only). The value under :bindings is a
 -- BINDING-MAP, not a nested METADATA-MAP.
 
-BINDING-MAP     = '{' BINDING-ENTRY [ ',' BINDING-ENTRY ]* '}'
+BINDING-MAP     = '{' [ BINDING-ENTRY [ ',' BINDING-ENTRY ]* ]? '}'
 BINDING-ENTRY   = BINDING-KEY ELEMENT
+                | BINDING-KEY VAR METADATA-ATTACH
 BINDING-KEY     = LVAR | CONSTANT
 -- BINDING-MAP is the map form in literal ^^ {…} and literal ^^ ~ {…} (§11, §12.3).
 -- Lvar keys are legal here, including trace maps {?g "publish", ?d "draft-0"}.
+-- '{}' is an empty binding map.
+-- VAR METADATA-ATTACH is the same form as the ARG alternative that admits
+-- ?_author ^:given <q1, :author>, and it admits ?_room ^:given <:book, "d4", :room>.
 
 CONSTANT        = STRING | NUMBER | KEYWORD | BOOLEAN | NIL | SYMBOL
 BOOLEAN         = 'true' | 'false'

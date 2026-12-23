@@ -26,11 +26,11 @@
 
 ### rpl-runtime.2 — RPL shell mode
 
-**Law.** When the user’s last non-empty line starts with `%`, that line is a goal for this turn. Lines above are context. Capture arguments ask for values only. Tool-written chat such as `$json` NDJSON is substantive output: the reply is those lines, not `true` and not assistant prose. With no capture values and no such payload, reply `true` or a short reason.
+**Law.** When the user’s message ends with a statement whose first non-whitespace character is `%`, that statement is a goal for this turn. A goal may span lines, and a multi-line statement ends with `.`. Lines above are context. Capture arguments ask for values only. Tool-written chat such as `$json` NDJSON is substantive output: the reply is those lines, not `true` and not assistant prose. With no capture values and no such payload, reply `true` or a short reason.
 
 **FOL reading.** *Comment.* A host convention for posing an `rpl` query.
 
-**Surface.** A final line `% :- …` or `%name(?x) :- …`.
+**Surface.** A final statement `% :- …` or `%name(?x) :- …`, which may span lines and then ends with `.`.
 
 **Spec.** [rpl.md §15.9](../../../docs/rpl/specification/rpl.md#159-rpl-shell-mode-user-message-convention), [rpl.md §14.2](../../../docs/rpl/specification/rpl.md#142-built-in-tools).
 

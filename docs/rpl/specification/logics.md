@@ -31,8 +31,8 @@ Examples: **`:- expr -:`** is a conceptual reading of **`expr -: true`** under �
 makes the impulse non-persistent. Forming a delta binds that head to a
 lexically scoped SSA variable and takes the delta fact as **`F`**
 ([rpl.md §3](rpl.md#3-variables),
-[rpl.md §5.8](rpl.md#58-deltas)): **`$_dwidth :% F %: false`** expands to
-**`true :% $_dwidth :% F %: false`**. **`F`** may be **`(dwidth = 3)`**.
+[rpl.md §5.8](rpl.md#58-deltas)): **`$_d_width :% F %: false`** expands to
+**`true :% $_d_width :% F %: false`**. **`F`** may be **`(d_width = 3)`**.
 
 ### 1.2 Fact vs. Proof
 
@@ -98,10 +98,10 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 - **The Impulse** (`true :% theme(:dark) %: false`): the impulse is traced as
   an event. It evaporates from active state at the next quiescence.
 
-- **The delta** (`$_dtheme :% (dtheme = :dark) %: false`): a delta is that
-  impulse with the head redirected to the lexical SSA variable **`$_dtheme`**,
-  bound to the delta fact **`(dtheme = :dark)`**. It expands to
-  **`true :% $_dtheme :% (dtheme = :dark) %: false`**. **`++`** consumes that
+- **The delta** (`$_d_theme :% (d_theme = :dark) %: false`): a delta is that
+  impulse with the head redirected to the lexical SSA variable **`$_d_theme`**,
+  bound to the delta fact **`(d_theme = :dark)`**. It expands to
+  **`true :% $_d_theme :% (d_theme = :dark) %: false`**. **`++`** consumes that
   bound SSA delta variable and yields the updated value.
 
 - **Consistency** (`true %: theme(:dark)`): the theme must hold.

@@ -15,17 +15,31 @@ LRPL extends RPL with lazy evaluation, constraint memos, and goal-relative quies
 - **Aggregates**: A bare `<slot, ...>` is an aggregate.
 
 ## 2. Constraint Memos
-A rubric is a conjunction of caveats written as one lazy expression, `$<caveat, caveat>`. It is met when every caveat holds. Caveat order does not change what it admits. The caveats are held, not asserted.
+A lazy expression is a rubric because it is the value, or a member of the value, of `^:memo`. The statements inside it are then its caveats. There is no extra marker. A rubric is a conjunction of caveats written as one lazy expression, `$<caveat, caveat>`. It is met when every caveat holds. Caveat order does not change what it admits. The caveats are held, not asserted.
 
 Before an lvar is bound, the agent records candidate worlds as a constraint memo. The value of `:memo` on an lvar is a set of rubrics.
 
 ```rpl
 ?room ^:memo #{
-  $<quiet(?room), cheap(?room)>
-  $<near-station(?room)>
+  $<noise(?room, ?_level), (?_level < 40)>
+  $<near(?room, ?_station), open(?_station)>
 }
 ```
 
+```rpl
+?room ^:memo #{
+  $<noise(?room, ?level), (?level < 40)>
+  $<near(?room, ?station), open(?station)>
+}
+```
+
+In the second form, `?level` and `?station` would have to come from the decorated statement, so the rubric does not close them. In the first form the rubric does.
+
+- Every rubric in the memo mentions the lvar the memo is attached to.
+- Inside a rubric, `?_name` marks a value the rubric itself must close. A plain lvar `?name` is not the rubric's to close.
+- A rubric with an unknown still open is not finished.
+- Each rubric is its own scope for unknown names. `?_station` in one rubric does not co-refer with `?_station` in another rubric of the same set.
+- A rubric is a held value, not a rule body, so unknowns may be written in it.
 - `?room ^:memo $<quiet(?room), cheap(?room)>` writes one rubric. A singleton and a set of one are equivalent.
 - `?room ^:memo ?memo` reads a memo.
 - `RUBRIC = LAZY-EXPR`
@@ -42,7 +56,7 @@ A memo's value changes only by writing a new trace for a statement. Repeating `^
 
 **Realisation**:
 An lvar is realised (bound to a ground value) when:
-1. Exactly one rubric remains and it is fully ground.
+1. Exactly one rubric remains and it is fully ground, including having no unknown left open.
 2. A downstream goal requires a ground value and no further progress is possible.
 
 When no rubric remains, the result is `%fail(?reason, ?explanation)`.
@@ -67,5 +81,5 @@ Further LRPL-related **additional logics** (existential, modal, interpretive) ar
 
 ## 5. Extended Timestep
 Phases 3, 7, and 8 of the eager timestep are modified:
-- **Phase 3 & 7 (Quiesce + propagate memos)**: Apply constraints to memos, retract a rubric when its caveats cannot all hold, realise lvars when exactly one rubric remains and it is fully ground, and report `%fail(?reason, ?explanation)` when no rubric remains.
+- **Phase 3 & 7 (Quiesce + propagate memos)**: Apply constraints to memos, retract a rubric when its caveats cannot all hold, realise lvars when exactly one rubric remains and it is fully ground, including having no unknown left open, and report `%fail(?reason, ?explanation)` when no rubric remains.
 - **Phase 8 (Dispatch asyncs)**: Lazy expressions are excluded from dispatch unless entered.

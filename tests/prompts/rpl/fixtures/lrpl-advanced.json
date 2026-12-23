@@ -15,7 +15,7 @@
     "id": "lrpl-memo-shorthand-shape",
     "description": "LRPL §3: :memo shorthand appears as a deferred candidate-world annotation.",
     "rpl": [
-      "pending-choice(?value) :- option(?value) ^:memo $<approved(?value)>",
+      "pending-choice(?value) :- option(?value ^:memo $<approved(?value)>),",
       "option('v-1')",
       "approved('v-1')"
     ],

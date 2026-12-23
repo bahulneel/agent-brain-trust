@@ -145,6 +145,8 @@ yet. It uses **`?`** because an unknown still unifies. **`nil`** does not
 Unknowns are written as values: in facts and assertions, in rule heads, and in
 partial knowledge. A rule body stays in ordinary form, with **`_`**, **`_name`**,
 or an lvar such as **`?x`**. The body does not switch to unknown syntax.
+A rubric is a held value, not a rule body, so unknowns may be written in it
+([lrpl.md §3](lrpl.md)).
 
 Two uses:
 

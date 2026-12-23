@@ -28,7 +28,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.2 — Constraint memos
 
-**Law.** Before an lvar is bound, candidate worlds may be recorded as a memo whose value is a set of rubrics. A rubric is one lazy expression `$<caveat, caveat>`. A rubric drops out when its caveats cannot all hold. Repeating `^:memo` does not add a rubric.
+**Law.** Before an lvar is bound, candidate worlds may be recorded as a memo whose value is a set of rubrics. A lazy expression is a rubric because it is that value, or a member of it. Every rubric mentions the lvar the memo is attached to. Inside a rubric, `?_name` is a value the rubric itself must close; `?name` must come from the decorated statement. Each rubric is its own scope for unknown names. A rubric drops out when its caveats cannot all hold. Repeating `^:memo` does not add a rubric.
 
 **FOL reading.** *Comment.* Tracked disjunctions of constraints. Retraction is non-monotonic ([`mck`](mck.md)).
 
@@ -36,7 +36,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Spec.** [lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos).
 
-**Example.** Incompatible constraints on `?x` surface before either rule fires.
+**Example.** `?room ^:memo $<noise(?room, ?_level), (?_level < 40)>` closes `?_level` in the rubric. `?level` would have to come from the decorated statement.
 
 **Not.** A replacement for `rpl.4` invariants. Memos narrow; invariants still check.
 

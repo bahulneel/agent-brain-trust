@@ -113,20 +113,48 @@ separators.
 
 Adds to rpl.md §11, §12.
 
-A **rubric** is a conjunction of caveats written as one lazy expression,
-`$<caveat, caveat>`. It is met when every caveat holds. Caveat order does not
-change what it admits. The caveats are held, not asserted. This is disjunctive
-normal form: the set is the disjunction and each rubric is a conjunction.
+A lazy expression is a **rubric** because it is the value, or a member of the
+value, of `^:memo`. The statements inside it are then its caveats. There is no
+extra marker. A rubric is a conjunction of caveats written as one lazy
+expression, `$<caveat, caveat>`. It is met when every caveat holds. Caveat
+order does not change what it admits. The caveats are held, not asserted.
 
 Before an lvar is bound, the agent records candidate worlds as a constraint
 memo. The value of `:memo` on an lvar is a set of rubrics, stored in the
-lvar's metadata:
+lvar's metadata. This is disjunctive normal form: the set is the disjunction
+and each rubric is a conjunction.
 
 ```rpl
 ?room ^:memo #{
-  $<quiet(?room), cheap(?room)>
-  $<near-station(?room)>
+  $<noise(?room, ?_level), (?_level < 40)>
+  $<near(?room, ?_station), open(?_station)>
 }
+```
+
+```rpl
+?room ^:memo #{
+  $<noise(?room, ?level), (?level < 40)>
+  $<near(?room, ?station), open(?station)>
+}
+```
+
+In the second form, `?level` and `?station` would have to come from the
+decorated statement, so the rubric does not close them. In the first form the
+rubric does. The point of the notation is that the reader can tell which is
+meant.
+
+The memo says something about the lvar it is attached to, so every rubric in
+the memo mentions that lvar. Inside a rubric, an unknown `?_name` marks a
+value the rubric itself must close. A plain lvar `?name` is not the rubric's
+to close: its value has to be provided by the statement the memo decorates. A
+rubric with an unknown still open is not finished.
+
+Each rubric is its own scope for unknown names. Occurrences of `?_station` in
+one rubric co-refer, and `?_station` in another rubric of the same set is a
+different unknown. A rubric is a held value, not a rule body, so unknowns may
+be written in it (rpl.md §3).
+
+```rpl
 ?room ^:memo $<quiet(?room), cheap(?room)>
 ?room ^:memo ?memo
 ```
@@ -163,7 +191,7 @@ accumulate-as-a-set rule for metadata, alongside `:given` (rpl.md §11).
 Retraction of a rubric is non-monotonic.
 
 An lvar is **realised** (bound to a ground value) when:
-- exactly one rubric remains and it is fully ground, or
+- exactly one rubric remains and it is fully ground, including having no unknown left open, or
 - a downstream goal requires a ground value and no further progress is possible
 
 When no rubric remains, the result is `%fail(?reason, ?explanation)`
@@ -326,7 +354,7 @@ Extends rpl.md §18. Phases 3, 7, and 8 are modified:
 **Memo propagation** (phases 3 and 7, after standard quiescence):
 1. Apply accumulated constraints to each unbound lvar's memo.
 2. Retract a rubric when its caveats cannot all hold, and record that as a new trace.
-3. Realise lvars when exactly one rubric remains and it is fully ground.
+3. Realise lvars when exactly one rubric remains and it is fully ground, including having no unknown left open.
 4. When no rubric remains, the result is `%fail(?reason, ?explanation)` (rpl.md §15.7).
 
 **Lazy dispatch** — avars inside `$<expr>` are not dispatched at phase 8 unless

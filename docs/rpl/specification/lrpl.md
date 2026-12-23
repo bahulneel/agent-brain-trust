@@ -233,7 +233,10 @@ A warrant is the constraint on which worlds a trace applies in. It is not
 defined in terms of goals. Any trace can carry one.
 
 A trace with no warrant applies in every world. A goal that makes no
-assumptions needs no warrant.
+assumptions needs no warrant. Facts produced while evaluating a goal share
+that goal's warrant. This includes intermediate facts, not only the goal's
+answer. A fact the user asserts was not produced for a goal, so it keeps an
+empty `{}` and applies in every world.
 
 Goal evaluation is where a warrant is first needed. A goal makes assumptions.
 The warrant encodes them. A value handed to the goal is such an assumption
@@ -382,15 +385,17 @@ true;
 User (fact): noise("r12", 35)
 
 `35` is below 40, so `r12` is quiet. The noise fact completes the bindings,
-and the answers follow. An answer that rests on an assumption carries it,
-because an empty `{}` would say it applies in every world. The last warrant
-says which room that floor belongs to.
+and the answers follow. The user's `noise("r12", 35)` keeps an empty `{}`,
+because it was not produced for a goal and applies in every world.
+`booking("d4", "r12")` and `%book("r12")` were produced while evaluating
+`%book`, so they share that goal's warrant. The last warrant says which room
+that floor belongs to.
 
 System:
 
 ```
 true;{};noise("r12", 35)
-true;{};booking("d4", "r12")
+true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};booking("d4", "r12")
 true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")
 true;{:warrant <$<booking("d4", ?room)>, {?room "r12"}>};%which-floor(1)
 ```

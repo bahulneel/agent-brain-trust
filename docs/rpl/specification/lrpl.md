@@ -208,10 +208,12 @@ accumulate-as-a-set rule for metadata, alongside `:given` and `:warrant`
 (rpl.md §11).
 Retraction of a rubric is non-monotonic.
 
-In one world, the constraints from every trace of the same statement must all
-hold. Rubrics within one memo remain alternatives. Two traces are of the same
-statement when their sentences are the same up to renaming variables, once
-metadata is removed. A separate trace never adds an alternative to an earlier
+A trace adds its constraints to another trace of the same statement when the
+other trace's warrant entails its own. Those constraints must all hold. A
+`false` trace withdraws an answer under the same condition. A trace with no
+warrant reaches every trace of its statement. Rubrics within one memo remain
+alternatives. Two traces are of the same statement when their sentences are
+the same up to renaming variables, once metadata is removed. A separate trace never adds an alternative to an earlier
 memo. It adds a constraint. Allowing an alternative again means retracting the
 narrower trace first.
 
@@ -236,9 +238,9 @@ defined in terms of goals. Any trace can carry one.
 
 A trace with no warrant applies in every world. A goal that makes no
 assumptions needs no warrant. Facts produced while evaluating a goal share
-that goal's warrant. This includes intermediate facts, not only the goal's
-answer. A fact the user asserts was not produced for a goal, so it keeps an
-empty `{}` and applies in every world.
+the warrant of the goal trace that produced them. This includes intermediate
+facts, not only the goal's answer. A fact the user asserts was not produced
+for a goal, so it keeps an empty `{}` and applies in every world.
 
 Goal evaluation is where a warrant is first needed. A goal makes assumptions.
 The warrant encodes them. A value handed to the goal is such an assumption
@@ -247,12 +249,16 @@ from the moment the goal is introduced, however the goal is evaluated.
 The warrant is data. Without warrants there is no clean way to handle
 constraints, so evaluation is forced into order. Putting memos on the whole
 goal would modify the goal. The warrant is enough metadata to keep concurrent
-evaluations separate. Variable names do not identify a world. Choosing a
-binding forks the world, and the warrant in the fork carries the chosen value.
-A trace from before the fork still applies in the fork when the fork entails
-its warrant. A trace from the fork does not apply in a fork that chose another
-value. Traces of different statements are not separated because their warrants
-use the same variable name.
+evaluations separate. Variable names do not identify a world. An answer is
+not yet a choice: a goal may have several answers in one world, and each
+shares the goal's warrant. When a later goal takes one of those values as its
+own, that is choosing a binding, and it forks the world. The warrant in the
+fork carries the chosen value. A trace from before the fork still applies in
+the fork when the fork entails its warrant. The choice is part of the forked
+world. A world that chose `"r15"` for the `?room` of `booking("d4", ?room)`
+does not entail a warrant that gives that `?room` the value `"r12"`, even if
+`booking("d4", "r12")` holds there too. Traces of different statements are not
+separated because their warrants use the same variable name.
 
 Lazy evaluation is not the cause of the warrant. It is what makes the warrant
 easy to encode, because `$<...>` holds a statement without evaluating it.
@@ -294,9 +300,14 @@ Evaluation reads the warrant. A goal is re-evaluated when a new trace affects
 one of the active constraints in its warrant.
 
 A trace applies in a world when that world logically entails its warrant. If
-the world does not entail it, the trace does not apply there. Other traces
-are unaffected. That is different from `%fail(?reason, ?explanation)`, which
-means this goal has no solution (§3.2).
+the world does not entail it, the trace does not apply there. An unknown in a
+warrant means that some value satisfies it, and `^:given` says which variable
+that value belongs to. A goal whose warrant is not entailed yet is still open:
+it takes part in propagation, but it cannot trigger until its warrant is
+entailed.
+
+Other traces are unaffected. That is different from
+`%fail(?reason, ?explanation)`, which means this goal has no solution (§3.2).
 
 ### 4.1 Scope
 
@@ -334,10 +345,10 @@ the form it would have had if the value had been known from the start.
 A goal's warrant is written with the constraints that are active for that goal
 (§4). A new trace is written when a constraint changes.
 
-An answer stops applying when its warrant is no longer entailed. If its
-warrant is still entailed but the complete binding that gave it is lost,
-evaluation writes a `false` trace for the answer, with the answer's own
-warrant.
+An answer stops applying when its warrant is no longer entailed, and that
+alone needs no `false` trace. If the answer loses a fact it needs that its
+warrant does not carry, evaluation writes a `false` trace for the answer, with
+the answer's own warrant, whether or not that warrant is entailed at the time.
 
 ### 5.1 Worked example
 
@@ -421,8 +432,8 @@ User (fact): noise("r12", 35)
 `35` is below 40, so `r12` is quiet. The noise fact completes the bindings,
 and the answers follow. The user's `noise("r12", 35)` keeps an empty `{}`,
 because it was not produced for a goal and applies in every world. Every
-answer, and every intermediate fact, shares the warrant of the goal it was
-produced for. `booking("d4", "r12")` and `%book("r12")` share the warrant of
+answer, and every intermediate fact, shares the warrant of the goal trace that
+produced it. `booking("d4", "r12")` and `%book("r12")` share the warrant of
 `%book`. Choosing `r12` for the floor goal forks the world. The floor goal is
 traced again with its warrant updated: `?room` is `"r12"`, and the booking
 that gave the value is carried beside `quiet`. `%which-floor(1)` shares that

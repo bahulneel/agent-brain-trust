@@ -37,9 +37,10 @@ reasoning checkpoint surface.
 
 Every fact established during execution, every goal, warrant, and memo, and every
 tool result received is a trace, queryable as an ordinary relation. A trace is
-memory: what is not a trace is not remembered. Ground facts stay established.
-Open goals, warrants, and memos stay open. A future stratum can reason over the
-trace of a prior stratum without any separate persistence machinery.
+memory: what is not a trace is not remembered. Memory is the aggregate of all
+traces so far. A later trace adds to earlier ones and does not replace them.
+A future stratum can reason over the trace of a prior stratum without any
+separate persistence machinery.
 
 This is what makes stratification coherent. Each stratum does not start from
 scratch; it starts from the trace of everything that came before. The trace is

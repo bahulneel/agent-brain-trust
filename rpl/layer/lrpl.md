@@ -28,7 +28,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.2 — Constraint memos
 
-**Law.** The memo constrains possible solutions. Evaluation writes a memo. Rules do not put it there. Adding a memo to a rule updates that rule's definition in a specific world, narrowing which parts can unify to specific values. The rule as written does not change. The value is a rubric or a set of rubrics. The set is 'or', and each rubric is a conjunction of caveats. A lazy expression is a rubric because it is that value, or a member of it. A caveat is a statement in a rubric; it narrows what precedes it. The result of the narrowing is the same in any order. Every rubric mentions the lvar the memo is attached to. Inside a rubric, `?_name` is a value the rubric itself must close; any other plain lvar `?name` must come from the decorated statement. Each rubric is its own scope for unknown names. A rubric drops out when its caveats cannot all hold. The value changes only by writing a new trace. Repeating `^:memo` does not add a rubric. When no rubric is left, there is no solution in that world and the goal fails as `%fail(?reason, ?explanation)`. `%fail(?reason, ?explanation)` means this goal has no solution. A failed warrant rules out the world. An empty `#{}` memo is never written. The last rubric's retraction is what is logged.
+**Law.** The memo constrains possible solutions. Evaluation writes a memo. Rules do not put it there. A memo on a rule is a trace. It updates that rule in the world given by the trace's warrant. The rule as first written is still in memory. The value is a rubric or a set of rubrics. The set is 'or', and each rubric is a conjunction of caveats. A lazy expression is a rubric because it is that value, or a member of it. A caveat is a statement in a rubric; it narrows what precedes it. The result of the narrowing is the same in any order. Every rubric mentions the lvar the memo is attached to. Inside a rubric, `?_name` is a value the rubric itself must close; any other plain lvar `?name` must come from the decorated statement. Each rubric is its own scope for unknown names. A rubric drops out when its caveats cannot all hold. The memo changes only by writing a new trace. In one world, the constraints from every trace of the same statement must all hold. A separate trace never adds an alternative to an earlier memo. It adds a constraint. When no rubric is left, there is no solution in that world and the goal fails as `%fail(?reason, ?explanation)`. `%fail(?reason, ?explanation)` means this goal has no solution. An empty `#{}` memo is never written. The last rubric's retraction is what is logged. A goal can trigger once it has at least one complete binding, and it may trigger with more than one answer ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)).
 
 **FOL reading.** *Comment.* Tracked disjunctions of constraints. Retraction is non-monotonic ([`mck`](mck.md)).
 
@@ -44,11 +44,11 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.3 — Warrants
 
-**Law.** The warrant constrains possible worlds. A warrant is introduced when a goal is introduced. It states what must hold, that is, the assumptions the goal rests on. A value handed to the goal is such an assumption from the moment the goal is introduced, however the goal is evaluated. Lazy evaluation is not the cause of the warrant. It is what makes the warrant easy to encode, because `$<...>` holds a statement without evaluating it. The surface is `:warrant` on the goal's log entry, with value `<MEMO, BINDING-MAP>`. One goal entry has one warrant. `:warrant` does not accumulate. If the memo has several rubrics, the warrant keeps that set as "or". Caveats in a warrant may be fully ground under the bindings. The rules that a rubric mentions the memo's lvar, and that a rubric has something left to close, apply only to memos. If a warrant fails, that world is ruled out. A failed warrant rules out the world. `%fail(?reason, ?explanation)` means this goal has no solution. The warrant also keeps parallel goals apart.
+**Law.** A warrant is the constraint on which worlds a trace applies in. It is not defined in terms of goals. Any trace can carry one. A trace with no warrant applies in every world. A goal that makes no assumptions needs no warrant. Goal evaluation is where a warrant is first needed. A goal makes assumptions, and the warrant encodes them. A value handed to the goal is such an assumption from the moment the goal is introduced. The warrant is data. The surface is `:warrant`, with value `<MEMO, BINDING-MAP>`. A repeated `:warrant` on one entry does not accumulate. A warrant carries only active constraints. Evaluation reads the warrant. A goal is re-evaluated when a new trace affects one of the active constraints in its warrant. A failed warrant rules out the world.
 
-**FOL reading.** *Comment.* Assumptions of a goal, held as a memo and the bindings under which it is read.
+**FOL reading.** *Comment.* The constraint on which worlds a trace applies in, held as a memo and the bindings under which it is read.
 
-**Surface.** `{:warrant <$<desk(?desk)>, {?desk "d4"}>}` on a goal's log entry.
+**Surface.** `{:warrant <$<desk(?desk)>, {?desk "d4"}>}` on a trace.
 
 **Spec.** [lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants).
 
@@ -60,7 +60,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.4 — Propagation between goals
 
-**Law.** When a new goal depends on a variable that an earlier goal has a memo on, that memo's constraint goes into the warrant of the new goal. What constrained possible solutions for the first goal constrains possible worlds for the second. The first goal's own warrant caveats carry over only when the new goal depends on that goal, and those caveats are added to each rubric. A warrant may contain `?_name` placeholders that came from a memo. The binding map may bind the new goal's own variable to an unknown, and `^:given` says what that unknown depends on. That dependence is its identity, so the unknown is not renamed apart from the earlier goal's variable. When the memo changes, a new trace of the dependent goal is written with the updated warrant. When the value becomes known, the new trace has the value in the binding map in place of the unknown. The later goal does not choose the value itself. If it needs a ground value and no further progress is possible, the earlier goal's variable is realised first. Constraints that leak out of a rule, and bindings already known, are kept without repeating the whole database beside the latest trace.
+**Law.** Goals communicate through constraints, in both directions. A constraint on a shared variable goes from the earlier goal's memo into the later goal's warrant. A constraint the later goal puts on that variable goes back as a new trace that adds to the memo on it. What passes between goals is constraints, not chosen values. `^:given` says that both goals mean the same variable, so constraints from either goal build up on it. A `?_name` copied from a memo into a warrant is the same unknown. A new trace is written when a constraint changes. An answer holds while its goal still has the complete binding that gave it.
 
 **FOL reading.** *Comment.* A solution constraint of one goal becomes a world constraint of a later goal that depends on the same variable.
 
@@ -68,7 +68,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Spec.** [lrpl.md §5](../../docs/rpl/specification/lrpl.md#5-propagation-between-goals).
 
-**Example.** After a booking goal leaves `?room` open under `$<noise(?room, ?_level), (?_level < 40)>`, a floor goal that depends on `?room` carries that constraint, the earlier `desk(?desk)` caveat, and `{?desk "d4", ?room ?_room ^:given <:book, "d4", :room>}` in its warrant.
+**Example.** After a booking goal leaves `?room` open under `$<noise(?room, ?_level), (?_level < 40)>`, a floor goal that depends on `?room` carries that active constraint and `{?room ?_room ^:given <:book, "d4", :room>}` in its warrant.
 
 **Not.** A copy of the whole database beside the latest trace.
 
@@ -84,7 +84,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 **Spec.** [lrpl.md §6](../../docs/rpl/specification/lrpl.md#6-satisfactory-quiescence).
 
-**Example.** Bindings not required by the active goal stay unrealised.
+**Example.** Bindings not required by the active goal stay open.
 
 **Not.** A licence to drop `rpl.4` constraints that *are* required by that goal.
 
@@ -92,7 +92,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.6 — Lazy stdlib and session store
 
-**Law.** `$index`, `$read`, `$generate`, `$write` are specified here as the lazy stdlib delta. `$json` remains as in `rpl`. Tool calls need not run until progress needs their result. Optional hosts persist settled ground traces and open traces under `.rpl` and read `.rplrc` at session start. Long-term and short-term memory both hold traces. A host must not discard a short-term trace while a live goal depends on it.
+**Law.** `$index`, `$read`, `$generate`, `$write` are specified here as the lazy stdlib delta. `$json` remains as in `rpl`. Tool calls need not run until progress needs their result. Optional hosts append every trace, in order, to one append-only log under `.rpl` and read `.rplrc` at session start. Any other file is a copy for convenience and is not memory.
 
 **FOL reading.** *Comment.* Oracles and host memory, like `rpl.9`.
 

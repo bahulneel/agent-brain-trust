@@ -135,7 +135,7 @@ names-workflow-phase("explore")
 
 ### rpl.6 — A trace is memory
 
-**Law.** A trace is a format, and it is memory. What is not a trace is not remembered. Being ground is not a condition of being a trace. A constraint is a trace from the moment it is introduced. An ungrounded constraint is also a live check, re-evaluated during quiescence as new bindings touch it. When every variable is bound, the constraint is settled. Traces are ordinary relations.
+**Law.** Every statement modifies memory, including a statement that updates a rule in a world by adding metadata to it. A trace is a format, and it is memory. What is not a trace is not remembered. Memory is the aggregate of all traces so far. A later trace adds to earlier ones and does not replace them. There is no distinction between open traces and other traces. Being ground is not a condition of being a trace. Every trace holds from introduction onward. An ungrounded constraint is a live check, re-evaluated during quiescence as new bindings touch it. Re-evaluation does not by itself write a new trace. A new trace is written when a constraint is added, narrowed, or retracted. When every variable is bound, the constraint is settled. Traces are ordinary relations.
 
 **FOL reading.** A sentence recorded as memory, whether it is open or ground.
 
@@ -201,7 +201,7 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Law.** `?x` is **inferred** (must match existing facts). `$x` is **deduced** (the body or tool **produces** the value). `$x` also **suspends** until a later timestep when async. `$name(...)` is a tool.
 
-**FOL reading.** *Comment.* There is no FOL connective for “the witness arrives later.” The spec treats `$` as a Bloom-style channel ([theory.md](../../docs/rpl/theory.md)). Resolution is a grounded constraint ([rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint)).
+**FOL reading.** *Comment.* There is no FOL connective for “the witness arrives later.” The spec treats `$` as a Bloom-style channel ([theory.md](../../docs/rpl/theory.md)). Resolution is a trace ([rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint)).
 
 **Surface.** `?x`, `$x`, `$tool(...)`, `rel(?a)`, `rel($a)`, sugar `?r = $tool(...)`.
 
@@ -317,7 +317,7 @@ user('foo')
 
 ### rpl.13 — Metadata is the agent’s meta space
 
-**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: repeating `^:memo` does not add a rubric, and a memo’s value changes only by writing a new trace for a statement ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). `:warrant` is an exception: one goal entry has one warrant, and `:warrant` does not accumulate ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a goal's log entry ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: a separate trace never adds an alternative to an earlier memo, and it adds a constraint ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). `:warrant` is an exception: a repeated `:warrant` on one entry does not accumulate ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a trace ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 

@@ -26,8 +26,8 @@ Goals (`%goal`) drive execution.
 ## 3. Traces and Constraints
 A constraint (`-:`) is an invariant.
 - **Ungrounded**: `rel(?x) -: valid(?x)` (live check during quiescence, and a trace from introduction).
-- **Trace**: A constraint is a trace from the moment it is introduced, whether or not it is ground. What is not a trace is not remembered.
-  - **Settled**: When all variables are bound, the trace is settled. `rel(?x) ^^ {?x "value"} -: true` (holds from introduction onward). The map key is **`?x`**; see Level 1 in the RPL primer.
+- **Trace**: A constraint is a trace from the moment it is introduced, whether or not it is ground. What is not a trace is not remembered. Every trace holds from introduction onward.
+  - **Settled**: When all variables are bound, the trace is settled. `rel(?x) ^^ {?x "value"} -: true`. The map key is **`?x`**; see Level 1 in the RPL primer.
   - Traces carry the binding context (`^^`).
 - **Retraction**: Asserting `-: false` retracts a trace.
   - `rel(?x) ^^ {?x "value"} -: false`

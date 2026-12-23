@@ -1209,7 +1209,7 @@ literal ^:bindings {?a ?b, ?c ?d}
 literal ^ ~ {:bindings {?a ?b, ?c ?d}}
 -- the three lines above are the same meaning (illustrative equivalence)
 
-literal ^^ {?a "val1", ?c "val2"}           -- ground bindings (trace-shaped)
+literal ^^ {?a "val1", ?c "val2"}           -- ground bindings
 literal ^:bindings {?a "val1", ?c "val2"}  -- same reading
 
 ^^ ?a ?a
@@ -1251,10 +1251,11 @@ existing members; across worlds (abductive branches, etc.) the
 results **union**. Metadata is never **set** in the destructive sense (replacing a
 single value). Asserting a key again **adds** another member—e.g. **`:pred`** may
 be recorded for one relation and asserted again for another without overwriting
-the first. **`:memo`** does not accumulate: repeating **`^:memo`** does not add a
-rubric. A memo’s value changes only by writing a new trace for a statement
-([lrpl.md §3](lrpl.md)). **`:warrant`** does not accumulate: one goal entry has
-one warrant ([lrpl.md §4](lrpl.md)).
+the first. **`:memo`** does not accumulate as a set of alternatives across
+traces. A separate trace never adds an alternative to an earlier memo. It adds
+a constraint ([lrpl.md §3](lrpl.md)). **`:warrant`** does not accumulate: a
+repeated **`:warrant`** on one entry does not add a second warrant
+([lrpl.md §4](lrpl.md)).
 
 **Distribution** — `^` on a grouped body distributes only to literals whose vars
 appear in the pattern (examples use `->` as “same programme, rewritten for
@@ -1283,7 +1284,7 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 | Key | Role |
 |-----|------|
 | `:memo` | Constraint memo on an lvar: a rubric or a set of rubrics, written by evaluation ([lrpl.md §3](lrpl.md)) |
-| `:warrant` | Warrant on a goal's log entry: `<MEMO, BINDING-MAP>`. One goal entry has one warrant. `:warrant` does not accumulate ([lrpl.md §4](lrpl.md)) |
+| `:warrant` | Warrant on a trace: `<MEMO, BINDING-MAP>`. A repeated `:warrant` on one entry does not accumulate ([lrpl.md §4](lrpl.md)) |
 | `:bindings` | Ground or pattern capture map (this section) |
 | `:result` | Primary tool-result slot (`$tool ^:result ?r`, §14) |
 | `:pred` | Predicate **signpost** — long form only: `^:pred #"rel(?x,?y)"` (no `'` shorthand). Stores a real value but **no direct interpretation** as truth: `rel(?x,?y)` alone is never ground; what holds is that the **expression exists**, signposting that `rel` is a relation with those arguments. May be asserted again for other relations. On `true` (and similar assertion heads), `:pred` differs between worlds only **after** branching (abduction, modal, etc.); a `:pred` recorded mid-interpretation is **schema-scoped** to that branch. |
@@ -1329,30 +1330,37 @@ edit-brief(?d, ?g, ?notes) ^ ~ {:g "publish"} -: valid-editing-goal(?g), ?notes 
 
 ### 12.2 Constraint Grounding
 
+Every statement modifies memory. That includes a statement that updates a
+rule in a world by adding metadata to it. There is no distinction between
+open traces and other traces.
+
 A trace is a format, and it is memory. Being ground is not a condition of
 being a trace. Being ground says how settled a statement is, not whether it
-is remembered. A constraint is a trace from the moment it is introduced.
+is remembered. Settled means every variable is bound. A constraint is a
+trace from the moment it is introduced. Every trace holds from introduction
+onward.
 
 ```
 Ungrounded (free variables)    live check — re-evaluated during quiescence
-                               as new bindings touch its variables;
-                               also a trace, and so remembered
-Fully grounded (no free vars)  settled — holds from the point of
-                               introduction onward
+                               as new bindings touch its variables
+Fully grounded (no free vars)  settled
 ```
 
 An ungrounded constraint is an ongoing obligation. Each time quiescence produces
 new bindings that touch the constraint’s variables, the constraint is
-re-evaluated. It is also a trace from the moment it is introduced. When every
+re-evaluated. Re-evaluation does not by itself write a new trace. A new trace
+is written when a constraint is added, narrowed, or retracted. When every
 variable is bound, the constraint is settled. A constraint that never grounds
 remains a live check for the lifetime of the program.
 
 ### 12.3 Trace Format
 
 A trace is a format, and it is memory. What is not a trace is not remembered.
-Being ground is not a condition of being a trace. Goal, warrant, and memo
-entries with open variables are traces. Each trace carries the binding context
-in scope, using **`^^`** and a **`BINDING-MAP`** (§11). Lvar keys in
+Memory is the aggregate of all traces so far. A later trace adds to earlier
+ones and does not replace them. A trace can be thought of as a form of chain
+of thought. Being ground is not a condition of being a trace. Goal, warrant,
+and memo entries with open variables are traces. Each trace carries the binding
+context in scope, using **`^^`** and a **`BINDING-MAP`** (§11). Lvar keys in
 that map are legal:
 
 ```
@@ -1368,9 +1376,9 @@ editing-goal(?g) ^^ ?b, ?b ~ {g ?g, d ?d} -: true
 ```
 
 The **Log** is the ordered **history of state** (**memory**). It is a store
-that contains only traces. Ordering in that trace log is **significant** —
-each trace holds from introduction onward; later traces build on earlier ones.
-**To log** a sentence is to write its trace.
+that contains only traces. Ordering in that trace log is **significant**.
+Each trace holds from introduction onward. A later trace adds to earlier ones
+and does not replace them. **To log** a sentence is to write its trace.
 
 A trace entry is a statement, so a multi-line trace entry follows §10.
 
@@ -1436,9 +1444,8 @@ prior traces without separate persistence machinery.
 
 A **later stratum** — the next **turn**, **session**, or **document handoff** —
 does **not** restart from an empty store. It treats the **prior trace** (the Log of [§12.3](#123-trace-format)) as
-what is remembered: ground facts stay established, and open goals, warrants,
-and memos stay open. Those remembered statements remain relations the new
-stratum may extend or retract under the rules above
+memory: the aggregate of all traces so far. Those remembered statements remain
+relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
 
 **Graph.** A **graph** is the co-reference domain of **`?_name`**: the facts
@@ -1515,8 +1522,8 @@ agent orders dispatch by capability and context.
 
 ### 13.3 Resolution as Grounded Constraint
 
-When an avar resolves, **async novelty** (phase 1 of §18) is a **fully grounded**
-constraint — a **trace** (§12.2). Example with `^^` (§11):
+When an avar resolves, **async novelty** (phase 1 of §18) is a trace (§12.2).
+The resolved value is ground. Example with `^^` (§11):
 
 ```
 $query-db("select * from issues where state = 'open'") ^ ~ {:result "[{id: 1}]"} ^^ {?query "select * from issues where state = 'open'"} -: true
@@ -1633,7 +1640,7 @@ $json(?x)
   runtime **must** emit **one NDJSON line per** such binding instance, in
   deterministic order if the implementation enumerates multiple.
 
-**Trace** — Like other tool calls, resolution is a grounded constraint (§13.3).
+**Trace** — Like other tool calls, resolution is a trace (§13.3).
 The **chat** carries the NDJSON payload; the trace records completion, e.g.:
 
 ```rpl
@@ -1756,6 +1763,8 @@ Use the read-only replica. Warn the user if the result exceeds 100 rows.
 ## 15. Goals
 
 A **goal** is a rule whose head is in the **`%`** namespace. Goals drive execution.
+A logged goal with a body asserts the rule. It does not claim that the head
+has been answered.
 
 ### 15.1 Goal Syntax
 
@@ -2126,7 +2135,7 @@ Bloom/CALM background; normative split in
 [theory.md § Layers](../theory.md#layers-formal-and-mck)).
 
 With **LRPL**, additional coordination points include **lazy expression
-realisation**, **rubric retraction**, and **forced lvar realisation**
+entry** and **rubric retraction**
 ([lrpl.md](lrpl.md), [theory.md § Monotonic and non-monotonic points (LRPL)](../theory.md#monotonic-and-non-monotonic-points-lrpl)).
 
 ### 18.2 Binding Store
@@ -2404,11 +2413,13 @@ MAP-ENTRY       = ELEMENT ELEMENT
 
 METADATA-MAP    = '{' [ METADATA-ENTRY [ ',' METADATA-ENTRY ]* ]? '}'
 METADATA-ENTRY  = METADATA-KEY ELEMENT
+                | ':warrant' WARRANT
 METADATA-KEY    = CONSTANT
 -- METADATA-MAP is the map form in literal ^ {…} and literal ^ ~ {…} (§11).
 -- '{}' is an empty metadata map, including the meta field of a trace entry.
 -- Keys must be METADATA-KEY (constant only). The value under :bindings is a
 -- BINDING-MAP, not a nested METADATA-MAP.
+-- WARRANT is defined in lrpl.md. Base RPL does not define WARRANT.
 
 BINDING-MAP     = '{' [ BINDING-ENTRY [ ',' BINDING-ENTRY ]* ]? '}'
 BINDING-ENTRY   = BINDING-KEY ELEMENT

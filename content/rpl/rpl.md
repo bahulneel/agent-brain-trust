@@ -149,7 +149,7 @@ RPL uses EDN literals for data:
   - `?x = ~ /(?P<a>\w+)/`
 
 ## Level 2: Collections
-Collections group primitives and variables. They cannot directly contain relation calls.
+Collections group primitives and variables. They cannot directly contain atoms.
 - **Lists**: `[?a ?b]` (fixed), `[?first . ?second & ?rest]` (destructuring)
 - **Sets**: `#{?a ?b}` (fixed), `#{?first & ?rest}` (destructuring)
   - *Instance Semantics*: Unifying `#{1 2}` with `~ ?x` yields two instances (`?x=1`, `?x=2`).

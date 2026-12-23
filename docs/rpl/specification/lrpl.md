@@ -18,14 +18,14 @@ means so that constraint propagation can also be defined. Constraints are
 carried forward, and an expression is evaluated only when a value is needed,
 so formal evaluation is delayed as long as possible.
 
-The warrant constrains possible worlds and the memo constrains possible
-solutions.
+A warrant is the constraint on which worlds a trace applies in. The memo
+constrains possible solutions.
 
 LRPL adds these capabilities to RPL:
 
 - **Lazy expressions** — an expression is evaluated only when a value is needed
 - **Constraint memos** — evaluation records possible solutions for an unbound lvar
-- **Warrants** — a goal carries the assumptions it rests on
+- **Warrants** — a warrant is the constraint on which worlds a trace applies in
 - **Satisfactory quiescence** — goal-relative quiescence boundary in place of
   full fixpoint
 
@@ -37,10 +37,10 @@ And standard library additions:
 - **`$json`** — built-in chat emission of an lvar’s binding as NDJSON (see rpl.md §14.2)
 
 **Session store (optional host)** — When the runtime can **write files** (via **`$write`**
-or an equivalent capability), it **should** persist settled ground traces and open
-traces under a **`.rpl`** working directory and read **`.rplrc`** at session
-start (§9). This delta does not require a filesystem; it specifies how conforming hosts
-layer long- and short-term memory on top of one.
+or an equivalent capability), it **should** append every trace, in order, to one
+append-only log under a **`.rpl`** working directory and read **`.rplrc`** at
+session start (§9). This delta does not require a filesystem. Any other file is
+a copy for convenience and is not memory.
 
 **Lazy tool dispatch** — LRPL’s delta on rpl.md §14: a tool invocation **`$label(…)`**
 does not run its external capability until forward progress needs a result only
@@ -52,12 +52,11 @@ Academic grounding (Bloom, CALM, monotonic vs non-monotonic points) —
 [theory.md](../theory.md).
 
 **LRPL coordination points** — Lazy evaluation and memo narrowing are
-**monotonic** where facts accumulate. **Rubric retraction**, **lazy entry**,
-and **forced lvar realisation** are additional **non-monotonic coordination
-points** alongside those in [rpl.md §18.1](rpl.md#181-two-layers)
-([theory.md](../theory.md#monotonic-and-non-monotonic-points-lrpl)). Forced
-realisation is non-monotonic, as §3.2 says. A memo’s value changes only by
-writing a new trace for a statement (rpl.md §12).
+**monotonic** where facts accumulate. **Rubric retraction** and **lazy entry**
+are additional **non-monotonic coordination points** alongside those in
+[rpl.md §18.1](rpl.md#181-two-layers)
+([theory.md](../theory.md#monotonic-and-non-monotonic-points-lrpl)). A memo
+changes only by writing a new trace for a statement (rpl.md §12).
 
 ### 1.1 Extended Variable Space
 
@@ -127,9 +126,8 @@ separators.
 Adds to rpl.md §11, §12.
 
 The memo constrains possible solutions. Evaluation writes a memo. Rules do not
-put it there. Adding a memo to a rule updates that rule's definition in a
-specific world, narrowing which parts can unify to specific values. The rule
-as written does not change.
+put it there. A memo on a rule is a trace. It updates that rule in the world
+given by the trace's warrant. The rule as first written is still in memory.
 
 A lazy expression is a **rubric** because it is the value, or a member of the
 value, of `^:memo`. There is no extra marker. A **caveat** is a statement in a
@@ -189,38 +187,41 @@ MEMO   = RUBRIC | '#' '{' RUBRIC [ RUBRIC ]* '}' | LVAR
 
 ### 3.1 Purpose
 
-**Deferred binding** — binding is deferred while the constraint space is large
-or uncertain.
+**Constraint propagation** — the point of constraint propagation is to avoid
+choosing a value until the last possible step. Choosing is cheapest then,
+because all the constraints on the value are known.
 
 **Early conflict detection** — incompatible constraints on the same lvar surface
-before a value is committed.
-
-**Constraint propagation** — the memo stays on the variable and carries the
-caveats that still hold.
+before a value is chosen.
 
 **Non-monotonic reasoning** — a rubric drops out when its caveats cannot all
 hold. That is retraction, it is non-monotonic, and it is recorded as a new
 trace (rpl.md §12).
 
-### 3.2 Change and Realisation
+### 3.2 Change
 
-A memo's value changes only by writing a new trace for a statement. Repeating
+A memo changes only by writing a new trace for a statement. Repeating
 `^:memo` does not add a rubric, so `:memo` is an exception to the
 accumulate-as-a-set rule for metadata, alongside `:given` and `:warrant`
 (rpl.md §11).
 Retraction of a rubric is non-monotonic.
 
-An lvar is **realised** (bound to a ground value) when:
-- exactly one rubric remains and it is fully ground, including having no unknown left open, or
-- a downstream goal requires a ground value and no further progress is possible
+In one world, the constraints from every trace of the same statement must all
+hold. Rubrics within one memo remain alternatives. Two traces are of the same
+statement when their sentences are the same up to renaming variables, once
+metadata is removed. A separate trace never adds an alternative to an earlier
+memo. It adds a constraint. Allowing an alternative again means retracting the
+narrower trace first.
+
+A goal can trigger once it has at least one complete binding, and it may
+trigger with more than one answer. A binding is not complete while an active
+constraint in the warrant is unmet (§4). Being able to trigger does not mean
+the goal must trigger at once.
 
 When no rubric is left, there is no solution in that world and the goal fails
 as `%fail(?reason, ?explanation)`. `%fail(?reason, ?explanation)` means this
-goal has no solution. A failed warrant rules out the world (§4). An empty
-`#{}` memo is never written. The last rubric's retraction is what is logged.
-
-Realisation is a last resort. Forced realisation is non-monotonic and is
-recorded in the trace.
+goal has no solution. An empty `#{}` memo is never written. The last rubric's
+retraction is what is logged.
 
 ---
 
@@ -228,18 +229,30 @@ recorded in the trace.
 
 Adds to rpl.md §11, §12, §15.
 
-The warrant constrains possible worlds. A warrant is introduced when a goal is
-introduced. It states what must hold, that is, the assumptions the goal rests
-on. A value handed to the goal is such an assumption from the moment the goal
-is introduced, however the goal is evaluated.
+A warrant is the constraint on which worlds a trace applies in. It is not
+defined in terms of goals. Any trace can carry one.
+
+A trace with no warrant applies in every world. A goal that makes no
+assumptions needs no warrant.
+
+Goal evaluation is where a warrant is first needed. A goal makes assumptions.
+The warrant encodes them. A value handed to the goal is such an assumption
+from the moment the goal is introduced, however the goal is evaluated.
+
+The warrant is data. Without warrants there is no clean way to handle
+constraints, so evaluation is forced into order. Putting memos on the whole
+goal would modify the goal. The warrant is enough metadata to keep concurrent
+evaluations separate. Traces whose warrants bind the same variable to
+different values cannot be about the same world. A goal that assumes `?desk`
+is `"d4"` and one that assumes `?desk` is `"d5"` stay apart even when both
+warrants hold.
 
 Lazy evaluation is not the cause of the warrant. It is what makes the warrant
 easy to encode, because `$<...>` holds a statement without evaluating it.
 
-The surface is the metadata key `:warrant` on the goal's log entry. The value
-is `<MEMO, BINDING-MAP>`. One goal entry has one warrant. `:warrant` does not
-accumulate. It is an exception to the accumulate-as-a-set rule, like `:memo`
-and `:given`.
+The surface is the metadata key `:warrant`. The value is
+`<MEMO, BINDING-MAP>`. A repeated `:warrant` on one entry does not accumulate.
+It is an exception to the accumulate-as-a-set rule, like `:memo` and `:given`.
 
 ```
 WARRANT = '<' MEMO ',' BINDING-MAP '>'
@@ -251,35 +264,42 @@ several rubrics, the warrant keeps that set as "or". It is not split into one
 warrant per rubric. Under `:warrant`, the second slot is read as a
 `BINDING-MAP`, even though an aggregate slot is an `ELEMENT`.
 
+A warrant carries only active constraints, meaning those that still restrict
+which worlds apply. It does not repeat what is already in memory. A constraint
+stays active while a variable in it is open. The noise limit cannot be dropped
+while `?room` is open.
+
 Caveats in a warrant may be fully ground under the bindings. The rules that a
 rubric mentions the memo's lvar, and that a rubric has something left to
 close, apply only to memos.
 
-If a warrant fails, that world is ruled out. A failed warrant rules out the
-world. `%fail(?reason, ?explanation)` means this goal has no solution (§3.2).
-The warrant also keeps parallel goals apart.
+Evaluation reads the warrant. A goal is re-evaluated when a new trace affects
+one of the active constraints in its warrant.
 
-A warrant may contain `?_name` placeholders that came from a memo (§5).
+A failed warrant rules out the world. `%fail(?reason, ?explanation)` means
+this goal has no solution (§3.2).
 
 ---
 
 ## 5. Propagation between goals
 
-When a new goal depends on a variable that an earlier goal has a memo on, that
-memo's constraint goes into the warrant of the new goal. What constrained
-possible solutions for the first goal constrains possible worlds for the
-second. The first goal's own warrant caveats carry over only when the new goal
-depends on that goal. Those caveats are added to each rubric of the warrant.
-This is how constraints that leak out of a rule, and bindings already known,
-are kept without repeating the whole database beside the latest trace.
+Goals communicate through constraints, in both directions. A constraint on a
+shared variable goes from the earlier goal's memo into the later goal's
+warrant. A constraint the later goal puts on that variable goes back as a new
+trace that adds to the memo on it. What passes between goals is constraints,
+not chosen values.
 
-A warrant follows the memo it came from. When a memo on the earlier goal's
-variable changes, a new trace of the dependent goal is written with the
-updated warrant, in the same way that a memo changes only by a new trace.
-When the value becomes known, the new trace has the value in the binding map
-in place of the unknown. The later goal does not choose the value itself. If
-it needs a ground value and no further progress is possible, the earlier
-goal's variable is realised first, under the rule in §3.2.
+`^:given` says that both goals mean the same variable, so constraints from
+either goal build up on it. It is not a lookup of a value the first goal has
+chosen. `<:book, "d4", :room>` means the `?room` of the `%book` goal for desk
+`"d4"`.
+
+A `?_name` copied from a memo into a warrant is the same unknown.
+
+A warrant carries only active constraints (§4). A new trace is written when a
+constraint changes.
+
+An answer holds while its goal still has the complete binding that gave it.
 
 ### 5.1 Worked example
 
@@ -308,7 +328,7 @@ noise("r15", 60)
 User: Book a quiet room for desk d4.
 
 The goal is introduced with the value `"d4"`. That value is an assumption of
-the goal from the moment the goal is introduced. The warrant records it.
+the goal from the moment the goal is introduced. The warrant encodes it.
 
 System:
 
@@ -320,64 +340,67 @@ true;
   quiet(?room).
 ```
 
-`desk("d4")` holds, so this warrant holds. `booking("d4", ?room)` can use
+`desk("d4")` holds, so the assumption encoded in this warrant holds. `booking("d4", ?room)` can use
 `desk("d4")` and either room, because `suitable` holds for every room.
 `quiet(?room)` needs a noise level below 40. The noise level of `r15` is 60,
-so `r15` is not quiet. The noise level of `r12` is not known, so `?room`
-stays open. Evaluation holds this memo:
+so `r15` cannot match early: the noise constraint cannot be met for it. The
+noise level of `r12` is not known, so `?room` stays open. Evaluation writes
+this memo as a trace of the same goal:
 
-```rpl
-?room ^:memo $<noise(?room, ?_level), (?_level < 40)>
+```
+true;
+{:warrant <$<desk(?desk)>, {?desk "d4"}>};
+%book(?room ^:memo $<noise(?room, ?_level), (?_level < 40)>) :-
+  booking("d4", ?room),
+  quiet(?room).
 ```
 
 The memo is on `?room`. The rubric mentions that lvar. `?_level` is closed by
-the rubric. With one goal, the goal entry and its warrant are enough. The memo
-matters when a second goal depends on `?room`.
+the rubric. The rule as first written is still in memory. The memo matters
+when a second goal depends on `?room`.
 
 User: Which floor will desk d4's room be on?
 
-The second goal depends on `?room`. The memo on `?room` goes into the warrant
-of the new goal. The new goal depends on the first goal, so the first goal's
-warrant caveat `desk(?desk)` carries over too. The first goal's entry stays as
-it is. It already has the connection, because `booking("d4", ?room)` is in its
-body. The new goal has no such connection, so its warrant carries it. The
-binding map binds the goal's own `?room` to an unknown, and `^:given` says
-what that unknown depends on, namely the room from booking desk d4. That
-dependence is its identity (rpl.md §3), so the unknown is not renamed apart
-from the first goal's room.
+The second goal depends on `?room`. The active constraint from the memo goes
+into the warrant of the new goal. The desk check is already in memory from
+the first goal, so the second warrant does not repeat it. The binding map
+binds the goal's own `?room` to an unknown. `^:given` says that both goals
+mean the same variable. `<:book, "d4", :room>` means the `?room` of the
+`%book` goal for desk `"d4"`. `?_level` in the warrant is the same unknown as
+in the memo. The noise limit stays in the warrant while `?room` is open.
 
 System:
 
 ```
 true;
 {:warrant <
-  $<desk(?desk), noise(?room, ?_level), (?_level < 40)>,
-  {?desk "d4",
-   ?room ?_room ^:given <:book, "d4", :room>}>};
+  $<noise(?room, ?_level), (?_level < 40)>,
+  {?room ?_room ^:given <:book, "d4", :room>}>};
 %which-floor(?floor) :- floor(?room, ?floor).
 ```
 
 User (fact): noise("r12", 35)
 
-`35` is below 40, so `r12` is quiet. The booking and the first goal can then
-be settled. The memo on the first goal's `?room` has changed, so a new trace
-of the second goal is written with the updated warrant. The value is now
-known, so the binding map has `"r12"` in place of the unknown. The second
-goal does not choose that value itself.
+`35` is below 40, so `r12` is quiet. The noise fact completes the bindings,
+and the answers follow. An answer that rests on an assumption carries it,
+because an empty `{}` would say it applies in every world. The last warrant
+says which room that floor belongs to.
 
 System:
 
 ```
 true;{};noise("r12", 35)
 true;{};booking("d4", "r12")
-true;{};%book("r12")
-true;
-{:warrant <
-  $<desk(?desk), noise(?room, ?_level), (?_level < 40)>,
-  {?desk "d4", ?room "r12"}>};
-%which-floor(?floor) :- floor(?room, ?floor).
-true;{};%which-floor(1)
+true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")
+true;{:warrant <$<booking("d4", ?room)>, {?room "r12"}>};%which-floor(1)
 ```
+
+If two rooms were quiet, `%book` would trigger with both answers. Nothing
+has to choose between them first.
+
+An answer holds while its goal still has the complete binding that gave it.
+If `noise("r12", 35)` is retracted, `%book("r12")` and `%which-floor(1)` stop
+holding. `booking("d4", "r12")` stays, because its rule does not use `quiet`.
 
 ---
 
@@ -397,6 +420,7 @@ argument lvars and the lvars of every relation in its dependency graph,
 excluding bindings inside lazy expressions until those expressions are entered.
 
 Quiescence of the required binding set is sufficient to select the goal.
+A goal can trigger once it has at least one complete binding (§3.2).
 
 ### 6.2 Runtime Responsibility
 
@@ -533,7 +557,7 @@ Extends rpl.md §18. Phases 3, 7, and 8 are modified:
 **Memo propagation** (phases 3 and 7, after standard quiescence):
 1. Apply accumulated constraints to each unbound lvar's memo.
 2. Retract a rubric when its caveats cannot all hold, and record that as a new trace.
-3. Realise an lvar when exactly one rubric remains and it is fully ground, including having no unknown left open, or when a downstream goal requires a ground value and no further progress is possible.
+3. Goal triggering is §3.2.
 4. When no rubric remains, there is no solution in that world and the goal fails as `%fail(?reason, ?explanation)`.
 
 **Lazy dispatch** — avars inside `$<expr>` are not dispatched at phase 8 unless
@@ -544,7 +568,6 @@ the expression has been entered (via stall or expansion `#$<expr>`).
 ```
 Memo conflict (no rubric remains)      the goal fails as %fail(?reason, ?explanation); this goal has no solution
 Lazy expr never entered                silent; goal may be unsatisfiable
-Realisation forced prematurely         agent warns; records in trace
 ```
 
 ---
@@ -553,23 +576,21 @@ Realisation forced prematurely         agent warns; records in trace
 
 This section applies to **hosts** that give the agent **durable file output** (at
 minimum **`$write`**, rpl.md §14 / §7.4 here). It does not require a filesystem for
-core LRPL; it normatively describes how such hosts keep settled ground traces
-in long-term memory and open traces in short-term memory. Both stores hold
-traces. The difference is only how long they are kept.
+core LRPL; it normatively describes one append-only log that holds every
+trace in order.
 
-### 9.1 Long-term vs short-term memory
+### 9.1 The trace log
 
-Long-term memory and short-term memory both hold traces. The difference is only
-how long they are kept.
+Memory is the aggregate of all traces so far (rpl.md §12.3). When the agent
+**can** write files, it **should** **append** every trace, in order, to one
+append-only log. Earlier lines are never rewritten in place. A later trace
+adds to earlier ones and does not replace them.
 
-**Long-term memory** is an **append-only** record of settled ground traces.
-Each committed line is one **append** to a single **tail-only log** file;
-earlier lines are never rewritten in place.
+Encoding is **host-defined** (NDJSON lines, EDN, or canonical RPL sentence per
+line) but **must** be stable enough for **`$index`** or **`$read`** to reload
+in a later session if the host advertises that workflow (§7.1–7.2).
 
-**Short-term memory** holds open traces: memos (§3), open goals, warrants (§4),
-and live checks. Hosts **may** split this across **one or more** files (for
-example by goal, topic, or stratum). A host must not discard a short-term trace
-while a live goal depends on it.
+Any other file is a copy for convenience and is not memory.
 
 ### 9.2 The `.rpl` directory
 
@@ -580,33 +601,12 @@ home). Typical layout:
 
 | Role | Convention (non-normative names) |
 | --- | --- |
-| Long-term settled traces | e.g. `.rpl/long-term.log` or `.rpl/ground.ndjson` — **one append-only file** |
-| Short-term open traces | e.g. `.rpl/short-term/` with one or more files, or `.rpl/constraints-*.ndjson` |
+| Trace log | e.g. `.rpl/trace.log` or `.rpl/trace.ndjson` — **one append-only file** |
 
-Exact paths and suffixes are **host-defined**; the **normative** requirements are:
-append-only long-term log, separate short-term store(s), both under **`.rpl`**.
+Exact paths and suffixes are **host-defined**; the **normative** requirement is
+one append-only log under **`.rpl`**.
 
-### 9.3 Committing settled traces (long-term)
-
-When the agent **can** write files, it **should** **append** settled ground
-traces to the long-term log (rpl.md §12.2–12.3). Encoding is
-**host-defined** (NDJSON lines, EDN, or canonical RPL sentence per line) but **must**
-be stable enough for **`$index`** or **`$read`** to reload in a later session if the
-host advertises that workflow (§7.1–7.2).
-
-**Must not** place open traces in the long-term log; those belong in short-term
-memory (§9.4).
-
-### 9.4 Committing open traces (short-term)
-
-When the agent **can** write files, it **should** persist open traces —
-including rubric memos (§3), open goals, warrants (§4), and live checks — to
-**short-term** files under **`.rpl`**, not to the long-term append log.
-A host must not discard a short-term trace while a live goal depends on it.
-When a trace settles into ground form, the settled trace **should** be appended
-to long-term memory (§9.3).
-
-### 9.5 `.rplrc` (session bootstrap)
+### 9.3 `.rplrc` (session bootstrap)
 
 Hosts **should** read a file named **`.rplrc`** at the **start of every session**
 (before user messages are applied, after programme load). Search order is
@@ -615,7 +615,7 @@ fallbacks (user home, etc.) if the host documents them.
 
 **Purpose** — propagate **preferences** (tone, defaults, tool choices) and **background
 knowledge** (stable facts the user wants treated as always-on context) **between**
-sessions without duplicating them in the long-term trace log.
+sessions without duplicating them in the trace log.
 
 **Format** — not fixed by this spec: plain prose, markdown, EDN/RPL fragments, or a
 small structured block are all acceptable if the host defines how it merges **`.rplrc`**
@@ -623,11 +623,11 @@ content into the initial store or metadata. **Conflict** with facts asserted lat
 the session is resolved by normal RPL semantics (later traces and user assertions
 win unless the host defines a different policy and documents it).
 
-### 9.6 Interaction with `$write`
+### 9.4 Interaction with `$write`
 
 **`$write`** (§7.4) is the natural surface for these commits. Hosts **may** map
 `$write` targets under **`.rpl`** automatically or expose explicit paths; either way,
-behaviour in §9.1–9.5 **should** hold when file output is available.
+behaviour in §9.1–9.3 **should** hold when file output is available.
 
 ---
 
@@ -664,7 +664,7 @@ STDLIB = '$index' | '$read' | '$generate' | '$write' | '$json' | '$copy'
 
 `:memo` is a reserved metadata key; its value must be `MEMO`.
 `:warrant` is a reserved metadata key; its value must be `WARRANT`.
-One goal entry has one `:warrant`. `:warrant` does not accumulate.
+A repeated `:warrant` on one entry does not accumulate.
 One `$`-marked arg per `$index` tool call.
 `READ-TOOL` is the surface form for the `$read` tool (label `read`).
 `STDLIB` names may not be used as user-defined predicate symbols.

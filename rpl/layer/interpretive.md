@@ -4,7 +4,7 @@
 
 **Depends on.** [`rpl`](rpl.md).
 
-**Not provided.** The languages themselves (`sql`, `markdown`, …). Those are host or definition clauses.
+**Not provided.** The languages themselves (`sql`, `markdown`, …). Those are host or definition rules.
 
 ---
 

@@ -68,7 +68,7 @@ Adds to rpl.md §3, §10.
 LAZY-EXPR = '<' EXPR '>'
 ```
 
-Valid wherever CLAUSE is valid (rpl.md §10).
+Valid wherever LITERAL is valid (rpl.md §10).
 
 The **meaning** of `<expr>` includes **deferral**: constraints from outside may
 bear on its free variables, but the interior is **not** yet asserted as the same
@@ -198,7 +198,7 @@ $index(LOCATION, "projection hint")
 $index(SOURCE-RELATION(?a, $collection), "projection hint"?)
 ```
 
-**Location** — string path, URL, or relation call.
+**Location** — string path, URL, or atom.
 
 **Projection hint** — string, not unifiable. Omit when mapping is self-evident.
 When the string names an **interpretive language** (see [logics.md](logics.md) §4.1),
@@ -391,7 +391,7 @@ behaviour in §7.1–7.5 **should** hold when file output is available.
 ## Appendix. Grammar Extensions
 
 Extends rpl.md Appendix. Nonterminals not listed here are unchanged there—including
-`STRING`, which allows both single- and double-quoted literals (rpl.md §2).
+`STRING`, which allows both single- and double-quoted strings (rpl.md §2).
 
 ```
 VAR      += LAZY-EXPR
@@ -404,7 +404,7 @@ DNF-CONJ  = '(' BODY ')'
 INDEX-CALL         = '$index' '(' INDEX-LOC [ ',' STRING ]? ')'
 INDEX-LOC          = STRING | RELATION-WITH-AVAR
 RELATION-WITH-AVAR = LABEL '(' [ INDEX-ARG [ ',' INDEX-ARG ]* ]? ')'
-INDEX-ARG          = LVAR | ASYNC-VAR | LITERAL | '_'
+INDEX-ARG          = LVAR | ASYNC-VAR | CONSTANT | '_'
 
 READ-CALL          = '$read' '(' READ-ARG ',' READ-ARG ')'
 READ-ARG           = LVAR | STRING

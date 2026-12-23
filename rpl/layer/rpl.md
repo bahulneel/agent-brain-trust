@@ -44,15 +44,15 @@ locked-ingredient-line($ingredient, $qtyNote)
 outer(?r, ?y) :- ... -: (?r -: inner(?x))
 ```
 
-**Not.** An lvar in callee position is still ill-formed.
+**Not.** An lvar as a predicate symbol is still ill-formed.
 
 ---
 
-### rpl.2a — `_` and `_name` are clause-scoped wildcards
+### rpl.2a — `_` and `_name` are literal-scoped wildcards
 
-**Law.** `_` matches any value. Each occurrence is independent and does not co-refer. `_name` is a named wildcard, scoped to one clause: the value is not exposed, and every occurrence of the same `_name` in that clause co-refers. `_name` is not an lvar and not `_`.
+**Law.** `_` matches any value. Each occurrence is independent and does not co-refer. `_name` is a named wildcard, scoped to one literal (one comma-separated body part): the value is not exposed, and every occurrence of the same `_name` in that literal co-refers. `_name` is not an lvar and not `_`.
 
-**FOL reading.** *Comment.* `_` is a fresh anonymous match. `_name` is one unnamed value shared by its occurrences in the clause.
+**FOL reading.** *Comment.* `_` is a fresh anonymous match. `_name` is one unnamed value shared by its occurrences in the literal.
 
 **Surface.** `_`, `_baz`, `foo(?bar, _, _baz, _baz)`.
 
@@ -64,13 +64,13 @@ outer(?r, ?y) :- ... -: (?r -: inner(?x))
 foo(?bar, _, _baz, _baz)
 ```
 
-**Not.** Two `_` do not co-refer. `_baz` does not carry its value out of the clause.
+**Not.** Two `_` do not co-refer. `_baz` does not carry its value out of the literal.
 
 ---
 
 ### rpl.3 — Matching and collections
 
-**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a special kind of scalar and a slot container, vector-like or map-like by operation. As a scalar it may stand wherever a scalar is expected, including a term argument and a metadata value such as `^:given <?x, ?y>`. It assumes a scalar can be collapsed from it later; that collapse may fail when the scalar is demanded, and a failed collapse is a constraint failure reported as `%fail(?reason, ?explanation)`. A relation call is not a collection element or an aggregate slot.
+**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a special kind of scalar and a slot container, vector-like or map-like by operation. As a scalar it may stand wherever a scalar is expected, including a term argument and a metadata value such as `^:given <?x, ?y>`. It assumes a scalar can be collapsed from it later; that collapse may fail when the scalar is demanded, and a failed collapse is a constraint failure reported as `%fail(?reason, ?explanation)`. An atom is not a collection element or an aggregate slot.
 
 **FOL reading.** Unification against a pattern form. Not a FOL connective.
 
@@ -227,7 +227,7 @@ pairing($id)              -- $id is produced by this relation
 
 **Surface.** `HEAD :- EXPR ; ABDUCTIVE`.
 
-**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation-clause--abductives).
+**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation--abductives).
 
 **Example.**
 
@@ -317,7 +317,7 @@ user('foo')
 
 ### rpl.13 — Metadata is the agent’s meta space
 
-**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is the exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. A `^ {…}` metadata map has literal keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (literal scope tracking, not unknown hygiene).
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is the exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene).
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 
@@ -367,13 +367,13 @@ measured(?box, ?next) :- ?box = <width, height>, $_dwidth :% (dwidth = 1) %: fal
 
 ### rpl.15 — Unknowns are values; `nil` is absence
 
-**Law.** `nil` means no value, or absent. It does not mean unknown. `?_` is an anonymous unknown and `?_name` is a named unknown. Both unify. `?_` is independent at each occurrence. `?_name` co-refers within its graph: the facts and rules held together in the current stratum store. That graph is not Markdown heading scope and not `:scope`. Unknowns are values in facts, heads, and partial knowledge. Rule bodies stay written with `_` or `?x`. A fact or inner rule containing `?_` can satisfy a body only when that slot is not projected into the derived or outer head. A fact containing `?_name` can propagate into a derived or outer head and keeps the co-reference. `^:given` records what the unknown depends on and is its global identity across graph merges and rule expansions. Conflicting `:given` values on the same unknown fail unification or merge; they do not union. A `?_name` with no `^:given` alpha-renames across a merge or an expansion. `:scope` is literal scope tracking and is not used for that identity.
+**Law.** `nil` means no value, or absent. It does not mean unknown. `?_` is an anonymous unknown and `?_name` is a named unknown. Both unify. `?_` is independent at each occurrence. `?_name` co-refers within its graph: the facts and rules held together in the current stratum store. That graph is not Markdown heading scope and not `:scope`. Unknowns are values in facts, heads, and partial knowledge. Rule bodies stay written with `_` or `?x`. A fact or inner rule containing `?_` can satisfy a body only when that slot is not projected into the derived or outer head. A fact containing `?_name` can propagate into a derived or outer head and keeps the co-reference. `^:given` records what the unknown depends on and is its global identity across graph merges and rule expansions. Conflicting `:given` values on the same unknown fail unification or merge; they do not union. A `?_name` with no `^:given` alpha-renames across a merge or an expansion. `:scope` is written scope tracking and is not used for that identity.
 
 **FOL reading.** *Comment.* An unknown is an unbound value that may still unify. `^:given` is a dependence annotation, not a new connective.
 
 **Surface.** `?_`, `?_shelf`, `held(moby-dick, ?_shelf)`, `?_z ^:given <?x, ?y>`, `quote(q1, ?_author ^:given <q1, :author>)`.
 
-**Spec.** [rpl.md §2](../../docs/rpl/specification/rpl.md#2-literals), [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata), [rpl.md §12.5](../../docs/rpl/specification/rpl.md#125-traces-as-relations).
+**Spec.** [rpl.md §2](../../docs/rpl/specification/rpl.md#2-constants), [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata), [rpl.md §12.5](../../docs/rpl/specification/rpl.md#125-traces-as-relations).
 
 **Example.**
 

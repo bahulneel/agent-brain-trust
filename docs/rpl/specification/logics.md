@@ -249,7 +249,7 @@ errors(?id, ?message, ?timestamp) :-
 
 ### 4.4 Implicit Languages
 
-Most programs need no definition clauses. The agent's background already fixes how common language names interpret — `sql`, `foaf`, `sparql`, and others are available without a `:@` clause. Definitions are only needed for languages the agent does not already know.
+Most programs need no definition rules. The agent's background already fixes how common language names interpret — `sql`, `foaf`, `sparql`, and others are available without a `:@` rule. Definitions are only needed for languages the agent does not already know.
 
 `rpl` has special standing: it refers not to RPL in the abstract but to the RPL language as currently instantiated for this run — the active dialect, extensions, and logics included. A bare Statement is sugar for its Interpretation under `rpl`; the wrapper is elided because source and target coincide.
 
@@ -291,7 +291,7 @@ The relation **`rel(?a, ?b)`** is neutral illustration only; any head-compatible
 relation would serve the same structural role.
 
 **Mixed logics and `:pred`.** When assertion, modal, and interpretive operators
-combine, `:pred` signposts schema without treating an ungrounded call as fact:
+combine, `:pred` signposts schema without treating an ungrounded atom as fact:
 
 ```rpl
 (rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- ~ sketch-dsl(?a, ?b) ~: true
@@ -300,7 +300,7 @@ combine, `:pred` signposts schema without treating an ungrounded call as fact:
 Here `:pred` records that `rel(?a,?b)` is the intended predicate shape; `~:`
 fixes modal context; **`^:lang :sketch-dsl`** names the same language as the
 **sketch-dsl** label in §4.1 (keyword **`:sketch-dsl`** in metadata, kebab-case
-language name in interpretive clauses).
+language name in interpretive rules).
 
 ---
 

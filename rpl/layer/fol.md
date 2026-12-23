@@ -12,13 +12,13 @@ The fragment is first-order logic, restricted. It does not take arbitrary quanti
 
 ### fol.1 — Truth values exist
 
-**Law.** `true` and `false` are literals.
+**Law.** `true` and `false` are constants.
 
 **FOL reading.** ⊤ and ⊥.
 
 **Surface.** `true`, `false`.
 
-**Spec.** [rpl.md §2](../../docs/rpl/specification/rpl.md#2-literals).
+**Spec.** [rpl.md §2](../../docs/rpl/specification/rpl.md#2-constants).
 
 **Example.**
 
@@ -148,7 +148,7 @@ ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
 ancestor(?x, ?y) :- parent(?x, ?y)
 ```
 
-**Not.** `?q(?a)` is ill-formed. The callee must be a label. Syntax-reading `#?x` is [`rpl`](rpl.md).
+**Not.** `?q(?a)` is ill-formed. The predicate symbol must be a label. Syntax-reading `#?x` is [`rpl`](rpl.md).
 
 ---
 

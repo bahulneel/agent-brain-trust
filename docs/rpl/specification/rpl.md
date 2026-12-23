@@ -1324,26 +1324,30 @@ edit-brief(?d, ?g, ?notes) ^ ~ {:g "publish"} -: valid-editing-goal(?g), ?notes 
 
 ### 12.2 Constraint Grounding
 
-A constraint has a dual interpretation depending on whether it is fully
-grounded:
+A trace is a format, and it is memory. Being ground is not a condition of
+being a trace. Being ground says how settled a statement is, not whether it
+is remembered. A constraint is a trace from the moment it is introduced.
 
 ```
-Ungrounded (free variables)    live check — evaluated during quiescence
-                               until fully grounded or the program stops
-Fully grounded (no free vars)  trace / memory — holds from the point of
+Ungrounded (free variables)    live check — re-evaluated during quiescence
+                               as new bindings touch its variables;
+                               also a trace, and so remembered
+Fully grounded (no free vars)  settled — holds from the point of
                                introduction onward
 ```
 
 An ungrounded constraint is an ongoing obligation. Each time quiescence produces
 new bindings that touch the constraint’s variables, the constraint is
-re-evaluated. When every variable is bound, the constraint becomes a **trace**. A
-constraint that never grounds remains a live check for the lifetime of the
-program.
+re-evaluated. It is also a trace from the moment it is introduced. When every
+variable is bound, the constraint is settled. A constraint that never grounds
+remains a live check for the lifetime of the program.
 
 ### 12.3 Trace Format
 
-Traces are fully grounded constraints. Each trace carries the binding context in
-scope at grounding, using **`^^`** and a **`BINDING-MAP`** (§11). Lvar keys in
+A trace is a format, and it is memory. What is not a trace is not remembered.
+Being ground is not a condition of being a trace. Goal, warrant, and memo
+entries with open variables are traces. Each trace carries the binding context
+in scope, using **`^^`** and a **`BINDING-MAP`** (§11). Lvar keys in
 that map are legal:
 
 ```
@@ -1382,7 +1386,8 @@ the log envelope, so a single canonical trace format keeps logs consistent
 regardless of which additional logics are in play
 ([logics.md §2](logics.md#2-additional-logic-a-existential)).
 
-A grounded trace maps to that entry:
+The canonical entry is the trace format, for open and ground sentences alike.
+A trace maps to that entry:
 
 ```
 S ^^ M -: true   →   true SEP M SEP S
@@ -1426,8 +1431,9 @@ prior traces without separate persistence machinery.
 
 A **later stratum** — the next **turn**, **session**, or **document handoff** —
 does **not** restart from an empty store. It treats the **prior trace** (the Log of [§12.3](#123-trace-format)) as
-**ground**: established facts, satisfied goals, and provenance from earlier strata
-remain relations the new stratum may extend or retract under the rules above
+what is remembered: ground facts stay established, and open goals, warrants,
+and memos stay open. Those remembered statements remain relations the new
+stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
 
 **Graph.** A **graph** is the co-reference domain of **`?_name`**: the facts
@@ -1448,9 +1454,9 @@ the delta binds the lexical SSA variable to the delta fact **`F`** in
 **`$_d_width :% F %: false`**, which expands to
 **`true :% $_d_width :% F %: false`**. That impulse is logged as an event and
 evaporates from active state at quiescence. **`++`** consumes that bound SSA
-delta variable and yields the updated value. When a constraint on that value
-becomes fully ground, the constraint is a trace (§12.2) and is logged under
-§12.3. An unapplied delta stays that SSA impulse.
+delta variable and yields the updated value. A constraint on that value is a
+trace from the moment it is introduced, whether or not it is ground. When it
+grounds, it is settled. An unapplied delta stays that SSA impulse.
 
 ---
 
@@ -2142,7 +2148,7 @@ Patterns that resemble hierarchical decomposition (§16.6) are **expressible**, 
 
 **6. Progress plan** — New facts become novelty for the next quiescence.
 
-**7. Quiesce relations** — Again; constraints may become **traces** (§12.2).
+**7. Quiesce relations** — Again; constraints may settle (§12.2).
 
 **8. Dispatch asyncs** — Unresolved **avars**; **abductives** may sequence (§16).
 

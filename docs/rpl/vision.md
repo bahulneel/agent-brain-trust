@@ -12,7 +12,7 @@ RPL is the reasoning framework that makes stratified relational reasoning
 possible in collaborative LLM conversations.
 
 By *stratified* we mean reasoning that proceeds in layers, where each layer's
-conclusions become the ground facts for the next. A single conversation turn is
+trace is what the next layer remembers. A single conversation turn is
 one stratum. A follow-up pass in a later session is another. A trace handoff
 through a document or issue comment is a stratum boundary. The task as a whole
 is the full conversational stack.
@@ -35,11 +35,11 @@ concern, not a structural one.
 The trace is not just a log. It is a first-class relational structure and
 reasoning checkpoint surface.
 
-Every fact established during execution, every goal satisfied, every tool result
-received — all of these become ground facts in the trace, queryable as ordinary
-relations. A future stratum can reason over the trace of a prior stratum without
-any separate persistence machinery. Prior conclusions are just relations with
-provenance.
+Every fact established during execution, every goal, warrant, and memo, and every
+tool result received is a trace, queryable as an ordinary relation. A trace is
+memory: what is not a trace is not remembered. Ground facts stay established.
+Open goals, warrants, and memos stay open. A future stratum can reason over the
+trace of a prior stratum without any separate persistence machinery.
 
 This is what makes stratification coherent. Each stratum does not start from
 scratch; it starts from the trace of everything that came before. The trace is
@@ -137,8 +137,8 @@ syntax- and runtime-focused. Section numbers in the bullets refer to that spec.
 - **Safety by default** — head variables in body; provenance metadata for gaps.
 - **First valid resolution** — syntactic order among eligible rules.
 - **User-driven termination** — agent offers continue; user stops (§15.6).
-- **Constraints ground to traces** — live check vs trace; order; retraction
-  (§12).
+- **Traces are memory** — a constraint is a trace from introduction; ground
+  means settled; order; retraction (§12).
 - **Agent judgment is default** — rigour where specified; judgment elsewhere.
 - **Conversational co-authorship** — user may extend schema and facts live.
 - **Timestep discipline** — eight phases (§18).

@@ -10,7 +10,7 @@ The runtime cycles through eight phases:
 4. **Activate Goals**: Evaluate abductives (`;`) on goal rules.
 5. **Update Plans**: The agent updates its internal plan based on active goals.
 6. **Progress Plan**: New facts from planning become novelty for the next quiescence.
-7. **Quiesce Relations**: Derive to fixpoint again. Constraints may become traces.
+7. **Quiesce Relations**: Derive to fixpoint again. Constraints may settle.
 8. **Dispatch Asyncs**: Unresolved avars and tool calls are dispatched (including built-in **`$json(?x)`**, which requires `?x` bound and then writes binding JSON to **chat**).
 
 ## 2. Goal Resolution
@@ -25,9 +25,9 @@ Goals (`%goal`) drive execution.
 
 ## 3. Traces and Constraints
 A constraint (`-:`) is an invariant.
-- **Ungrounded**: `rel(?x) -: valid(?x)` (live check during quiescence).
-- **Fully Grounded (Trace)**: When all variables are bound, it becomes a trace.
-  - `rel(?x) ^^ {?x "value"} -: true` (holds from introduction onward). The map key is **`?x`**; see Level 1 in the RPL primer.
+- **Ungrounded**: `rel(?x) -: valid(?x)` (live check during quiescence, and a trace from introduction).
+- **Trace**: A constraint is a trace from the moment it is introduced, whether or not it is ground. What is not a trace is not remembered.
+  - **Settled**: When all variables are bound, the trace is settled. `rel(?x) ^^ {?x "value"} -: true` (holds from introduction onward). The map key is **`?x`**; see Level 1 in the RPL primer.
   - Traces carry the binding context (`^^`).
 - **Retraction**: Asserting `-: false` retracts a trace.
   - `rel(?x) ^^ {?x "value"} -: false`

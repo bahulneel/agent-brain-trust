@@ -92,7 +92,7 @@ Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`s
 
 ### lrpl.6 — Lazy stdlib and session store
 
-**Law.** `$index`, `$read`, `$generate`, `$write` are specified here as the lazy stdlib delta. `$json` remains as in `rpl`. Tool calls need not run until progress needs their result. Optional hosts persist ground truth under `.rpl` and read `.rplrc` at session start.
+**Law.** `$index`, `$read`, `$generate`, `$write` are specified here as the lazy stdlib delta. `$json` remains as in `rpl`. Tool calls need not run until progress needs their result. Optional hosts persist settled ground traces and open traces under `.rpl` and read `.rplrc` at session start. Long-term and short-term memory both hold traces. A host must not discard a short-term trace while a live goal depends on it.
 
 **FOL reading.** *Comment.* Oracles and host memory, like `rpl.9`.
 

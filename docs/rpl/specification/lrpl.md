@@ -37,8 +37,8 @@ And standard library additions:
 - **`$json`** — built-in chat emission of an lvar’s binding as NDJSON (see rpl.md §14.2)
 
 **Session store (optional host)** — When the runtime can **write files** (via **`$write`**
-or an equivalent capability), it **should** persist **ground truth** and **intermediate
-constraint state** under a **`.rpl`** working directory and read **`.rplrc`** at session
+or an equivalent capability), it **should** persist settled ground traces and open
+traces under a **`.rpl`** working directory and read **`.rplrc`** at session
 start (§9). This delta does not require a filesystem; it specifies how conforming hosts
 layer long- and short-term memory on top of one.
 
@@ -514,23 +514,23 @@ Realisation forced prematurely         agent warns; records in trace
 
 This section applies to **hosts** that give the agent **durable file output** (at
 minimum **`$write`**, rpl.md §14 / §7.4 here). It does not require a filesystem for
-core LRPL; it normatively describes how such hosts **separate** long-lived fact
-accumulation from ephemeral constraint work.
+core LRPL; it normatively describes how such hosts keep settled ground traces
+in long-term memory and open traces in short-term memory. Both stores hold
+traces. The difference is only how long they are kept.
 
 ### 9.1 Long-term vs short-term memory
 
-**Long-term memory** is an **append-only** record of **ground truths** — facts and
-constraints that are already **fully grounded** in the sense of rpl.md §12 (traces,
-stable conclusions the agent is willing to treat as durable). Each committed line is
-one **append** to a single **tail-only log** file; earlier lines are never rewritten
-in place.
+Long-term memory and short-term memory both hold traces. The difference is only
+how long they are kept.
 
-**Short-term memory** holds **intermediate** material: open **constraint** checks,
-partial memo state (§3), candidate worlds not yet realised, scratch derivations, and
-other **non-final** structures the host needs between timesteps or goals but does not
-treat as permanent ground. Hosts **may** split this across **one or more** files (for
-example by goal, topic, or stratum) and **may** truncate or rotate these files between
-sessions or tasks without contradicting long-term memory.
+**Long-term memory** is an **append-only** record of settled ground traces.
+Each committed line is one **append** to a single **tail-only log** file;
+earlier lines are never rewritten in place.
+
+**Short-term memory** holds open traces: memos (§3), open goals, warrants (§4),
+and live checks. Hosts **may** split this across **one or more** files (for
+example by goal, topic, or stratum). A host must not discard a short-term trace
+while a live goal depends on it.
 
 ### 9.2 The `.rpl` directory
 
@@ -541,31 +541,31 @@ home). Typical layout:
 
 | Role | Convention (non-normative names) |
 | --- | --- |
-| Long-term ground log | e.g. `.rpl/long-term.log` or `.rpl/ground.ndjson` — **one append-only file** |
-| Short-term scratch | e.g. `.rpl/short-term/` with one or more files, or `.rpl/constraints-*.ndjson` |
+| Long-term settled traces | e.g. `.rpl/long-term.log` or `.rpl/ground.ndjson` — **one append-only file** |
+| Short-term open traces | e.g. `.rpl/short-term/` with one or more files, or `.rpl/constraints-*.ndjson` |
 
 Exact paths and suffixes are **host-defined**; the **normative** requirements are:
 append-only long-term log, separate short-term store(s), both under **`.rpl`**.
 
-### 9.3 Committing ground truth (long-term)
+### 9.3 Committing settled traces (long-term)
 
-When the agent **can** write files, it **should** **append** newly established ground
-truths to the long-term log as they become traces (rpl.md §12.2–12.3). Encoding is
+When the agent **can** write files, it **should** **append** settled ground
+traces to the long-term log (rpl.md §12.2–12.3). Encoding is
 **host-defined** (NDJSON lines, EDN, or canonical RPL sentence per line) but **must**
 be stable enough for **`$index`** or **`$read`** to reload in a later session if the
 host advertises that workflow (§7.1–7.2).
 
-**Must not** place intermediate or unrealised memo-only state in the long-term log;
-those belong in short-term memory (§9.4).
+**Must not** place open traces in the long-term log; those belong in short-term
+memory (§9.4).
 
-### 9.4 Committing intermediate results (short-term)
+### 9.4 Committing open traces (short-term)
 
-When the agent **can** write files, it **should** persist **constraint** and memo
-**intermediate results** — including rubric memos (§3), open invariants, and partial
-bindings — to **short-term** files under **`.rpl`**, not to the long-term append log.
-Hosts **may** merge or discard short-term files when a task completes, a session ends,
-or satisfactory quiescence (§6) settles the relevant bindings into ground form; at that
-point the **ground** outcomes **should** be appended to long-term memory (§9.3).
+When the agent **can** write files, it **should** persist open traces —
+including rubric memos (§3), open goals, warrants (§4), and live checks — to
+**short-term** files under **`.rpl`**, not to the long-term append log.
+A host must not discard a short-term trace while a live goal depends on it.
+When a trace settles into ground form, the settled trace **should** be appended
+to long-term memory (§9.3).
 
 ### 9.5 `.rplrc` (session bootstrap)
 

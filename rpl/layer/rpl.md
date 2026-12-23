@@ -133,11 +133,11 @@ names-workflow-phase("explore")
 
 ---
 
-### rpl.6 — A grounded invariant is a trace
+### rpl.6 — A trace is memory
 
-**Law.** An ungrounded constraint is a live check. Once every variable is bound, it is a trace. Traces are ordinary relations.
+**Law.** A trace is a format, and it is memory. What is not a trace is not remembered. Being ground is not a condition of being a trace. A constraint is a trace from the moment it is introduced. An ungrounded constraint is also a live check, re-evaluated during quiescence as new bindings touch it. When every variable is bound, the constraint is settled. Traces are ordinary relations.
 
-**FOL reading.** A closed sentence, recorded.
+**FOL reading.** A sentence recorded as memory, whether it is open or ground.
 
 **Surface.** `… ^^ {…} -: true`; retract with `… -: false` or `¬…`.
 
@@ -201,7 +201,7 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Law.** `?x` is **inferred** (must match existing facts). `$x` is **deduced** (the body or tool **produces** the value). `$x` also **suspends** until a later timestep when async. `$name(...)` is a tool.
 
-**FOL reading.** *Comment.* There is no FOL connective for “the witness arrives later.” The spec treats `$` as a Bloom-style channel ([theory.md](../../docs/rpl/theory.md)). Resolution is a grounded constraint (rpl.6).
+**FOL reading.** *Comment.* There is no FOL connective for “the witness arrives later.” The spec treats `$` as a Bloom-style channel ([theory.md](../../docs/rpl/theory.md)). Resolution is a grounded constraint ([rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint)).
 
 **Surface.** `?x`, `$x`, `$tool(...)`, `rel(?a)`, `rel($a)`, sugar `?r = $tool(...)`.
 

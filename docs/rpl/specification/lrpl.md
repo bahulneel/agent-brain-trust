@@ -247,12 +247,12 @@ from the moment the goal is introduced, however the goal is evaluated.
 The warrant is data. Without warrants there is no clean way to handle
 constraints, so evaluation is forced into order. Putting memos on the whole
 goal would modify the goal. The warrant is enough metadata to keep concurrent
-evaluations separate. Variable names do not identify a world. To compare two
-traces of the same statement, match the variables of their warrants by the
-caveats they appear in. If a matched variable has different values, or
-different `^:given` references, the traces are about different worlds, even
-when both warrants hold. Traces of different statements are not separated
-because their warrants use the same variable name.
+evaluations separate. Variable names do not identify a world. Choosing a
+binding forks the world, and the warrant in the fork carries the chosen value.
+A trace from before the fork still applies in the fork when the fork entails
+its warrant. A trace from the fork does not apply in a fork that chose another
+value. Traces of different statements are not separated because their warrants
+use the same variable name.
 
 Lazy evaluation is not the cause of the warrant. It is what makes the warrant
 easy to encode, because `$<...>` holds a statement without evaluating it.
@@ -280,8 +280,11 @@ identifies it outside.
 A goal's warrant is written with the constraints that are active for that goal
 at that moment: the assumptions the goal was introduced with, and the
 constraints on any variable it shares with an earlier goal. It does
-not repeat the rest of memory. Every answer shares the warrant as written.
-Filling in a binding, or meeting a constraint, drops nothing from it.
+not repeat the rest of memory. The warrant is updated as things are learned,
+and this is the propagation. An update is a new trace of the goal with the
+updated warrant. The earlier trace stays in memory. Meeting a constraint drops
+nothing from the warrant. An answer shares the warrant of the goal trace that
+produced it.
 
 Caveats in a warrant may be fully ground under the bindings. The rules that a
 rubric mentions the memo's lvar, and that a rubric has something left to
@@ -290,7 +293,8 @@ close, apply only to memos.
 Evaluation reads the warrant. A goal is re-evaluated when a new trace affects
 one of the active constraints in its warrant.
 
-If a warrant fails in a world, the trace does not apply there. Other traces
+A trace applies in a world when that world logically entails its warrant. If
+the world does not entail it, the trace does not apply there. Other traces
 are unaffected. That is different from `%fail(?reason, ?explanation)`, which
 means this goal has no solution (§3.2).
 
@@ -324,12 +328,16 @@ condition stops holding. If several values are already known, each is a
 separate assumption, so the later goal is written once for each value, with
 its own warrant.
 
+When an open variable becomes known, the later goal's warrant is updated to
+the form it would have had if the value had been known from the start.
+
 A goal's warrant is written with the constraints that are active for that goal
 (§4). A new trace is written when a constraint changes.
 
-An answer holds while its goal still has the complete binding that gave it.
-When that binding is lost, evaluation writes a `false` trace for the answer,
-with the answer's own warrant.
+An answer stops applying when its warrant is no longer entailed. If its
+warrant is still entailed but the complete binding that gave it is lost,
+evaluation writes a `false` trace for the answer, with the answer's own
+warrant.
 
 ### 5.1 Worked example
 
@@ -415,10 +423,10 @@ and the answers follow. The user's `noise("r12", 35)` keeps an empty `{}`,
 because it was not produced for a goal and applies in every world. Every
 answer, and every intermediate fact, shares the warrant of the goal it was
 produced for. `booking("d4", "r12")` and `%book("r12")` share the warrant of
-`%book`. `%which-floor(1)` shares the floor goal's warrant as written, so
-`^:given` still says which desk's room it is about. The value found for
-`?room` is recorded under `:bindings`. Filling in a binding does not change
-the warrant.
+`%book`. Choosing `r12` for the floor goal forks the world. The floor goal is
+traced again with its warrant updated: `?room` is `"r12"`, and the booking
+that gave the value is carried beside `quiet`. `%which-floor(1)` shares that
+updated warrant.
 
 System:
 
@@ -428,18 +436,25 @@ true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};booking("d4", "r12")
 true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")
 true;
 {:warrant <
-  $<quiet(?room)>,
-  {?room ?_room ^:given <:book, "d4", :room>}>,
- :bindings {?room "r12"}};
+  $<booking("d4", ?room), quiet(?room)>,
+  {?room "r12"}>};
+%which-floor(?floor) :- floor(?room, ?floor).
+true;
+{:warrant <
+  $<booking("d4", ?room), quiet(?room)>,
+  {?room "r12"}>};
 %which-floor(1).
 ```
 
-If two rooms were quiet, `%book` would trigger with both answers. Nothing
-has to choose between them first.
+If two rooms were quiet, `%book` would trigger with both answers, and the
+floor goal would fork once for each room.
 
-If `noise("r12", 35)` is retracted, evaluation writes `false` traces for
-`%book("r12")` and `%which-floor(1)`, each with that answer's own warrant.
-`booking("d4", "r12")` stays, because its rule does not use `quiet`.
+If `noise("r12", 35)` is retracted, evaluation writes a `false` trace for
+`%book("r12")`, with that answer's own warrant, because `desk("d4")` still
+holds. The updated warrant of the floor goal is no longer entailed, so
+`%which-floor(1)` stops applying. The floor goal's first trace is still in
+memory, with `?room` open. `booking("d4", "r12")` stays, because its rule does
+not use `quiet`.
 
 ---
 

@@ -277,7 +277,7 @@ An unknown (`?_name`) does not need a binding.
 
 A goal's warrant is written with the constraints that are active for that goal
 at that moment: the assumptions the goal was introduced with, and the
-constraints on any still-open variable it shares with an earlier goal. It does
+constraints on any variable it shares with an earlier goal. It does
 not repeat the rest of memory. Every answer shares the warrant as written.
 Filling in a binding, or meeting a constraint, drops nothing from it.
 
@@ -311,6 +311,11 @@ constraints, not chosen values.
 either goal build up on it. It is not a lookup of a value the first goal has
 chosen. `<:book, "d4", :room>` means the `?room` of the `%book` goal for desk
 `"d4"`.
+
+A shared variable may be open or known when the later goal is defined. If it
+is open, the later goal's warrant binds it to an unknown with `^:given`. If
+its value is already known, that value is an assumption of the later goal, and
+the warrant binds the variable to the value.
 
 A goal's warrant is written with the constraints that are active for that goal
 (§4). A new trace is written when a constraint changes.

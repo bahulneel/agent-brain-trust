@@ -15,9 +15,9 @@ RPL functions as a form of **Neuro-linguistic Programming for Natural Language P
 Traditional prompting relies on "vibes"—hidden patterns in prose that the model might or might not pick up. RPL moves prompt behaviour from these hidden depths into a shared, queryable semantic layer. Because the structure is inspectable, both the human and the agent can point to a specific relation and ask, "Why is this true?" or "What depends on this?"
 ## III. Stratified Reasoning: Cognitive Continuity Across Boundaries
 ### Stratification Defined
-In RPL, reasoning is stratified. It proceeds in layers (strata) where the conclusions of one turn or session become the ground facts for the next. This prevents the "reset" that often occurs when a model encounters a context break. Each stratum builds upon the hardened output of the previous one.
-### The Trace as "Reliable Ground"
-The **trace** is a first-class relational structure. It acts as a reasoning checkpoint—a serialized record of established facts and satisfied goals. When an agent moves between sessions, it does not "start from scratch"; it loads the trace, which provides the "reliable ground" necessary to maintain cognitive continuity across any context boundary.
+In RPL, reasoning is stratified. It proceeds in layers (strata) where the trace of one turn or session is what the next stratum remembers. Memory is the aggregate of all traces so far. A later trace adds to earlier ones and does not replace them. This prevents the "reset" that often occurs when a model encounters a context break.
+### The Trace as Memory
+The **trace** is a first-class relational structure. It is memory: what is not a trace is not remembered. It records established facts, and it also records open goals, warrants, and memos. When an agent moves between sessions, it does not "start from scratch"; it loads the trace, which maintains cognitive continuity across any context boundary.
 ### Monotonicity and Consistency (CALM)
 By grounding the core of the language in **monotonicity** (following the CALM theorem), RPL ensures that any agent with access to the same facts (the trace) will reach the same conclusions. Facts accumulate and memos narrow, ensuring that the reasoning path remains consistent regardless of the timing or order of the interaction.
 ## IV. Prose-First Authoring: Materializing Latent Logic

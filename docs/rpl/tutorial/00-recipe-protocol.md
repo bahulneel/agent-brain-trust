@@ -90,12 +90,12 @@ The protocol is not only gathering independent facts. It is assembling a state
 from which the next phase can run honestly:
 
 ````markdown
-## Prep brief - meal-prep-brief(?phase, ?candidates, ?locks, ?title, ?serve)
-  :- current-workflow-phase(?phase),
-     candidate-dishes(?candidates),
-     ingredient-lines(?locks),
-     committed-recipe-title(?title),
-     serve-target-time(?serve)
+## Prep brief - meal-prep-brief(?phase, ?candidates, ?locks, ?title, ?serve) :-
+  current-workflow-phase(?phase),
+  candidate-dishes(?candidates),
+  ingredient-lines(?locks),
+  committed-recipe-title(?title),
+  serve-target-time(?serve).
 
 Before cook mode or before rewriting the recipe card, summarize phase, candidate
 set, locked ingredient lines, committed title, and serve-time target.
@@ -124,11 +124,11 @@ Different phases justify different immediate sub-goals:
 ```markdown
 # Collaborative Recipe Session - %active-recipe-session :- %recipe-session-planning | %recipe-session-cook
 
-# Planning track - %recipe-session-planning
-  :- current-workflow-phase("explore")
-  | current-workflow-phase("refine")
-  | current-workflow-phase("lock")
-  | current-workflow-phase("overview")
+# Planning track - %recipe-session-planning :-
+  current-workflow-phase("explore") |
+  current-workflow-phase("refine") |
+  current-workflow-phase("lock") |
+  current-workflow-phase("overview").
 
 Keep candidates, constraints, and locks explicit before cook mode.
 
@@ -262,25 +262,25 @@ ingredient-lines([& ?i ?q]) :- locked-ingredient-line(?i, ?q)
 recipe-steps([& ?o ?t]) :- recipe-step(?o, ?t)
 parked-cook-questions([& ?q]) :- parked-cook-question(?q)
 
-meal-prep-brief(?phase, ?candidates, ?locks, ?title, ?serve)
-  :- current-workflow-phase(?phase),
-     candidate-dishes(?candidates),
-     ingredient-lines(?locks),
-     committed-recipe-title(?title),
-     serve-target-time(?serve)
+meal-prep-brief(?phase, ?candidates, ?locks, ?title, ?serve) :-
+  current-workflow-phase(?phase),
+  candidate-dishes(?candidates),
+  ingredient-lines(?locks),
+  committed-recipe-title(?title),
+  serve-target-time(?serve).
 
-recipe-artifact(?candidates, ?title, ?steps, ?parked)
-  :- candidate-dishes(?candidates),
-     committed-recipe-title(?title),
-     recipe-steps(?steps),
-     parked-cook-questions(?parked)
+recipe-artifact(?candidates, ?title, ?steps, ?parked) :-
+  candidate-dishes(?candidates),
+  committed-recipe-title(?title),
+  recipe-steps(?steps),
+  parked-cook-questions(?parked).
 ```
 
-# Planning track - %recipe-session-planning
-  :- current-workflow-phase("explore")
-  | current-workflow-phase("refine")
-  | current-workflow-phase("lock")
-  | current-workflow-phase("overview")
+# Planning track - %recipe-session-planning :-
+  current-workflow-phase("explore") |
+  current-workflow-phase("refine") |
+  current-workflow-phase("lock") |
+  current-workflow-phase("overview").
 
 Keep candidates, constraints, and locks explicit before cook mode.
 

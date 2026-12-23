@@ -28,10 +28,11 @@ interpretations for every sentence.
 Examples: **`:- expr -:`** is a conceptual reading of **`expr -: true`** under §1.1.1; **`:% A`** →
 **`true :% A`**. A bare impulse **`F %: false`** expands to
 **`true :% F %: false`**: the head is immediately true, and the false tail
-makes the impulse non-persistent. Forming a delta redirects that head to a
-lexically scoped SSA variable ([rpl.md §3](rpl.md#3-variables),
-[rpl.md §5.8](rpl.md#58-deltas)): **`$_dwidth :% F %: false`** expands to
-**`true :% $_dwidth :% F %: false`**.
+makes the impulse non-persistent. Forming a delta binds that head to a
+lexically scoped SSA variable and takes the delta fact as **`F`**
+([rpl.md §3](rpl.md#3-variables),
+[rpl.md §5.8](rpl.md#58-deltas)): **`$_d_width :% F %: false`** expands to
+**`true :% $_d_width :% F %: false`**. **`F`** may be **`(d_width = 3)`**.
 
 ### 1.2 Fact vs. Proof
 
@@ -97,10 +98,11 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 - **The Impulse** (`true :% theme(:dark) %: false`): the impulse is traced as
   an event. It evaporates from active state at the next quiescence.
 
-- **The delta** (`$_dtheme :% theme(:dark) %: false`): a delta is that impulse
-  with the head redirected to the lexical SSA variable **`$_dtheme`**. It
-  expands to **`true :% $_dtheme :% theme(:dark) %: false`**. **`++`** applies
-  the delta and yields the updated value.
+- **The delta** (`$_d_theme :% (d_theme = :dark) %: false`): a delta is that
+  impulse with the head redirected to the lexical SSA variable **`$_d_theme`**,
+  bound to the delta fact **`(d_theme = :dark)`**. It expands to
+  **`true :% $_d_theme :% (d_theme = :dark) %: false`**. **`++`** consumes that
+  bound SSA delta variable and yields the updated value.
 
 - **Consistency** (`true %: theme(:dark)`): the theme must hold.
 
@@ -230,10 +232,10 @@ A Specification is the linguist's semantic theory — it tells the agent how to 
 **Diversity of representation.** Any Language whose Interpretations are RPL-compatible can contribute facts and structure to the same program. Here a SQL statement is interpreted to derive a projection, which then drives indexing into JSON data:
 
 ```rpl
-user(?id, ?email, ?verified) :- 
+user(?id, ?email, ?verified) :-
     'SELECT * FROM Users' @: sql(?projection),
     $index('/path/to/data', ?projection)^:result ?json,
-    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}})
+    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).
 ```
 
 **Cross-linguistic bridging.** Because every Interpretation is RPL, unification works across Languages without special machinery. Here a markdown table and a SQL query are bridged via a shared `?code`:
@@ -242,12 +244,12 @@ user(?id, ?email, ?verified) :-
 errors(?id, ?message, ?timestamp) :-
     $read('tables.md#Message+Codes', _) @: markdown(~ message-codes(?code, ?message)),
     $query('SELECT id, code, timestamp FROM error') ^:result ?error,
-    #?error @: sql(~ error(?id, ?code, ?timestamp))
+    #?error @: sql(~ error(?id, ?code, ?timestamp)).
 ```
 
 ### 4.4 Implicit Languages
 
-Most programs need no definition clauses. The agent's background already fixes how common language names interpret — `sql`, `foaf`, `sparql`, and others are available without a `:@` clause. Definitions are only needed for languages the agent does not already know.
+Most programs need no definition rules. The agent's background already fixes how common language names interpret — `sql`, `foaf`, `sparql`, and others are available without a `:@` rule. Definitions are only needed for languages the agent does not already know.
 
 `rpl` has special standing: it refers not to RPL in the abstract but to the RPL language as currently instantiated for this run — the active dialect, extensions, and logics included. A bare Statement is sugar for its Interpretation under `rpl`; the wrapper is elided because source and target coincide.
 
@@ -289,7 +291,7 @@ The relation **`rel(?a, ?b)`** is neutral illustration only; any head-compatible
 relation would serve the same structural role.
 
 **Mixed logics and `:pred`.** When assertion, modal, and interpretive operators
-combine, `:pred` signposts schema without treating an ungrounded call as fact:
+combine, `:pred` signposts schema without treating an ungrounded atom as fact:
 
 ```rpl
 (rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- ~ sketch-dsl(?a, ?b) ~: true
@@ -298,7 +300,7 @@ combine, `:pred` signposts schema without treating an ungrounded call as fact:
 Here `:pred` records that `rel(?a,?b)` is the intended predicate shape; `~:`
 fixes modal context; **`^:lang :sketch-dsl`** names the same language as the
 **sketch-dsl** label in §4.1 (keyword **`:sketch-dsl`** in metadata, kebab-case
-language name in interpretive clauses).
+language name in interpretive rules).
 
 ---
 

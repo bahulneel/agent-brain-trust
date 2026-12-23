@@ -27,11 +27,11 @@ you are willing to trust across sessions, plus cook-mode anchors if you adopted
 [01-cook-mode.md](01-cook-mode.md):
 
 ```rpl
-handoff-slice(?title, ?phase, ?stepOrdinal, ?stepText, ?serve)
-  :- committed-recipe-title(?title),
-     current-workflow-phase(?phase),
-     current-recipe-step(?stepOrdinal, ?stepText),
-     serve-target-time(?serve)
+handoff-slice(?title, ?phase, ?stepOrdinal, ?stepText, ?serve) :-
+  committed-recipe-title(?title),
+  current-workflow-phase(?phase),
+  current-recipe-step(?stepOrdinal, ?stepText),
+  serve-target-time(?serve).
 ```
 
 (If you have not added `current-recipe-step` yet, drop those positions or

@@ -42,7 +42,7 @@ The deadline trace anchors what must hold; the agent plans how to meet it.
 
 ### mck.2 — Coordination points
 
-**Law.** *Comment.* Non-monotonic steps are coordination: retraction, forced choice, constraint conflict, non-monotonic schema change, and — if [`lrpl`](lrpl.md) is taken — lazy entry and forced realisation.
+**Law.** *Comment.* Non-monotonic steps are coordination: retraction, forced choice, constraint conflict, non-monotonic schema change, and — if [`lrpl`](lrpl.md) is taken — lazy entry and rubric retraction.
 
 **FOL reading.** These are exactly the steps `fol.9` does not decide.
 

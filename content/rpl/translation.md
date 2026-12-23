@@ -2,11 +2,11 @@
 
 RPL is designed to be inferred from prose. This guide provides examples of how an LLM can translate Markdown prose into formal RPL syntax. It relies on the LLM's ability to infer intent, rather than a rigid formal transformation.
 
-## RPL shell mode (final line starts with `%`)
+## RPL shell mode (final statement starts with `%`)
 
-When the user’s **last non-empty line** starts with **`%`** (allow leading whitespace on that line), enter **RPL shell mode** for **this response only**:
+When the user’s **final statement** starts with **`%`** (allow leading whitespace), enter **RPL shell mode** for **this response only**. A goal may span lines, and a multi-line statement ends with `.`:
 
-- Parse **that line** as a **goal**; treat everything **above** as **context**.
+- Parse **that statement** as a **goal**; treat everything **above** as **context**.
 - **Run** the query against the current programme and bindings.
 - **If the goal has capture arguments** in the head (`%report(?x) :- …`): output **only** what was **requested**—the **result values**—with no extra prose.
 - **If you would produce no substantive output** (no capture values to show, and no tool-written chat such as **`$json`** NDJSON lines): reply with exactly **`true`** if the rule is **satisfied**, or a **concise reason** if **unsatisfied**.

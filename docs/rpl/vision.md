@@ -12,7 +12,7 @@ RPL is the reasoning framework that makes stratified relational reasoning
 possible in collaborative LLM conversations.
 
 By *stratified* we mean reasoning that proceeds in layers, where each layer's
-conclusions become the ground facts for the next. A single conversation turn is
+trace is what the next layer remembers. A single conversation turn is
 one stratum. A follow-up pass in a later session is another. A trace handoff
 through a document or issue comment is a stratum boundary. The task as a whole
 is the full conversational stack.
@@ -35,11 +35,12 @@ concern, not a structural one.
 The trace is not just a log. It is a first-class relational structure and
 reasoning checkpoint surface.
 
-Every fact established during execution, every goal satisfied, every tool result
-received — all of these become ground facts in the trace, queryable as ordinary
-relations. A future stratum can reason over the trace of a prior stratum without
-any separate persistence machinery. Prior conclusions are just relations with
-provenance.
+Every fact established during execution, every goal, warrant, and memo, and every
+tool result received is a trace, queryable as an ordinary relation. A trace is
+memory: what is not a trace is not remembered. Memory is the aggregate of all
+traces so far. A later trace adds to earlier ones and does not replace them.
+A future stratum can reason over the trace of a prior stratum without any
+separate persistence machinery.
 
 This is what makes stratification coherent. Each stratum does not start from
 scratch; it starts from the trace of everything that came before. The trace is
@@ -59,9 +60,11 @@ requirement: the ability to reason *about* a set of facts without enumerating th
 to accumulate constraints against a binding before committing to it, and to defer
 evaluation until progress genuinely requires it.
 
-LRPL extends RPL with lazy evaluation. A lazy expression `<expr>` participates in
+LRPL defines a lazy evaluation model for RPL. Constraints are carried forward,
+and an expression is evaluated only when a value is needed, so formal evaluation
+is delayed as long as possible. A lazy expression `$<expr>` participates in
 constraint propagation — constraints accumulate against its free variables from
-outside — but its interior is not entered until forward progress stalls without it.
+outside — but its interior is not entered until a value is needed.
 When evaluation is finally triggered, the accumulated constraints act as a lens,
 minimising what must be scanned, read, or generated.
 
@@ -72,10 +75,15 @@ relation is referenced by name and reasoned about through constraints before any
 content is loaded. The read happens at the last possible moment, filtered to the
 minimum necessary.
 
-**Constraint memos** — before an lvar is bound, the agent records the worlds it
-is tracking as constraints in disjunctive normal form. Binding is deferred while
-the constraint space remains large or uncertain. Conflicts surface early, before
-any concrete value is committed to.
+**Constraint memos** — the memo constrains possible solutions. Evaluation writes
+a memo on an unbound lvar as a rubric or a set of rubrics. Rules do not put it
+there. Binding is deferred while the constraint space remains large or uncertain.
+Conflicts surface early, before any concrete value is committed to.
+
+**Warrants** — the warrant constrains possible worlds. A warrant is introduced
+when a goal is introduced. It states the assumptions the goal rests on. When a
+later goal depends on a variable that an earlier goal has a memo on, that memo's
+constraint goes into the warrant of the new goal.
 
 **Satisfactory quiescence** — rather than deriving to full fixpoint on every
 timestep, the runtime identifies the minimal set of bindings that must be
@@ -101,7 +109,7 @@ syntax- and runtime-focused. Section numbers in the bullets refer to that spec.
 
 - **Enabling, not limiting** — the spec states what RPL **may** express and what
   implementations **might** enforce at boundaries (e.g. collection literals vs
-  relation calls); it does not dictate a single workflow, planner, or authoring
+  atoms); it does not dictate a single workflow, planner, or authoring
   style.
 - **Readability-first surface** — when equivalent spellings exist (e.g. string
   delimiters, §2 in the base spec), prefer the form that makes each expression
@@ -130,8 +138,8 @@ syntax- and runtime-focused. Section numbers in the bullets refer to that spec.
 - **Safety by default** — head variables in body; provenance metadata for gaps.
 - **First valid resolution** — syntactic order among eligible rules.
 - **User-driven termination** — agent offers continue; user stops (§15.6).
-- **Constraints ground to traces** — live check vs trace; order; retraction
-  (§12).
+- **Traces are memory** — a constraint is a trace from introduction; ground
+  means settled; order; retraction (§12).
 - **Agent judgment is default** — rigour where specified; judgment elsewhere.
 - **Conversational co-authorship** — user may extend schema and facts live.
 - **Timestep discipline** — eight phases (§18).

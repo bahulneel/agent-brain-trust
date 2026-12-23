@@ -14,7 +14,7 @@ reasoning state is easier to inspect, question, and improve.
 | [scope.md](scope.md) | Boundaries, `?` vs `$`, use cases, document index |
 | [theory.md](theory.md) | Bloom, CALM, monotonicity, formal vs mck layer |
 | [vision.md](vision.md) | Central ideas, trace, lazy extension summary, design principles |
-| [cognition.md](cognition.md) | Latent biasing, trace as ground, stratified reasoning, prose-first materialisation |
+| [cognition.md](cognition.md) | Latent biasing, trace as memory, stratified reasoning, prose-first materialisation |
 | [language-bootstrap.md](language-bootstrap.md) | Language bootstrap: named layers (`fol`, `rpl`, `lrpl`, …) with explicit dependencies |
 | [bootstrapping.md](bootstrapping.md) | Incomplete agent-habit sketch — not a language source; see the status note there |
 | [agent-mck.md](agent-mck.md) | RPL as metacognitive kernel: intent tracking, context stack, invariants |

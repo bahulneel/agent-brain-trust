@@ -43,7 +43,7 @@ boundaries and form the ground for future derivation.
 ## Monotonic and non-monotonic points (LRPL)
 
 The following is taken from the LRPL specification overview; it extends the
-picture with memo narrowing, lazy entry, and forced realisation.
+picture with memo narrowing and lazy entry.
 
 LRPL's evaluation model follows **Bloom** (Hellerstein, Alvaro, et al.) and the
 **CALM** result (Consistency as Logical Monotonicity): Hellerstein conjectured
@@ -52,6 +52,7 @@ LRPL's evaluation model follows **Bloom** (Hellerstein, Alvaro, et al.) and the
 implementation **if and only if** it is monotonic. Work such as *Keeping CALM:
 When Distributed Consistency Is Easy* (2019/2020) extends the story. The
 relational core is monotonic — facts accumulate, memos narrow, the trace grows.
+A warrant is the constraint on which worlds a trace applies in. The memo constrains possible solutions.
 Non-monotonic operations are the coordination points where the
 [`mck`](../../rpl/layer/mck.md) layer applies:
 
@@ -61,10 +62,14 @@ Monotonic:
   memo narrowing, trace growth
 
 Non-monotonic (mck coordination):
-  memo disjunct retraction, constraint conflict resolution,
+  rubric retraction, constraint conflict resolution,
   lazy expression entry, goal selection under ambiguity,
-  non-monotonic schema change, forced lvar realisation
+  non-monotonic schema change
 ```
+
+Goals that exchange constraints this way resemble the propagators of Radul
+and Sussman. Cells gather partial information, and values are tracked with
+the premises they rest on. Nothing normative depends on that resemblance.
 
 ---
 

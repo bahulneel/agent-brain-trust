@@ -86,10 +86,11 @@ The language closure gives a substrate for some of this, but it does not
 encode the habits as laws:
 
 - Invariants and traces are first-class: `LEFT -: RIGHT` is a checked
-  obligation, not a generator ([`rpl.4`](../../rpl/layer/rpl.md)); a grounded
-  invariant is a trace, and the trace is not optional debug output
+  obligation, not a generator ([`rpl.4`](../../rpl/layer/rpl.md)); a constraint
+  is a trace from the moment it is introduced, and the trace is not optional
+  debug output
   ([`rpl.6`](../../rpl/layer/rpl.md); [vision.md](../vision.md) on the trace;
-  [cognition.md](../cognition.md) §III, the trace as reliable ground).
+  [cognition.md](../cognition.md) §III, the trace as memory).
 - Cognitive anchors are relations the agent can hold onto while reasoning
   ([`mck.1`](../../rpl/layer/mck.md)).
 - Non-monotonic steps are coordination points: retraction, forced choice,

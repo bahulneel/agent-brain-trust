@@ -10,7 +10,7 @@
 
 ### rpl.1 — Relations name facts, not actions
 
-**Law.** Relation labels are declarative. Names are kebab-case.
+**Law.** Relation labels are declarative. Names are kebab-case. An optional prime suffix `_p`, `_pp`, and so on is a naming convention only: `?x` and `?x_p` are two different variables.
 
 **FOL reading.** The predicates of `fol`, with an authoring restriction.
 
@@ -44,15 +44,15 @@ locked-ingredient-line($ingredient, $qtyNote)
 outer(?r, ?y) :- ... -: (?r -: inner(?x))
 ```
 
-**Not.** An lvar in callee position is still ill-formed.
+**Not.** An lvar as a predicate symbol is still ill-formed.
 
 ---
 
-### rpl.2a — `_` and `_name` are clause-scoped wildcards
+### rpl.2a — `_` and `_name` are literal-scoped wildcards
 
-**Law.** `_` matches any value. Each occurrence is independent and does not co-refer. `_name` is a named wildcard, scoped to one clause: the value is not exposed, and every occurrence of the same `_name` in that clause co-refers. `_name` is not an lvar and not `_`.
+**Law.** `_` matches any value. Each occurrence is independent and does not co-refer. `_name` is a named wildcard, scoped to one literal (one comma-separated body part): the value is not exposed, and every occurrence of the same `_name` in that literal co-refers. `_name` is not an lvar and not `_`.
 
-**FOL reading.** *Comment.* `_` is a fresh anonymous match. `_name` is one unnamed value shared by its occurrences in the clause.
+**FOL reading.** *Comment.* `_` is a fresh anonymous match. `_name` is one unnamed value shared by its occurrences in the literal.
 
 **Surface.** `_`, `_baz`, `foo(?bar, _, _baz, _baz)`.
 
@@ -64,13 +64,13 @@ outer(?r, ?y) :- ... -: (?r -: inner(?x))
 foo(?bar, _, _baz, _baz)
 ```
 
-**Not.** Two `_` do not co-refer. `_baz` does not carry its value out of the clause.
+**Not.** Two `_` do not co-refer. `_baz` does not carry its value out of the literal.
 
 ---
 
 ### rpl.3 — Matching and collections
 
-**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a special kind of scalar and a slot container, vector-like or map-like by operation. As a scalar it may stand wherever a scalar is expected, including a term argument and a metadata value such as `^:given <?x, ?y>`. It assumes a scalar can be collapsed from it later; that collapse may fail when the scalar is demanded, and a failed collapse is a constraint failure reported as `%fail(?reason, ?explanation)`. A relation call is not a collection element or an aggregate slot.
+**Law.** `~ PATTERN` is structural matching. Collections are lists, sets, and maps. An aggregate `⟪…⟫` / `<…>` is a special kind of scalar and a slot container, vector-like or map-like by operation. As a scalar it may stand wherever a scalar is expected, including a term argument and a metadata value such as `^:given <?x, ?y>`. It assumes a scalar can be collapsed from it later; that collapse may fail when the scalar is demanded, and a failed collapse is a constraint failure reported as `%fail(?reason, ?explanation)`. An atom is not a collection element or an aggregate slot.
 
 **FOL reading.** Unification against a pattern form. Not a FOL connective.
 
@@ -133,11 +133,11 @@ names-workflow-phase("explore")
 
 ---
 
-### rpl.6 — A grounded invariant is a trace
+### rpl.6 — A trace is memory
 
-**Law.** An ungrounded constraint is a live check. Once every variable is bound, it is a trace. Traces are ordinary relations.
+**Law.** Every statement modifies memory, including a statement that updates a rule in a world by adding metadata to it. A trace is a format, and it is memory. What is not a trace is not remembered. Memory is the aggregate of all traces so far. A later trace adds to earlier ones and does not replace them. There is no distinction between open traces and other traces. Being ground is not a condition of being a trace. Every trace holds from introduction onward. An ungrounded constraint is a live check, re-evaluated during quiescence as new bindings touch it. Re-evaluation does not by itself write a new trace. A new trace is written when a constraint is added, narrowed, or retracted. When every variable is bound, the constraint is settled. Settled does not mean final. Retracting a fact re-checks every constraint that relied on it. Traces are ordinary relations.
 
-**FOL reading.** A closed sentence, recorded.
+**FOL reading.** A sentence recorded as memory, whether it is open or ground.
 
 **Surface.** `… ^^ {…} -: true`; retract with `… -: false` or `¬…`.
 
@@ -201,7 +201,7 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Law.** `?x` is **inferred** (must match existing facts). `$x` is **deduced** (the body or tool **produces** the value). `$x` also **suspends** until a later timestep when async. `$name(...)` is a tool.
 
-**FOL reading.** *Comment.* There is no FOL connective for “the witness arrives later.” The spec treats `$` as a Bloom-style channel ([theory.md](../../docs/rpl/theory.md)). Resolution is a grounded constraint (rpl.6).
+**FOL reading.** *Comment.* There is no FOL connective for “the witness arrives later.” The spec treats `$` as a Bloom-style channel ([theory.md](../../docs/rpl/theory.md)). Resolution is a trace ([rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint)).
 
 **Surface.** `?x`, `$x`, `$tool(...)`, `rel(?a)`, `rel($a)`, sugar `?r = $tool(...)`.
 
@@ -215,7 +215,7 @@ pairing($id)              -- $id is produced by this relation
 ?answer = $ask("How are you?")
 ```
 
-**Not.** `$name` is not a second sort of lvar; it is deduced (and may be async). `$_` and `$_name` are SSA variables, not async vars (rpl.16).
+**Not.** `$name` is not a second sort of lvar; it is deduced (and may be async). `$_`, `$_name`, and `$_d_width` are SSA variables, not async vars (rpl.16).
 
 ---
 
@@ -227,7 +227,7 @@ pairing($id)              -- $id is produced by this relation
 
 **Surface.** `HEAD :- EXPR ; ABDUCTIVE`.
 
-**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation-clause--abductives).
+**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation--abductives).
 
 **Example.**
 
@@ -317,7 +317,7 @@ user('foo')
 
 ### rpl.13 — Metadata is the agent’s meta space
 
-**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is the exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. A `^ {…}` metadata map has literal keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (literal scope tracking, not unknown hygiene).
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: a separate trace never adds an alternative to an earlier memo, and it adds a constraint ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). `:warrant` is an exception: a repeated `:warrant` on one entry does not accumulate ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a trace ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 
@@ -347,33 +347,33 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ### rpl.14 — A delta is an SSA impulse; `++` yields the updated value
 
-**Law.** Prefix `d` / `Δ` denotes a delta. A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta redirects that head to a lexically scoped SSA variable: `$_dwidth :% F %: false`, expanding to `true :% $_dwidth :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` applies that delta and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
+**Law.** Prefix `d_` / `Δ` denotes a delta. `d_` always means delta: delta is the likelier meaning of `d_p`, and `DELTA-NAME` comes first and wins. A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
 
 **FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
 
-**Surface.** `dwidth`, `Δwidth`, `$_dwidth :% F %: false`, `<width, height> ++ <dwidth, dheight>`, `<width, height> ++ dwidth = 3`, `?box ⊕ Δwidth = 3`.
+**Surface.** `d_width`, `Δwidth`, `$_d_width :% (d_width = 3) %: false`, `?box ++ $_d_width`, `<width, height> ++ <$_d_width, $_d_height>`, `<width, height> ++ d_width = 3`, `?box ⊕ $_d_width`.
 
 **Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [logics.md §1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
 
 **Example.**
 
 ```rpl
-measured(?box, ?next) :- ?box = <width, height>, $_dwidth :% ?box %: false, ?next = ?box ++ dwidth, dwidth = 1 -: ?next ~ <?w, _>, ?w = 1
+measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1
 ```
 
-**Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. Warrant and any other aggregate type state their invariants elsewhere.
+**Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
 
 ---
 
 ### rpl.15 — Unknowns are values; `nil` is absence
 
-**Law.** `nil` means no value, or absent. It does not mean unknown. `?_` is an anonymous unknown and `?_name` is a named unknown. Both unify. `?_` is independent at each occurrence. `?_name` co-refers within its graph: the facts and rules held together in the current stratum store. That graph is not Markdown heading scope and not `:scope`. Unknowns are values in facts, heads, and partial knowledge. Rule bodies stay written with `_` or `?x`. A fact or inner rule containing `?_` can satisfy a body only when that slot is not projected into the derived or outer head. A fact containing `?_name` can propagate into a derived or outer head and keeps the co-reference. `^:given` records what the unknown depends on and is its global identity across graph merges and rule expansions. Conflicting `:given` values on the same unknown fail unification or merge; they do not union. A `?_name` with no `^:given` alpha-renames across a merge or an expansion. `:scope` is literal scope tracking and is not used for that identity.
+**Law.** `nil` means no value, or absent. It does not mean unknown. `?_` is an anonymous unknown and `?_name` is a named unknown. Both unify. `?_` is independent at each occurrence. `?_name` co-refers within its graph, outside a rubric or a warrant: the facts and rules held together in the current stratum store. Inside a rubric, in a memo or a warrant, `?_name` is local to that rubric. In a warrant's binding map, it is local to that warrant. Across those boundaries, only `^:given` makes two unknowns the same. That graph is not Markdown heading scope and not `:scope`. Unknowns are values in facts, heads, and partial knowledge. Rule bodies stay written with `_` or `?x`. A fact or inner rule containing `?_` can satisfy a body only when that slot is not projected into the derived or outer head. A fact containing `?_name` can propagate into a derived or outer head and keeps the co-reference. `^:given` records what the unknown depends on and is its global identity across graph merges and rule expansions. Conflicting `:given` values on the same unknown fail unification or merge; they do not union. A `?_name` with no `^:given` alpha-renames across a merge or an expansion. `:scope` is written scope tracking and is not used for that identity.
 
 **FOL reading.** *Comment.* An unknown is an unbound value that may still unify. `^:given` is a dependence annotation, not a new connective.
 
 **Surface.** `?_`, `?_shelf`, `held(moby-dick, ?_shelf)`, `?_z ^:given <?x, ?y>`, `quote(q1, ?_author ^:given <q1, :author>)`.
 
-**Spec.** [rpl.md §2](../../docs/rpl/specification/rpl.md#2-literals), [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata), [rpl.md §12.5](../../docs/rpl/specification/rpl.md#125-traces-as-relations).
+**Spec.** [rpl.md §2](../../docs/rpl/specification/rpl.md#2-constants), [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §11](../../docs/rpl/specification/rpl.md#11-metadata), [rpl.md §12.5](../../docs/rpl/specification/rpl.md#125-traces-as-relations).
 
 **Example.**
 
@@ -387,18 +387,40 @@ hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title
 
 ### rpl.16 — `$_` and `$_name` are lexical SSA variables
 
-**Law.** `$_` is an anonymous SSA variable and `$_name` is a named SSA variable. Each is bound once and never mutated in place. Inside a rule, the variable is scoped to that rule. At the head of a standalone statement, it binds to the enclosing `#` / `--` lexical block ([`rpl-source.3`](source/rpl.md)). A delta binds such a variable (rpl.14).
+**Law.** `$_` is an anonymous SSA variable. `$_name` and `$_d_width` are named SSA variables. Each is bound once and never mutated in place. Inside a rule, the variable is scoped to that rule. At the head of a standalone statement, it binds to the enclosing `#` / `--` lexical block ([`rpl-source.3`](source/rpl.md)). A delta binds such a variable (rpl.14).
 
 **FOL reading.** *Comment.* SSA is a binding discipline, not a new connective.
 
-**Surface.** `$_`, `$_dwidth`, `$_dwidth :% theme(:dark) %: false`.
+**Surface.** `$_`, `$_name`, `$_d_width`, `$_d_width :% (d_width = 3) %: false`.
 
 **Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §17.5](../../docs/rpl/specification/rpl.md#175-scope-and---).
 
 **Example.**
 
 ```rpl
-widened(?box, ?next) :- ?box = <width, height>, $_dwidth :% ?box %: false, ?next = ?box ++ dwidth, dwidth = 3
+widened(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 3) %: false, ?next = ?box ++ $_d_width
 ```
 
-**Not.** `$_dwidth` is not the async var `$dwidth`. A second binding of the same SSA variable in the same scope is ill-formed.
+**Not.** `$_d_width` is not an async var, a wildcard, or an unknown. A second binding of the same SSA variable in the same scope is ill-formed.
+
+---
+
+### rpl.17 — A multi-line statement ends with `.`
+
+**Law.** If a line ends still needing its right-hand side, after an arrow, a conjunction, `;`, or any other punctuation that splits clauses, the statement carries on. A multi-line statement ends with `.`. A single-line statement does not take one. This applies to rules, goals, and trace entries, including a statement spread over lines by brackets. The closing `.` is not the cons `.` inside a list, set, or map, and not the `.` inside a decimal: cons stands inside those brackets, a decimal `.` stands between digits, and the closing `.` stands after the statement is complete, outside those brackets, and is not followed by a digit.
+
+**FOL reading.** *Comment.* Line layout, not a new connective.
+
+**Surface.** A continued line ends with `:-`, `,`, `;`, `|`, or another clause-splitting mark. The finished multi-line statement ends with `.`.
+
+**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication).
+
+**Example.**
+
+```rpl
+counted(?n, ?next) :-
+  ?n = 3,
+  ?next = ?n + 1.
+```
+
+**Not.** A single-line statement does not end with `.`.

@@ -10,7 +10,7 @@
 
 ### rpl.1 — Relations name facts, not actions
 
-**Law.** Relation labels are declarative. Names, including kebab-case and an optional prime suffix, are written as in [notation.md §1.1](../../docs/rpl/specification/notation.md#11-names) and [§1.2](../../docs/rpl/specification/notation.md#12-primes).
+**Law.** Relation labels are declarative. Names, including kebab-case and an optional prime suffix, are written as in [notation.md §1.1](../../docs/rpl/specification/notation.md#11-names), [§1.2](../../docs/rpl/specification/notation.md#12-primes), and [§3.2](../../docs/rpl/specification/notation.md#32-names).
 
 **FOL reading.** The predicates of `fol`, with an authoring restriction.
 

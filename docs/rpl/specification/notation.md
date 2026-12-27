@@ -2,7 +2,7 @@
 
 This document holds the rules of the notation used to write logic down. Those rules sit above RPL and above the logics. They do not say what RPL means, and they do not say what any one logic means.
 
-The document has two parts. **Part 1** is the notation itself: the syntax in use. **Part 2** is the rules any new arrow or other notation must follow. A reader looking up how a current form is written should use Part 1. A reader adding a form should use Part 2.
+The document has three parts. **Part 1** is the notation itself: the syntax in use. **Part 2** is the rules any new arrow or other notation must follow. **Part 3** is conventions. A convention may narrow the notation and never extends it. A reader looking up how a current form is written should use Part 1. A reader adding a form should use Part 2. A reader looking up a restricted spelling, or a Unicode form of an ASCII spelling, should use Part 3.
 
 RPL, LRPL, and the additional logics refer here for the writing rules. Their own documents keep the meanings of the forms.
 
@@ -12,17 +12,19 @@ RPL, LRPL, and the additional logics refer here for the writing rules. Their own
 
 ### 1.1 Names
 
-Names are written in kebab-case. A name stem begins with a lowercase letter and continues with lowercase letters, digits, and hyphens.
+A name is a `NAME`. The grammar needed to read one is:
 
 ```
 NAME-STEM  = [a-z] [ a-z0-9\- ]*
 ```
 
+The prime suffix on a `NAME` is §1.2. The only underscore allowed in a name is that prime suffix, except for the delta prefix in §1.3.
+
 A predicate symbol is a label. An atom is that predicate symbol applied to terms, written `parent(?x, ?y)`.
 
 Keywords are written with a leading colon, for example `:tel`.
 
-In Markdown source, an emphasised span marks a variable site and is normalised to kebab-case: `__first name__` becomes `?first-name`.
+Lowercase kebab-case, and the normalisation of an emphasised Markdown span to that form, are conventions in §3.2.
 
 ### 1.2 Primes
 
@@ -33,7 +35,7 @@ PRIME      = '_' 'p'+
 NAME       = NAME-STEM PRIME?
 ```
 
-The suffix is a naming convention only. `?x` and `?x_p` are two different variables. The suffix has no further built-in meaning. There is no prime glyph, because `'` already delimits strings.
+`?x` and `?x_p` are two different variables. The suffix has no further built-in meaning.
 
 `?x_p` is one lvar. It is never `?x` followed by the named wildcard `_p`. `?_p` stays the unknown named `p`, and `_p` stays the wildcard named `p`. A form such as `?__` is ill-formed: `_` is not a `NAME`, and a prime suffix is `_` followed by one or more `p`.
 
@@ -41,7 +43,7 @@ The only underscore allowed in a name is that prime suffix, except for the delta
 
 ### 1.3 The delta prefix
 
-ASCII `d_` or the glyph `Δ` marks the delta of the following name. `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The word after the prefix is unchanged. ASCII writes `d`, then `_`, then the name, as one token with no whitespace. The glyph form is `Δ` followed by the name, with no underscore.
+ASCII `d_` marks the delta of the following name. `d_width` is the delta of `width`. `d_box-width` is the delta of `box-width`. The word after the prefix is unchanged. ASCII writes `d`, then `_`, then the name, as one token with no whitespace. The Unicode form `Δ` of this prefix is a convention in §3.3.
 
 ```
 DELTA-NAME = 'd' '_' NAME
@@ -69,10 +71,6 @@ Spaces are required around all of these operators, because `:name` is a keyword:
 Structural matching against patterns uses the plain `~` of `~ PATTERN`, not a colon-style arrow, and not bare `=`.
 
 What each arrow means is stated in the document for that logic: `:-` and `-:` in [rpl.md](rpl.md), and the further pairs in [logics.md](logics.md).
-
-### 1.5 Glyphs
-
-ASCII remains the canonical spelling in source and in these docs, unless a later document says otherwise. Presentation glyphs for the logic-pair connectives are listed in [glyphs.md](../glyphs.md). A logic pair takes a glyph only when a close standard operator exists. The pattern operator `~` and the comparisons `<=` / `>=` stay ASCII. Primes, spelled `_p`, have no glyph. The delta prefix `d_` may be written `Δ`.
 
 ### 1.6 Metadata attach
 
@@ -159,6 +157,30 @@ The side has not been chosen. This document does not pick one.
 ### 2.3 A new form
 
 A new arrow, glyph, name form, or other writing rule belongs in Part 1 once it is in use, and it must satisfy Part 2. A meaning of that form belongs in the logic that introduces it, not here.
+
+---
+
+## Part 3. Conventions
+
+### 3.1 What a convention is
+
+A convention may narrow the notation. It may restrict which spellings are used. It never extends the notation. Anything a convention allows is already valid notation.
+
+### 3.2 Names
+
+Lowercase kebab-case is the convention for names. A name begins with a lowercase letter and continues with lowercase letters, digits, and hyphens. The `NAME-STEM` grammar in §1.1 is the grammar used to read a name.
+
+In Markdown source, an emphasised span marks a variable site and is normalised to kebab-case: `__first name__` becomes `?first-name`.
+
+### 3.3 Unicode
+
+Every Unicode form preserves an ASCII form. Each glyph has exactly one ASCII spelling that it stands for, and it can be mapped back to that spelling.
+
+ASCII remains the canonical spelling in source and in these docs, unless a later document says otherwise.
+
+The delta prefix `d_` may be written `Δ`. `Δwidth` is the same form as `d_width`. The glyph form is `Δ` followed by the name, with no underscore. `Δ` maps back to `d_`.
+
+Presentation glyphs for the logic-pair connectives are listed in [glyphs.md](../glyphs.md). A logic pair takes a glyph only when a close standard operator exists. The pattern operator `~` and the comparisons `<=` / `>=` stay ASCII. Primes, spelled `_p`, have no glyph, because `'` already delimits strings.
 
 ---
 

@@ -307,8 +307,8 @@ to support the head and the constraint to hold under those conditions.
 
 ### 8. `:~` argument order `B :~ A`
 
-**Sources.** [`modal.1`](../../rpl/layer/modal.md); [logics.md](specification/logics.md)
-§3.1 and §3.2 (`B :~ A`, example `:Rare :~ BlackSwan`). The `modal` layer is
+**Sources.** [`modal.1`](../../rpl/layer/modal.md); [modal.md](../specification/logics/modal.md)
+§1 and §2 (`B :~ A`, example `:Rare :~ BlackSwan`). The `modal` layer is
 not in the RPL closure loaded by this bot
 ([language-bootstrap.md](../language-bootstrap.md), "Instantiations"; this
 brief, "Layer closure and load order"). The prompt therefore quotes the law

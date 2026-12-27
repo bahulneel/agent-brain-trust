@@ -81,7 +81,7 @@ A statement is read as head, body, and tail.
 
 ## 3. Additional Logic B: Modal
 
-This logic governs **perspective**: a statement is evaluated in a **place**, also called a **mode**. It is the logic for storing a proposition in a place, or for a witness bridge with that place, without making the proposition live in base reality. Memory is already an ordered Log in existential logic (`true :% F`, `false :% F`, [§2](#2-additional-logic-a-existential)). A place is not that Log. A label or keyword such as `:preferences` is a known, named place. A variable such as `?r` or `$r` holds an anonymous place. Modes define evaluation context, so a user goal is not confused with a safety requirement, and simulation truths can be distinguished from ground reality. The full account is in [modal.md](logics/modal.md).
+This logic governs **perspective**: a statement is evaluated in a **place**, also called a **mode**. It introduces **`~:`** necessity, projecting and storing a proposition into a place so **`A`** is **non-live** in base reality and held inside **`B`**, and **`:~`** possibility, one declarative witness bridge with a place. Memory is already an ordered Log in existential logic (`true :% F`, `false :% F`, [§2](#2-additional-logic-a-existential)). A place is not that Log. A label or keyword such as `:preferences` is a known, named place. A variable such as `?r` or `$r` holds an anonymous place. Modes define evaluation context, so a user goal is not confused with a safety requirement, and simulation truths can be distinguished from ground reality. The full account is in [modal.md](logics/modal.md).
 
 The arrows are **`~:`** (Necessity) and **`:~`** (Possibility).
 

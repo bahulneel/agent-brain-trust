@@ -127,7 +127,7 @@ tooling may still be specified in separate normative documents when needed.
 - [theory.md](theory.md) — Bloom, CALM, layers.
 - [vision.md](vision.md) — central ideas, trace, lazy extension summary, design principles.
 - [enterprise.md](enterprise.md) — enterprise boundaries and HCI fit.
-- [specification/notation.md](specification/notation.md) — how logic is written down, and the rules for extending that notation. The file name is provisional.
+- [specification/notation.md](specification/notation.md) — how logic is written down, and the rules for extending that notation.
 - [specification/rpl.md](specification/rpl.md) — base normative specification.
 - [specification/lrpl.md](specification/lrpl.md) — LRPL delta specification.
 - [specification/logics.md](specification/logics.md) — additional logics (existential, modal, interpretive).

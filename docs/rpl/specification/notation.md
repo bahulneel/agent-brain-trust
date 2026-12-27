@@ -35,7 +35,7 @@ IDENTIFIER = IDENTIFIER-STEM PRIME?
 
 The suffix is an identifier convention only. `?x` and `?x_p` are two different variables. The suffix has no further built-in meaning. There is no prime glyph, because `'` already delimits strings.
 
-`?x_p` is one lvar. It is never `?x` followed by the named wildcard `_p`. `?_p` stays the unknown named `p`, and `_p` stays the wildcard named `p`. A form such as `?__` is ill-formed: `_` is not an `IDENTIFIER`, and a prime suffix is `_` followed by one or more `p`.
+`?x_p` is one lvar. It is never `?x` followed by the named wildcard `_p`. `?_p` stays the unknown named `p`, and `_p` stays the wildcard named `p`. A form such as `?__` is ill-formed: `_` is not an `IDENTIFIER`.
 
 ### 1.3 Prefix
 
@@ -60,9 +60,9 @@ Structural matching against patterns uses the plain `~` of `~ PATTERN`, not a co
 
 What each arrow means is stated in the document for that logic: `:-` and `-:` in [rpl.md](rpl.md), and the further pairs in [existential.md](logics/existential.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md).
 
-### 1.6 Metadata attach
+### 1.6 Metadata access
 
-Metadata exists in the notation. `^` and `^^` are how it is accessed. `^` always accesses the full metadata of the preceding form. `^^` is the using language's choice, but it must be a shortcut for one specific usage pattern of `^`. `^^` is recognised before `^`. Spaced `^` or `^^` is metadata. A glued `^` with no whitespace, `rel^label` or `column^label`, is a meta tag, not that access.
+Metadata exists in the notation. `^` and `^^` are how it is accessed. `^` always accesses the full metadata of the preceding form. `^^` is the using language's choice, but it must be a shortcut for one specific usage pattern of `^`. `^^` is recognised before `^`. Spaced `^` or `^^` is metadata. A glued `^` with no whitespace on either side, `rel^label` or `column^label`, is a meta tag, not that access.
 
 The exact interpretation of metadata is up to the language using the notation. RPL's interpretation is [rpl.md §11](rpl.md#11-metadata). As an illustration only, RPL chooses bindings: `x ^^ ?b` is shorthand for `x ^ ~ {:bindings ?b}`.
 
@@ -75,8 +75,6 @@ If a line ends still needing its right-hand side — after an arrow, a conjuncti
 | ASCII | Unicode |
 | --- | --- |
 | <code>counted(?n, ?next) :-<br>  ?n = 3,<br>  ?next = ?n + 1.</code> | <code>counted(?n, ?next) ←<br>  ?n = 3,<br>  ?next = ?n + 1.</code> |
-
-A single-line statement does not end with `.`.
 
 ### 1.8 Scope mark and headings
 
@@ -126,7 +124,7 @@ This naming is placed here as a reading of the current arrows. Whether it is ins
 
 ### 2.1 Mirroring
 
-Every arrow must have a dual. Mirroring is that requirement. The dual of a colon-style arrow is the same sigil with the colon on the other side: the dual of `:x` is `x:`, and the dual of `x:` is `:x`.
+Every arrow must have a dual. Mirroring is that requirement. The dual of a colon-style arrow is the same sigil with the colon on the other side: the dual of `:x` is `x:`, and the dual of `x:` is `:x`. The colon `:` is always the arrowhead, and arrows point away from the body.
 
 The pairs now in use are `:-` with `-:`, `:%` with `%:`, `:~` with `~:`, and `:@` with `@:`. Plain `~` is pattern matching. It is not one arrow of a dual pair.
 
@@ -150,13 +148,13 @@ A new arrow, glyph, identifier form, or other writing rule belongs in Part 1 onc
 
 The notation is written in Unicode. The Unicode/ASCII compatibility conventions in this section narrow the notation so that an ASCII transliteration of any form is always possible. A form that breaks a compatibility convention in Part 3 still parses under Part 1. Breaking a compatibility convention only means an ASCII transliteration of that form may not be possible.
 
-Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. The defining section's notation card sets that form's Unicode and ASCII forms. A notation card is a Markdown table with exactly the columns Form, Unicode, and ASCII, and one row per form. A card normally follows immediately after the block that first mentions its form. A block is a Markdown block: a paragraph, code block, list, table, or similar. When several forms are introduced concurrently, one card with a row per form is placed after the last concurrent block that introduces something new. Examples are shown as a two-column table, ASCII on the left and Unicode on the right, with one row per statement. The Unicode cell is the transliteration of the ASCII cell. A reference table may collect them: [glyphs.md](../glyphs.md).
+Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. The defining section's notation card sets that form's Unicode and ASCII forms. A notation card is a Markdown table with exactly the columns Form, Unicode, and ASCII, and one row per form. A card normally follows immediately after the block that first mentions its form. A block is a Markdown block: a paragraph, code block, list, table, or similar. When several forms are introduced concurrently, one card with a row per form is placed after the last concurrent block that introduces something new. Examples are shown as a two-column table, ASCII on the left and Unicode on the right, with one row per statement. The Unicode cell shows the Unicode form of the statement in the ASCII cell. A reference table may collect them: [glyphs.md](../glyphs.md).
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |
 | form | glyph | ascii |
 
-Identifiers are lowercase ASCII kebab-case: a lowercase ASCII letter, then lowercase ASCII letters, digits, and hyphens.
+Identifier stems are lowercase ASCII kebab-case: a lowercase ASCII letter, then lowercase ASCII letters, digits, and hyphens.
 
 ---
 

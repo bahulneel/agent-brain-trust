@@ -344,7 +344,6 @@ do not change the reading. `<>` (glyph `⟪⟫`) is the empty aggregate.
 | `<?x, ?y>                 -- two slots whose elements are lvars` | `⟪?x, ?y⟫                 -- two slots whose elements are lvars` |
 | `<?arm, _>                -- first slot binds; second is discarded` | `⟪?arm, _⟫                -- first slot binds; second is discarded` |
 | `<>                       -- empty` | `⟪⟫                       -- empty` |
-| `<width, height>          -- same aggregate as <width, height>` | `⟪width, height⟫          -- same aggregate as ⟪width, height⟫` |
 
 A slot is an **element**: a variable, a constant, a collection, or an aggregate.
 An atom is not a slot, for the same reason it is not a collection
@@ -369,9 +368,7 @@ positional value and has no label. `<width, height>` has labels `width` and
 | ASCII | Unicode |
 | --- | --- |
 | `?point ~ <?x, ?y>        -- lvar form: each slot binds` | `?point ~ ⟪?x, ?y⟫        -- lvar form: each slot binds` |
-| `?point ~ <?x, ?y>        -- same match, glyph brackets` | `?point ~ ⟪?x, ?y⟫        -- same match, glyph brackets` |
 | `?point ~ <?arm, _>       -- value form: bind the first slot, discard the second` | `?point ~ ⟪?arm, _⟫       -- value form: bind the first slot, discard the second` |
-| `?point ~ <?arm, _>       -- same match, glyph brackets` | `?point ~ ⟪?arm, _⟫       -- same match, glyph brackets` |
 
 `?point ~ PATTERN` is the same reading as `?point = ~ PATTERN`. In the value
 form the left-hand side is the value being matched; slots on the right may mix
@@ -794,7 +791,6 @@ a list, set, or map (§8) and is not an operator between operands.
 | --- | --- |
 | `?page = ?head & ?body` | `?page = ?head · ?body` |
 | `[?a] & [?b]                  -- two lists, one composite` | `[?a] · [?b]                  -- two lists, one composite` |
-| `?page = ?head & ?body        -- glyph` | `?page = ?head · ?body        -- glyph` |
 
 **`&`** does not iterate one binding at a time (that is **`#?x`**) and it does
 not capture a remainder (that is rest, §8).
@@ -971,13 +967,13 @@ the predicate symbol.
 
 Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 
-| Form | Unicode | ASCII |
-| --- | --- | --- |
-| `:-` | ← | `:-` |
-
 - an expression (body only),
 - `HEAD :- BODY` (implication),
 - optionally followed by `;` **abductives** (§16) and/or `-:` **TAIL** (§12).
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `:-` | ← | `:-` |
 
 **Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §1.7](notation.md#17-multi-line-statements).
 
@@ -1077,7 +1073,7 @@ head to tail or from tail to head.
 requiring authors to pre-populate them ([`mck.3`](../../rpl/layer/mck.md);
 [agent-mck.md](../agent-mck.md)).
 
-**Lexer.** Spaced attachment and a glued meta tag are written as in [notation.md §1.6](notation.md#16-metadata-attach). **`^^`** is recognised before **`^`**.
+**Lexer.** Spaced attachment and a glued meta tag are written as in [notation.md §1.6](notation.md#16-metadata-access). **`^^`** is recognised before **`^`**.
 
 **`METADATA-ATTACH`** covers the forms of this section:
 
@@ -1174,11 +1170,18 @@ readings**; pick any. **No** required expansion of `^^` into `^:bindings` or int
 | --- | --- |
 | `literal ^^ ~ {?a ?b, ?c ?d}` | `literal ^^ ~ {?a ?b, ?c ?d}` |
 | `literal ^:bindings {?a ?b, ?c ?d}` | `literal ^:bindings {?a ?b, ?c ?d}` |
-| <code>literal ^ ~ {:bindings {?a ?b, ?c ?d}}<br>-- the three lines above are the same meaning (illustrative equivalence)</code> | <code>literal ^ ~ {:bindings {?a ?b, ?c ?d}}<br>-- the three lines above are the same meaning (illustrative equivalence)</code> |
+| `literal ^ ~ {:bindings {?a ?b, ?c ?d}}` | `literal ^ ~ {:bindings {?a ?b, ?c ?d}}` |
+
+The three lines above are the same meaning (illustrative equivalence).
+
+| ASCII | Unicode |
+| --- | --- |
 | `literal ^^ {?a "val1", ?c "val2"}           -- ground bindings` | `literal ^^ {?a "val1", ?c "val2"}           -- ground bindings` |
 | `literal ^:bindings {?a "val1", ?c "val2"}  -- same reading` | `literal ^:bindings {?a "val1", ?c "val2"}  -- same reading` |
 | `^^ ?a ?a` | `^^ ?a ?a` |
-| <code>^^ ~ {?a ?a}<br>-- same reading (single-slot binding pattern)</code> | <code>^^ ~ {?a ?a}<br>-- same reading (single-slot binding pattern)</code> |
+| `^^ ~ {?a ?a}` | `^^ ~ {?a ?a}` |
+
+Same reading (single-slot binding pattern).
 
 ### Meta tags on relation references {#meta-tags-on-relation-references}
 
@@ -1754,7 +1757,12 @@ e.g.:
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>%name(?a, ?b) :- body<br>-- same reading, e.g.:</code> | <code>%name(?a, ?b) ← body<br>-- same reading, e.g.:</code> |
+| `%name(?a, ?b) :- body` | `%name(?a, ?b) ← body` |
+
+Same reading, e.g.:
+
+| ASCII | Unicode |
+| --- | --- |
 | `%name :- (body) ^^ ~ {?a ?a, ?b ?b}` | `%name ← (body) ^^ ~ {?a ?a, ?b ?b}` |
 | `%name :- (body) ^:bindings {?a ?a, ?b ?b}` | `%name ← (body) ^:bindings {?a ?a, ?b ?b}` |
 | `%name :- (body) ^ ~ {:bindings {?a ?a, ?b ?b}}` | `%name ← (body) ^ ~ {:bindings {?a ?a, ?b ?b}}` |

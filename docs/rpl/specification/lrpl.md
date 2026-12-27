@@ -390,9 +390,7 @@ this memo as a trace of the same goal:
 
 | ASCII | Unicode |
 | --- | --- |
-| `true;` | `true;` |
-| `{:warrant <$<desk(?desk)>, {?desk "d4"}>};` | `{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};` |
-| <code>%book(?room ^:memo $&lt;quiet(?room)&gt;) :-<br>  booking("d4", ?room),<br>  quiet(?room).</code> | <code>%book(?room ^:memo $&lt;quiet(?room)&gt;) ←<br>  booking("d4", ?room),<br>  quiet(?room).</code> |
+| <code>true;<br>{:warrant &lt;$&lt;desk(?desk)&gt;, {?desk "d4"}&gt;};<br>%book(?room ^:memo $&lt;quiet(?room)&gt;) :-<br>  booking("d4", ?room),<br>  quiet(?room).</code> | <code>true;<br>{:warrant ⟪$&lt;desk(?desk)&gt;, {?desk "d4"}⟫};<br>%book(?room ^:memo $&lt;quiet(?room)&gt;) ←<br>  booking("d4", ?room),<br>  quiet(?room).</code> |
 
 The memo is on `?room`, and the rubric mentions that lvar. The rule as first
 written is still in memory. The memo matters when a second goal depends on
@@ -411,9 +409,7 @@ System:
 
 | ASCII | Unicode |
 | --- | --- |
-| `true;` | `true;` |
-| <code>{:warrant &lt;<br>  $&lt;quiet(?room)&gt;,<br>  {?room ?_room ^:given &lt;:book, "d4", :room&gt;}&gt;};</code> | <code>{:warrant ⟪<br>  $&lt;quiet(?room)&gt;,<br>  {?room ?_room ^:given ⟪:book, "d4", :room⟫}⟫};</code> |
-| `%which-floor(?floor) :- floor(?room, ?floor).` | `%which-floor(?floor) ← floor(?room, ?floor).` |
+| <code>true;<br>{:warrant &lt;<br>  $&lt;quiet(?room)&gt;,<br>  {?room ?_room ^:given &lt;:book, "d4", :room&gt;}&gt;};<br>%which-floor(?floor) :- floor(?room, ?floor).</code> | <code>true;<br>{:warrant ⟪<br>  $&lt;quiet(?room)&gt;,<br>  {?room ?_room ^:given ⟪:book, "d4", :room⟫}⟫};<br>%which-floor(?floor) ← floor(?room, ?floor).</code> |
 
 User (fact): noise("r12", 35)
 
@@ -434,12 +430,8 @@ System:
 | `true;{};noise("r12", 35)` | `true;{};noise("r12", 35)` |
 | `true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};booking("d4", "r12")` | `true;{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};booking("d4", "r12")` |
 | `true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")` | `true;{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};%book("r12")` |
-| `true;` | `true;` |
-| <code>{:warrant &lt;<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}&gt;};</code> | <code>{:warrant ⟪<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}⟫};</code> |
-| `%which-floor(?floor) :- floor(?room, ?floor).` | `%which-floor(?floor) ← floor(?room, ?floor).` |
-| `true;` | `true;` |
-| <code>{:warrant &lt;<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}&gt;};</code> | <code>{:warrant ⟪<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}⟫};</code> |
-| `%which-floor(1).` | `%which-floor(1).` |
+| <code>true;<br>{:warrant &lt;<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}&gt;};<br>%which-floor(?floor) :- floor(?room, ?floor).</code> | <code>true;<br>{:warrant ⟪<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}⟫};<br>%which-floor(?floor) ← floor(?room, ?floor).</code> |
+| <code>true;<br>{:warrant &lt;<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}&gt;};<br>%which-floor(1).</code> | <code>true;<br>{:warrant ⟪<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}⟫};<br>%which-floor(1).</code> |
 
 If two rooms were quiet, `%book` would trigger with both answers, and the
 floor goal would fork once for each room.

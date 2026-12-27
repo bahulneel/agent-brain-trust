@@ -334,6 +334,10 @@ list (`[` … `]`), a set (`#{` … `}`), a map (`{` … `}`), or a parenthesise
 expression (`(` … `)`). Slots are separated by **commas**. Spaces around a slot
 do not change the reading. `<>` (glyph `⟪⟫`) is the empty aggregate.
 
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `<` … `>` | ⟪ … ⟫ | `<` … `>` |
+
 ```
 <width, height>          -- two slots
 <?x, ?y>                 -- two slots whose elements are lvars
@@ -470,6 +474,10 @@ reading, or **`#?t`** when the operand position must be the **syntax** reading o
 ?x not in ?collection    non-membership test
 ?a x ?b                  cross product
 ```
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `x` | × | `x` |
 
 **Cross product** — `?a x ?b` (glyph `×`) is the set of two-element lists
 `[?u ?v]` such that `?u in ?a` and `?v in ?b`. Both operands are sets. A
@@ -676,6 +684,10 @@ not Eventually (`F %: true`).
 updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of
 **`union`** or of **`++`**.
 
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `++` | ⊕ | `++` |
+
 ```rpl
 counted(?n, ?next) :-
   ?n = 3,
@@ -793,6 +805,10 @@ form whose parts are **A** and then **B**. It continues the splice metaphor of
 `.`** for that combination in the term language. **`.`** remains cons **inside**
 a list, set, or map (§8) and is not an operator between operands.
 **`?a . ?b`** is not a term; write **`?a & ?b`**.
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `&` | · | `&` |
 
 ```
 ?page = ?head & ?body
@@ -1402,6 +1418,10 @@ constant keys.
 
 `¬A` is sugar for `A -: false` (`¬A` ≡ `A -: false`). A change of location is
 an impulse; the previous location is retracted:
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `¬` | ¬ | `A -: false` |
 
 ```rpl
 relocated(?who, ?to) :-

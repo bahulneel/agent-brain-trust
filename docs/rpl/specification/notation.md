@@ -12,7 +12,7 @@ RPL, LRPL, and the additional logics refer here for the writing rules. Their own
 
 ### 1.1 Identifiers
 
-An identifier stem is a default identifier of [Unicode UAX #31](https://www.unicode.org/reports/tr31/), Unicode Identifiers and Syntax: `XID_Start` followed by zero or more `XID_Continue`. The profile used here adds hyphen-minus `-` to the continue set. `_` is in `XID_Continue`. It is not allowed in an identifier stem. The only underscore allowed in an identifier is the prime suffix in §1.2, except for a prefix in §1.3.
+An identifier stem is a default identifier of [Unicode UAX #31](https://www.unicode.org/reports/tr31/), Unicode Identifiers and Syntax: `XID_Start` followed by zero or more `XID_Continue`. The profile used here adds hyphen-minus `-` to the continue set. `_` is in `XID_Continue`. It is not allowed in an identifier stem.
 
 ```
 IDENTIFIER-STEM = XID_Start ( ( XID_Continue - '_' ) | '-' )*
@@ -36,8 +36,6 @@ IDENTIFIER = IDENTIFIER-STEM PRIME?
 The suffix is an identifier convention only. `?x` and `?x_p` are two different variables. The suffix has no further built-in meaning. There is no prime glyph, because `'` already delimits strings.
 
 `?x_p` is one lvar. It is never `?x` followed by the named wildcard `_p`. `?_p` stays the unknown named `p`, and `_p` stays the wildcard named `p`. A form such as `?__` is ill-formed: `_` is not an `IDENTIFIER`, and a prime suffix is `_` followed by one or more `p`.
-
-The only underscore allowed in an identifier is that prime suffix, except for a prefix in §1.3.
 
 ### 1.3 Prefix
 

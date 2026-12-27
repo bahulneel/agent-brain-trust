@@ -6,7 +6,8 @@ for execution. RPL is for belief. Neither encodes the other.
 This document defines only that pairing. Base definitions are as
 specified in [rpl.md](rpl.md). Lazy evaluation, memos, warrants, and
 related properties of traces are as specified in [lrpl.md](lrpl.md).
-This document does not restate them.
+This document uses warrants as lrpl.md defines them. It does not
+restate that delta.
 
 Nucleus is described at
 [https://github.com/michaelwhitford/nucleus](https://github.com/michaelwhitford/nucleus)
@@ -39,22 +40,37 @@ crosses at one of those two places.
 Nucleus sees belief through contextual queries. Each query runs against
 one or more worlds.
 
-A world can match any subgraph of the belief graph. A modal world, a
-time frame, and plain `now` are all worlds.
+RPL is text-driven, so memory exists only at rest, as written traces
+([rpl.md §12](rpl.md#12-constraints-and-tracing)). A world is therefore
+always all the traces whose warrants are mutually compatible.
+
+A warrant is not a world. A warrant is the constraint on which worlds a
+trace applies in. A trace applies in a world when that world logically
+entails the trace's warrant ([lrpl.md §4](lrpl.md#4-warrants)). A trace
+with no warrant applies in every world. A goal that makes no assumptions
+needs no warrant, and applies to any world. Facts produced while
+evaluating a goal share the warrant of the goal trace that produced
+them.
+
+Updating a warrant is writing new traces, which gives a new world at
+rest. Choosing a binding forks the world
+([lrpl.md §4](lrpl.md#4-warrants)).
+
+A world can match any subgraph of the belief graph: the traces of that
+subgraph whose warrants are mutually compatible. A modal world, a time
+frame, and plain `now` are all worlds.
 
 A world is built by narrowing, step by step, in RPL's own logic or in
-plain text. Plain text is for a world that is hard to describe in logic
-and easy to describe in English. The agent's understanding is at work
-in that step. A plain-text step is a step of the same kind as a step
-in logic.
+plain text. Narrowing adds constraints to the warrants a world must be
+compatible with. Plain text is for a world that is hard to describe in
+logic and easy to describe in English. The agent's understanding is at
+work in that step. A plain-text step is a step of the same kind as a
+step in logic.
 
 Choosing the world outside the query also helps reduce the many logics
 to first-order or second-order logic.
 
-A warrant is the constraint on which worlds a trace applies in
-([lrpl.md §4](lrpl.md#4-warrants)). A warrant is not a world; a trace
-applies in a world when that world entails the trace's warrant
-([lrpl.md §4](lrpl.md#4-warrants)). A modal place is
+A modal place is
 [logics.md §3](logics.md#3-additional-logic-b-modal). `now` as a time
 reference is [rpl.md §5.4](rpl.md#54-temporal-operators).
 
@@ -196,9 +212,15 @@ in memory. `$read-moisture(?bed)` is the async relation that hands the
 work to Nucleus ([rpl.md §13](rpl.md#13-async-variables),
 [rpl.md §13.3](rpl.md#133-resolution-as-grounded-constraint)).
 
+The goal makes no assumptions, so it needs no warrant and applies to
+any world. The user facts keep an empty `{}` and apply in every world.
+At rest, the world is all the traces so far whose warrants are mutually
+compatible.
+
 The hook is `async(label, binding: {lvars: val}, world)`. The third
 argument is a world. The example stops at that argument. The result as
-a trace, and the query form that follows, both need a written world.
+a trace, and the query form that follows, both need that world written
+as a value.
 
 ---
 

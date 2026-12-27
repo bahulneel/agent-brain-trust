@@ -42,7 +42,7 @@ Each law uses: **Law**, **FOL reading** (or *comment*), **Surface**, **Spec**, *
 | [`modal`](../../rpl/layer/modal.md) | Perspective `~:` `:~` | `rpl` | [logics.md](specification/logics.md) §3 |
 | [`interpretive`](../../rpl/layer/interpretive.md) | Languages `:@` `@:` | `rpl` | [logics.md](specification/logics.md) §4 |
 | [`lrpl`](../../rpl/layer/lrpl.md) | Lazy evaluation, memos, satisfactory quiescence, lazy stdlib | `rpl` | [lrpl.md](specification/lrpl.md) |
-| [`rpln`](../../rpl/layer/rpln.md) | RPL for belief and Nucleus for execution; queries against worlds; one closed async form | `rpl` | [rpln.md](specification/rpln.md) |
+| [`rpln`](../../rpl/layer/rpln.md) | RPL for belief and Nucleus for execution; queries against worlds; one closed async form | `rpl`, `lrpl` | [rpln.md](specification/rpln.md) |
 
 ```mermaid
 flowchart BT
@@ -59,6 +59,7 @@ flowchart BT
   interpretive --> rpl
   lrpl --> rpl
   rpln --> rpl
+  rpln --> lrpl
 ```
 
 `fol` is not full classical first-order logic. It is the definite Horn / Datalog-shaped fragment the specs write. `not` is negation by absence (failure to prove); `¬A` is stated retraction, sugar for `A -: false` ([fol.5](../../rpl/layer/fol.md), [rpl.md §12.4](specification/rpl.md#124-trace-retraction)).

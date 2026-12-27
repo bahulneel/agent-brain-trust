@@ -10,7 +10,7 @@
 
 ### rpl.1 — Relations name facts, not actions
 
-**Law.** Relation labels are declarative. Names are kebab-case. An optional prime suffix `_p`, `_pp`, and so on is a naming convention only: `?x` and `?x_p` are two different variables.
+**Law.** Relation labels are declarative. Names, including kebab-case and an optional prime suffix, are written as in [notation.md §1.1](../../docs/rpl/specification/notation.md#11-names) and [§1.2](../../docs/rpl/specification/notation.md#12-primes).
 
 **FOL reading.** The predicates of `fol`, with an authoring restriction.
 
@@ -317,7 +317,7 @@ user('foo')
 
 ### rpl.13 — Metadata is the agent’s meta space
 
-**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: a separate trace never adds an alternative to an earlier memo, and it adds a constraint ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). `:warrant` is an exception: a repeated `:warrant` on one entry does not accumulate ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a trace ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: a separate trace never adds an alternative to an earlier memo, and it adds a constraint ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). `:warrant` is an exception: a repeated `:warrant` on one entry does not accumulate ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment ([notation.md §1.6](../../docs/rpl/specification/notation.md#16-metadata-attach)). Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a trace ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 
@@ -347,13 +347,13 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ### rpl.14 — A delta is an SSA impulse; `++` yields the updated value
 
-**Law.** Prefix `d_` / `Δ` denotes a delta. `d_` always means delta: delta is the likelier meaning of `d_p`, and `DELTA-NAME` comes first and wins. A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
+**Law.** Prefix `d_` / `Δ` denotes a delta. The spelling of that prefix, including `d_p`, is [notation.md §1.3](../../docs/rpl/specification/notation.md#13-the-delta-prefix). A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false` ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
 
 **FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
 
 **Surface.** `d_width`, `Δwidth`, `$_d_width :% (d_width = 3) %: false`, `?box ++ $_d_width`, `<width, height> ++ <$_d_width, $_d_height>`, `<width, height> ++ d_width = 3`, `?box ⊕ $_d_width`.
 
-**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [logics.md §1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
 
 **Example.**
 
@@ -407,13 +407,13 @@ widened(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 3) %: fa
 
 ### rpl.17 — A multi-line statement ends with `.`
 
-**Law.** If a line ends still needing its right-hand side, after an arrow, a conjunction, `;`, or any other punctuation that splits clauses, the statement carries on. A multi-line statement ends with `.`. A single-line statement does not take one. This applies to rules, goals, and trace entries, including a statement spread over lines by brackets. The closing `.` is not the cons `.` inside a list, set, or map, and not the `.` inside a decimal: cons stands inside those brackets, a decimal `.` stands between digits, and the closing `.` stands after the statement is complete, outside those brackets, and is not followed by a digit.
+**Law.** A multi-line statement ends with `.`. The writing rule is [notation.md §1.7](../../docs/rpl/specification/notation.md#17-multi-line-statements).
 
 **FOL reading.** *Comment.* Line layout, not a new connective.
 
 **Surface.** A continued line ends with `:-`, `,`, `;`, `|`, or another clause-splitting mark. The finished multi-line statement ends with `.`.
 
-**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication).
+**Spec.** [notation.md §1.7](../../docs/rpl/specification/notation.md#17-multi-line-statements).
 
 **Example.**
 

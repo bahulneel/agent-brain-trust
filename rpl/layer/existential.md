@@ -10,7 +10,7 @@
 
 ### existential.1 — Head `:%` and tail `%:`
 
-**Law.** Assuming `true` when either side is omitted is a feature of the arrows ([logics.md §1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true)). The Log is **assertion**—`:%` records what was asserted. [rpl.md §12.3](../../docs/rpl/specification/rpl.md#123-trace-format) defines the base trace envelope as **`op SEP meta SEP sentence`**, written **`op ^ meta :% sentence`** when this layer is active (empty **`meta`** elided). Canonical log entries: **`true ^ meta :% A`** / **`false ^ meta :% A`**. Four modes:
+**Law.** Assuming `true` when either side is omitted is a feature of the arrows ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). The Log is **assertion**—`:%` records what was asserted. [rpl.md §12.3](../../docs/rpl/specification/rpl.md#123-trace-format) defines the base trace envelope as **`op SEP meta SEP sentence`**, written **`op ^ meta :% sentence`** when this layer is active (empty **`meta`** elided). Canonical log entries: **`true ^ meta :% A`** / **`false ^ meta :% A`**. Four modes:
 
 | Mode | Surface | Reading |
 | --- | --- | --- |

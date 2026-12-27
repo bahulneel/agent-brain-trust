@@ -12,6 +12,8 @@ Language (RPL): syntax, semantics, runtime operating model, and grammar.
 - **Vision** (central ideas, trace, lazy extension summary, design principles) —
   [vision.md](../vision.md).
 - **LRPL** (lazy extension delta) — [lrpl.md](lrpl.md).
+- **Notation** (how logic is written down, independent of what RPL or any one logic means) —
+  [notation.md](notation.md).
 - **Additional logics** — Optional operators for existential, modal, and interpretive readings are specified in [logics.md](logics.md). This
   document does not restate that syntax; core-conformant RPL is
   exactly what is specified here and in LRPL where you adopt it.
@@ -85,35 +87,17 @@ SSA-VAR    = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 5. **`$_`** immediately followed by a `NAME` is a **named SSA variable** (`$_theme`).
 6. **`$_`** not followed by a `NAME` or a `DELTA-NAME` is an **anonymous SSA variable**.
 7. **`$`** immediately followed by a `NAME` is an async var (`$width`), or a tool when `(` follows.
-8. **`d`** `_` `NAME` is one **`DELTA-NAME`** (`d_width`, `d_p`, `d_x_p`). Longest match takes that token, never `d` followed by the named wildcard `_width`. `DELTA-NAME` comes first and wins over `NAME`, so **`d_p`** is the delta of **`p`**.
+8. **`d`** `_` `NAME` is one **`DELTA-NAME`** (`d_width`, `d_p`, `d_x_p`). Longest match takes that token, never `d` followed by the named wildcard `_width`. The reading of **`d_p`** is [notation.md §1.3](notation.md#13-the-delta-prefix).
 9. **`_`** immediately followed by a `NAME` is a **named wildcard** (`_call`).
 10. **`_`** alone is the **anonymous wildcard**.
 
 **`?_call`** is one token. It is not the lvar **`?`** beside **`_call`**, and it
 is not **`?_`** beside the name **`call`**. **`?call`** is an lvar. **`_call`**
-is a wildcard. **`?x_p`** is one lvar, never **`?x`** followed by the named
-wildcard **`_p`**. **`?_p`** stays the unknown named **`p`**, and **`_p`** stays
-the wildcard named **`p`**. A form such as **`?__`** is ill-formed: **`_`** is
-not a `NAME`, and a prime suffix is **`_`** followed by one or more **`p`**.
+is a wildcard. The reading of **`?x_p`**, **`?_p`**, and **`_p`** is [notation.md §1.2](notation.md#12-primes).
 
-**Primes.** A name written `x'`, `x''` in mathematics is spelled **`x_p`**,
-**`x_pp`**, and so on, one **`p`** per prime. The suffix has no built-in
-meaning: **`?x`** and **`?x_p`** are two different variables. There is no prime
-glyph, because **`'`** already delimits strings.
+**Primes.** The spelling of a prime, and the reading of `?x` beside `?x_p`, are [notation.md §1.2](notation.md#12-primes).
 
-```
-two-steps(?x, ?x_pp) :- step(?x, ?x_p), step(?x_p, ?x_pp)
-```
-
-**`d_p`** could be read as the delta of **`p`** or as **`d`** prime. **`d_`**
-always means delta: delta is the likelier meaning, and `DELTA-NAME` comes first
-and wins. Reading left to right, the **`d_`** prefix is matched first and
-settles the token as a `DELTA-NAME`, so the trailing **`p`** is never considered
-as a prime. **`d_p`** is the delta of **`p`**, never **`d`** prime, and
-**`$_d_p`** is the SSA variable named for the delta of **`p`**. The name **`d`**
-on its own therefore cannot be primed as a bare name or after **`$_`**.
-**`?d_p`** is still an ordinary variable, because `LVAR` never contains a
-`DELTA-NAME`. **`d_x_p`** is the delta of **`x_p`**.
+**Delta prefix and primes.** The reading of `d_p`, and the rule that `d_` always means delta, are [notation.md §1.3](notation.md#13-the-delta-prefix).
 
 **Anonymous wildcard `_`** — matches any value. Each occurrence is independent.
 Two **`_`** in the same literal do not co-refer, and **`_`** binds nothing.
@@ -448,9 +432,7 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 (§4.1). That split is the same kind of clash the colon connectives avoid:
 `<%done` reads as `< %done`, because `%name` is a goal (§15).
 
-**Paired connectives (colon rule)** — Every paired connective is spelled `:`
-plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
-`x:`.
+**Paired connectives** — The arrows now in use, their colon spelling, the spaces around them, and the earlier arrows they replace, are [notation.md §1.4](notation.md#14-paired-arrows-in-use). Which side is called the head and which the tail is [notation.md §1.10](notation.md#110-head-and-tail). That every arrow has a dual is [notation.md §2.1](notation.md#21-mirroring).
 
 ```
 :-   rule implication (HEAD :- BODY)       §10
@@ -463,14 +445,8 @@ plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
 @:   interpretive interpret (statement)    logics.md §4
 ```
 
-These replace the earlier arrows `<-` `->` `<%` `%>` `<~` `~>` `<@` `@>`. The
-arrows collided with comparison: `a <-x` also reads as `a < -x`, and `<%done`
-also reads as `< %done`, because `%name` is a goal (§15). **Spaces are required**
-around all of these operators, because `:name` is a keyword (§9): write
-`a :- b`, not `a :-b`.
-
 Structural **matching** against patterns uses the `~ PATTERN` variable form (§6),
-not bare `=`.
+not bare `=`. The plain `~` of that form is [notation.md §1.4](notation.md#14-paired-arrows-in-use).
 
 ### 5.2 Cardinality
 
@@ -679,8 +655,8 @@ stay **`label(?…)`** (§3, §9).
 ### 5.8 Deltas
 
 A **delta** is an **impulse**, not a trace. The prefix **`d_`** (glyph **`Δ`**)
-marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
-([logics.md §1.1.1](logics.md)) to **`true :% F %: false`**. Forming a delta
+marks one ([notation.md §1.3](notation.md#13-the-delta-prefix)). A bare impulse **`F %: false`** expands by implicit **`true`**
+([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% F %: false`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
 ```
@@ -708,13 +684,7 @@ operand is **not** an aggregate, the result is the update itself.
 **`?n ++ $_d_count`**, with **`$_d_count`** bound to **`(d_count = 4)`**, yields
 **`4`**. There are no slots, and there is no invariant left for later.
 
-**Prefix.** ASCII **`d_`** or glyph **`Δ`** marks the delta of the following
-name: **`d_width`** and **`Δwidth`** are the delta of **`width`**.
-**`d_box-width`** is the delta of **`box-width`**. The word after the prefix is
-unchanged. ASCII writes **`d`**, then **`_`**, then the name, as one token with
-no whitespace. The glyph form is **`Δ`** NAME, with no underscore.
-`DELTA-NAME` comes first and wins, so **`d_width`** and **`d_p`** are deltas.
-**`done`**, **`draft`**, and similar tokens are ordinary names everywhere.
+**Prefix.** The spelling of the delta prefix is [notation.md §1.3](notation.md#13-the-delta-prefix).
 
 **Delta position** is a literal **`DELTA-NAME`** **`=`** operand, the convenience
 right operand of **`++`** written as **`DELTA-NAME`** or
@@ -981,9 +951,7 @@ editing-goal(?g)             -- correct
 collect-name(?first, ?last)  -- incorrect: imperative
 ```
 
-All names use **kebab-case**. The optional prime suffix **`_p`**, **`_pp`**,
-and so on is the only underscore allowed in a name (§3). **Keywords** use `:`
-(e.g. `:tel` in arguments).
+Names, primes, and keywords are written as in [notation.md §1.1](notation.md#11-names) and [§1.2](notation.md#12-primes).
 
 **Namespaces** — names may be scoped with `#` (full convention in §17.7).
 
@@ -1002,18 +970,7 @@ Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 - `HEAD :- BODY` (implication),
 - optionally followed by `;` **abductives** (§16) and/or `-:` **TAIL** (§12).
 
-**Multi-line statements.** If a line ends still needing its right-hand side —
-after an arrow, a conjunction, `;`, or any other punctuation that splits
-clauses — the statement carries on. A multi-line statement ends with `.`. A
-single-line statement does not take one. This applies to rules, goals, and
-trace entries, including a statement spread over lines by brackets.
-
-`.` is already used inside lists, sets, and maps, where it separates a head
-from a tail (§8), and in decimals (§2). The closing `.` of a multi-line
-statement is told apart by position. A cons `.` stands inside `[` `]`,
-`#{` `}`, or `{` `}`. A decimal `.` stands between the digits of a `NUMBER`.
-The closing `.` stands after the statement is complete, outside those
-brackets, and it is not followed by a digit.
+**Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §1.7](notation.md#17-multi-line-statements).
 
 ```
 RULE        = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
@@ -1111,9 +1068,7 @@ head to tail or from tail to head.
 requiring authors to pre-populate them ([`mck.3`](../../rpl/layer/mck.md);
 [agent-mck.md](../agent-mck.md)).
 
-**Lexer.** **`^^`** is recognised before **`^`**. Spaced **`^`** or **`^^`** is
-**`METADATA-ATTACH`**. A glued **`^`** with no whitespace, **`rel^label`** or
-**`column^label`**, is a meta tag, not that attachment.
+**Lexer.** Spaced attachment and a glued meta tag are written as in [notation.md §1.6](notation.md#16-metadata-attach). **`^^`** is recognised before **`^`**.
 
 **`METADATA-ATTACH`** covers the forms of this section:
 
@@ -1386,7 +1341,7 @@ that contains only traces. Ordering in that trace log is **significant**.
 Each trace holds from introduction onward. A later trace adds to earlier ones
 and does not replace them. **To log** a sentence is to write its trace.
 
-A trace entry is a statement, so a multi-line trace entry follows §10.
+A trace entry is a statement, so a multi-line trace entry follows [notation.md §1.7](notation.md#17-multi-line-statements).
 
 **Canonical trace / log entry:**
 
@@ -1867,7 +1822,7 @@ mode** for conforming assistants.
 when the user’s message **ends with** a **statement** whose **first
 non-whitespace character** is **`%`**. That statement is the **query**,
 parsed as RPL. A goal may span lines, and a multi-line statement ends with
-**`.`** (§10). **All preceding** lines are **context** (prose, prior facts,
+**`.`** ([notation.md §1.7](notation.md#17-multi-line-statements)). **All preceding** lines are **context** (prose, prior facts,
 protocol document) unless the host specifies otherwise. Leading whitespace on the
 query statement is stripped before parsing.
 
@@ -2039,7 +1994,7 @@ __word__
 __multi word__
 ```
 
-each span marks a variable, normalized to **kebab-case** (`__first name__` →
+each span marks a variable, normalized to kebab-case as in [notation.md §1.1](notation.md#11-names) (`__first name__` →
 `?first-name`). The agent uses full context to decide how to unify or collect.
 `rpl.check` may reject uninterpretable sections.
 
@@ -2061,8 +2016,7 @@ parents.
 
 Heading **level** sets scope. A heading opens its own lexical block.
 **`--`** returns to the **parent** scope only when that return is needed, and
-it does not start a new heading. Do not write **`--`** immediately followed by
-a heading: the heading already opens scope. This authoring scope is not a
+it does not start a new heading. The rule that **`--`** is never written immediately followed by a heading is [notation.md §1.8](notation.md#18-scope-mark-and-headings). This authoring scope is not a
 **graph** (§12.5) and not **`:scope`** (§11).
 
 A standalone **`$_`** or **`$_name`** binds to the enclosing **`#`** /
@@ -2086,12 +2040,11 @@ Content here is at scope 1.
 
 **`$_theme`** above is scoped to **`# Scope 1`**. The **`--`** returns the
 following content to that parent scope. **`## Scope 1.3`** opens its own
-scope; a **`--`** immediately before it would be redundant.
+scope; a **`--`** immediately before it would be redundant ([notation.md §1.8](notation.md#18-scope-mark-and-headings)).
 
 ### 17.6 Naming Conventions
 
-As in §9: declarative relation names, kebab-case, an optional prime suffix
-**`_p`**, `?` for variables, `:` for keywords, `_` anonymous.
+As in §9: declarative relation names. The writing of names, primes, keywords, and the anonymous `_` is [notation.md §1.1](notation.md#11-names) and [§1.2](notation.md#12-primes). `?` marks a variable.
 
 ### 17.7 Namespaces
 
@@ -2278,7 +2231,7 @@ Complete syntax (semantics in preceding sections).
 ```
 SENTENCE        = RULE | EXPR | NESTED-RULE
 -- A multi-line SENTENCE ends with '.'. A single-line SENTENCE does not.
--- That closing '.' is not the cons '.' inside LIST, SET, or MAP (§8),
+-- That closing '.' is notation.md §1.7. It is not the cons '.' inside LIST, SET, or MAP (§8),
 -- and not the '.' inside NUMBER (§2).
 
 RULE            = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
@@ -2375,8 +2328,8 @@ SSA-VAR         = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 -- SSA-VAR is recognised before ASYNC-VAR.
 -- DELTA-NAME is recognised by longest match before WILDCARD: 'd_width' is one
 -- DELTA-NAME, never 'd' followed by the named wildcard '_width'.
--- '?x_p' is one LVAR, never '?x' followed by the named wildcard '_p'.
--- DELTA-NAME comes first and wins over NAME: 'd_p' is the delta of 'p'.
+-- '?x_p' is one LVAR, never '?x' followed by the named wildcard '_p' (notation.md §1.2).
+-- DELTA-NAME comes first and wins over NAME: 'd_p' is the delta of 'p' (notation.md §1.3).
 -- '?_p' is the unknown named 'p'. '_p' is the wildcard named 'p'.
 -- '_' NAME is a named wildcard. '_' alone is the anonymous wildcard (LVAR).
 PATTERN         = MAP | LIST | SET | AGGREGATE | STRING | REGEX
@@ -2395,8 +2348,8 @@ AGG-SLOT        = ELEMENT
 -- (lrpl.md §2). '#$' '<' EXPR '>' is that expansion, not an aggregate.
 
 DELTA-NAME      = 'd' '_' NAME
--- One token, no whitespace. Glyph Δ NAME is the same prefix, with no underscore (§5.8).
--- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p', never 'd' prime.
+-- One token, no whitespace. Glyph Δ NAME is the same prefix, with no underscore (notation.md §1.3).
+-- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p', never 'd' prime (notation.md §1.3).
 -- 'd_x_p' is the delta of 'x_p'. 'done' and 'draft' are ordinary names.
 -- DELTA-NAME may appear as a convenience right operand of ++, as
 -- DELTA-NAME '=' OPERAND, as a slot of an aggregate in that convenience

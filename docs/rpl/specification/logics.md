@@ -82,6 +82,11 @@ Empty operands read as **`true`** ([notation.md §1.9](notation.md#19-implicit-t
 | Consistency  | `true %: A`                     | Structural Invariant | Hard constraint—logic is invalid if it contradicts A       |
 | Eventually   | `A %: true`                     | Liveness Promise     | Pending—obligation until A is met                          |
 
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `:%` | `:%` | `:%` |
+| `%:` | `%:` | `%:` |
+
 ### 2.2 Trace, impulse, and delta
 
 - **The Log** (`true :% theme(:dark)`): the trace is written. The theme
@@ -200,12 +205,20 @@ Four concepts organise this logic:
 
 The operator `@:` places an interpretive request in goal position: `Statement @: lang-name(Interpretation)`. A Statement that is valid in a Language holds when `Interpretation` unifies with its RPL reading:
 
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `@:` | `@:` | `@:` |
+
 ```rpl
 'SELECT * FROM foo' @: sql(_)           # holds if the statement is valid sql
 'SELECT * FROM foo' @: sql(~ foo(_))    # holds if it reads as foo(...)
 ```
 
 Definitions use `:@` at head-compatible sites, supplying a Specification from which the agent derives the Language:
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `:@` | `:@` | `:@` |
 
 ```rpl
 team-dsl(?spec) :@ $read(?path) ^:result ?spec

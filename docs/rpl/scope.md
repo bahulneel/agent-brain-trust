@@ -112,7 +112,7 @@ example is the baseline, not the ceiling.
 
 The base and LRPL specifications stay small on purpose. **Additional logics**
 (existential, modal, interpretive) are defined in
-[specification/logics.md](specification/logics.md); optional host-specific
+[specification/logics.md](specification/logics.md), [specification/logics/existential.md](specification/logics/existential.md), [specification/logics/modal.md](specification/logics/modal.md), and [specification/logics/interpretive.md](specification/logics/interpretive.md); optional host-specific
 tooling may still be specified in separate normative documents when needed.
 
 ---
@@ -130,4 +130,4 @@ tooling may still be specified in separate normative documents when needed.
 - [specification/notation.md](specification/notation.md) — how logic is written down, and the rules for extending that notation.
 - [specification/rpl.md](specification/rpl.md) — base normative specification.
 - [specification/lrpl.md](specification/lrpl.md) — LRPL delta specification.
-- [specification/logics.md](specification/logics.md) — additional logics (existential, modal, interpretive).
+- [specification/logics.md](specification/logics.md) — additional logics overview; [specification/logics/existential.md](specification/logics/existential.md), [specification/logics/modal.md](specification/logics/modal.md), [specification/logics/interpretive.md](specification/logics/interpretive.md) — normative accounts.

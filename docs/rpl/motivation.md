@@ -45,8 +45,8 @@ structure.
 
 Some problems are easier if the language can be extended; optional **additional
 logics** (existential, modal, interpretive) are specified in
-[logics.md](specification/logics.md), not in this motivation text—read that
-document when you need those operators.
+[logics.md](specification/logics.md), [existential.md](specification/logics/existential.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md), not in this motivation text—read those
+documents when you need those operators.
 
 Each step in a protocol can be read as a named relation with arguments.
 Relations compose via implication into a dependency graph. Goals mark what

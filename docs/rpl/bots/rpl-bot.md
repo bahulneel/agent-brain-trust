@@ -318,7 +318,7 @@ as material to interpret, and says not to treat that as taking the layer.
 
 ```text
 The modal layer is not in this bot's loaded closure. The following law is
-quoted from rpl/layer/modal.md (modal.1) and logics.md §3 so you
+quoted from rpl/layer/modal.md (modal.1) and logics/modal.md §1 and §2 so you
 can interpret the form. Do not treat this as taking the layer. Do not
 invent a different argument order.
 
@@ -339,14 +339,14 @@ not the same as `BlackSwan :~ :Rare`. It does not invert the quoted
 ### 9. Telling `~:` from `:~`
 
 **Sources.** Same as probe 8. [`modal.1`](../../rpl/layer/modal.md);
-[logics.md](specification/logics.md) §3 (`~:` necessity, `:~`
+[modal.md](../specification/logics/modal.md) §1 and §2 (`~:` necessity, `:~`
 possibility; `BlackSwan ~: :Australia` vs `:Rare :~ BlackSwan`).
 
 **Prompt.**
 
 ```text
 The modal layer is not in this bot's loaded closure. The following law is
-quoted from rpl/layer/modal.md (modal.1) and logics.md §3 so you
+quoted from rpl/layer/modal.md (modal.1) and logics/modal.md §1 and §2 so you
 can interpret the forms. Do not treat this as taking the layer.
 
 Law: A ~: B projects A into the mode of B (necessity in that world-view).

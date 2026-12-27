@@ -67,7 +67,7 @@ underspecified prose (“around dinner”) rather than in RPL mechanics.
 
 When “feasibility” is genuinely modal (“if the oven is free by 17:00, this
 works”), you may eventually use the patterns in
-[../specification/logics.md](../specification/logics.md). This tutorial stays at
+[../specification/logics.md](../specification/logics.md) and [../specification/logics/modal.md](../specification/logics/modal.md). This tutorial stays at
 **one advanced feature**: explicit time and stage hooks on the same recipe
 artifact you already built in [00-recipe-protocol.md](00-recipe-protocol.md).
 

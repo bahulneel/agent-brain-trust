@@ -119,4 +119,4 @@ combine, `:pred` signposts schema without treating an ungrounded atom as fact:
 
 Here `:pred` records that `rel(?a,?b)` is the intended predicate shape; `~:`
 fixes modal context; **`^:lang :sketch-dsl`** names the same language as the
-**sketch-dsl** label in §1 (keyword **`:sketch-dsl`** in metadata, language name written under [notation.md §1.1](../notation.md#11-identifiers) in interpretive rules).
+**sketch-dsl** label (keyword **`:sketch-dsl`** in metadata, language name written under [notation.md §1.1](../notation.md#11-identifiers) in interpretive rules).

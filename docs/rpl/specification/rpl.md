@@ -438,12 +438,12 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 ```
 :-   rule implication (HEAD :- BODY)       §10
 -:   constraint (… -: TAIL)                §12
-:%   Log (`true :% A`, `false :% A`)          existential.md
-%:   Impulse (`A %: false`), Consistency (`true %: A`), Eventually (`A %: true`)  existential.md
-:~   modal possibility                     modal.md
-~:   modal necessity                       modal.md
-:@   interpretive define (language)        interpretive.md
-@:   interpretive interpret (statement)    interpretive.md
+:%   Log (`true :% A`, `false :% A`)          logics/existential.md
+%:   Impulse (`A %: false`), Consistency (`true %: A`), Eventually (`A %: true`)  logics/existential.md
+:~   modal possibility                     logics/modal.md
+~:   modal necessity                       logics/modal.md
+:@   interpretive define (language)        logics/interpretive.md
+@:   interpretive interpret (statement)    logics/interpretive.md
 ```
 
 Structural **matching** against patterns uses the `~ PATTERN` variable form (§6),

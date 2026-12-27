@@ -81,7 +81,7 @@ A statement is read as head, body, and tail.
 
 ## 3. Additional Logic B: Modal
 
-This logic governs **perspective**: a statement is evaluated in a **place**, also called a **mode**. It introduces **`~:`** necessity, projecting and storing a proposition into a place so **`A`** is **non-live** in base reality and held inside **`B`**, and **`:~`** possibility, one declarative witness bridge with a place. Memory is already an ordered Log in existential logic (`true :% F`, `false :% F`, [§2](#2-additional-logic-a-existential)). A place is not that Log. A label or keyword such as `:preferences` is a known, named place. A variable such as `?r` or `$r` holds an anonymous place. Modes define evaluation context, so a user goal is not confused with a safety requirement, and simulation truths can be distinguished from ground reality. The full account is in [modal.md](logics/modal.md).
+This logic governs **perspective**: a statement is evaluated in a **place**, also called a **mode**. **Necessity, `A ~: B`.** Projects proposition **`A`** into place **`B`** and stores it there. **`A`** is then **non-live** in base reality and held inside **`B`**. **Possibility, `B :~ A`.** One declarative witness bridge with place **`B`**. Memory is already an ordered Log in existential logic (`true :% F`, `false :% F`, [§2](#2-additional-logic-a-existential)). A place is not that Log. A label or keyword such as `:preferences` is a known, named place. A variable such as `?r` or `$r` holds an anonymous place. Modes define evaluation context, so a user goal is not confused with a safety requirement, and simulation truths can be distinguished from ground reality. The full account is in [modal.md](logics/modal.md).
 
 The arrows are **`~:`** (Necessity) and **`:~`** (Possibility).
 
@@ -92,7 +92,7 @@ The arrows are **`~:`** (Necessity) and **`:~`** (Possibility).
 
 A statement is read as head, body, and tail.
 
-- **Head.** **`:~`** is the head. Possibility is one declarative witness bridge with place **`B`**. When **`B`** is known, the bridge reads **`A`** out of place **`B`**. When **`A`** is known, the bridge justifies place **`B`**.
+- **Head.** **`:~`** is the head. Possibility is one declarative witness bridge with place **`B`**. When **`B`** is known, the bridge reads **`A`** out of place **`B`**, without making **`B`** live. When **`A`** is known, the bridge justifies place **`B`**.
 - **Body.** The body is the proposition under evaluation, as `theme(?t)` in `:preferences :~ theme(?t)`.
 - **Tail.** **`~:`** is the tail. Necessity projects proposition **`A`** into place **`B`** and stores it there. **`A`** is then non-live in base reality and held inside **`B`**.
 
@@ -107,7 +107,7 @@ A statement is read as head, body, and tail.
 
 ## 4. Additional Logic C: Interpretive
 
-This logic governs **interpretation under named languages**. It is the logic for reading a Statement under a named Language, and for defining a Language from a Specification when the agent does not already know that language. A **Language** is a named reading agent. A **Specification** is any value the agent can interpret as a language definition. A **Statement** is a surface expression to be read under a Language. An **Interpretation** is the RPL program that results, always RPL, regardless of source Language. Two Statements in different Languages share an Interpretation when their RPL readings unify. Most programs need no definition rules: `sql`, `foaf`, `sparql`, and others are available without a `:@` rule. `rpl` refers to the RPL language as currently instantiated for this run. The full account is in [interpretive.md](logics/interpretive.md).
+This logic governs **interpretation under named languages**. It is the logic for reading a Statement under a named Language, and for defining a Language from a Specification when the agent does not already know that language. A **Language** is a named reading agent, identified by a label written under the name rules of [notation.md §1.1](notation.md#11-identifiers). A **Specification** is any value the agent can interpret as a language definition. A **Statement** is a surface expression to be read under a Language. The operator `@:` places an interpretive request in goal position: `Statement @: lang-name(Interpretation)`. An **Interpretation** is the RPL program that results, always RPL, regardless of source Language. Two Statements in different Languages share an Interpretation when their RPL readings unify. Most programs need no definition rules: `sql`, `foaf`, `sparql`, and others are available without a `:@` rule. `rpl` has special standing: it refers not to RPL in the abstract but to the RPL language as currently instantiated for this run — the active dialect, extensions, and logics included. A bare Statement is sugar for its Interpretation under `rpl`; the wrapper is elided because source and target coincide. The full account is in [interpretive.md](logics/interpretive.md).
 
 The arrows are **`:@`** and **`@:`**.
 
@@ -125,7 +125,10 @@ A statement is read as head, body, and tail.
 | ASCII | Unicode |
 | --- | --- |
 | `'SELECT * FROM foo' @: sql(_)` | `'SELECT * FROM foo' @: sql(_)` |
+| `'SELECT * FROM foo' @: sql(~ foo(_))` | `'SELECT * FROM foo' @: sql(~ foo(_))` |
 | `team-dsl(?spec) :@ $read(?path) ^:result ?spec` | `team-dsl(?spec) :@ $read(?path) ^:result ?spec` |
+
+After which `Statement @: team-dsl(Interpretation)` is available.
 
 ---
 

@@ -44,6 +44,12 @@ RPL is text-driven, so memory exists only at rest, as written traces
 ([rpl.md §12](rpl.md#12-constraints-and-tracing)). A world is therefore
 always all the traces whose warrants are mutually compatible.
 
+Because memory is text at rest, where a trace is written matters. A
+trace written in a chat is local to that chat. It can be duplicated, or
+written directly to a file, so that it applies there too. A trace
+carries provenance metadata, including `:file` and `:user`
+([rpl.md §11](rpl.md#11-metadata), [rpl.md §12.3](rpl.md#123-trace-format)).
+
 A warrant is not a world. A warrant is the constraint on which worlds a
 trace applies in. A trace applies in a world when that world logically
 entails the trace's warrant ([lrpl.md §4](lrpl.md#4-warrants)). A trace

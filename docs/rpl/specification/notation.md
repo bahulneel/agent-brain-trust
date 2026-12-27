@@ -1,7 +1,5 @@
 # Notation
 
-The file name `notation.md` is provisional. The notation will eventually need a name.
-
 This document holds the rules of the notation used to write logic down. Those rules sit above RPL and above the logics. They do not say what RPL means, and they do not say what any one logic means.
 
 The document has two parts. **Part 1** is the notation itself: the syntax in use. **Part 2** is the rules any new arrow or other notation must follow. A reader looking up how a current form is written should use Part 1. A reader adding a form should use Part 2.

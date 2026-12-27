@@ -40,22 +40,9 @@ crosses at one of those two places.
 Nucleus sees belief through contextual queries. Each query runs against
 one or more worlds.
 
-RPL is text-driven, so memory exists only at rest, as written traces
-([rpl.md §12](rpl.md#12-constraints-and-tracing)). A world is therefore
-always all the traces whose warrants are mutually compatible.
-
-Because memory is text at rest, where a trace is written matters. A
-trace written in a chat is local to that chat. It can be duplicated, or
-written directly to a file, so that it applies there too.
-
-A chat, and a file, is a sequence of statements. Prose is ignored as
-RPL. To say something new in RPL there, a statement is appended to the
-end. That is ordinary append-only log semantics. A log is a store of
-only traces, and to log is to write a trace
-([rpl.md §12.3](rpl.md#123-trace-format),
-[rpl.md §12.6](rpl.md#126-deltas-and-the-trace)). A Markdown document
-is still parsed as a whole
-([rpl.md §17](rpl.md#17-source-format)).
+RPL is text-driven, so memory is text. At rest is the only form
+([rpl.md §12](rpl.md#12-constraints-and-tracing)). A world is all the
+traces whose warrants are mutually compatible.
 
 A warrant is not a world. A warrant is the constraint on which worlds a
 trace applies in. A trace applies in a world when that world logically
@@ -89,7 +76,25 @@ reference is [rpl.md §5.4](rpl.md#54-temporal-operators).
 
 ---
 
-## 3. Query forms
+## 3. Writing to memory
+
+Location is where a statement is said: a chat, or a file. A chat, and
+a file, is a sequence of statements. Prose is ignored as RPL. Copying
+a statement, or writing it to a file, says it there too. To say
+something new in RPL, a statement is appended to the end. That is
+ordinary append-only log semantics. A log is a store of only traces,
+and to log is to write a trace
+([rpl.md §12.3](rpl.md#123-trace-format),
+[rpl.md §12.6](rpl.md#126-deltas-and-the-trace)). A Markdown document
+is still parsed as a whole
+([rpl.md §17](rpl.md#17-source-format)).
+
+Which worlds a statement applies to is determined only by its warrant,
+never by its location.
+
+---
+
+## 4. Query forms
 
 The query forms are exactly these:
 
@@ -120,7 +125,7 @@ answers only in `in-src`, answers only in `in-dst`, and answers in both.
 
 ---
 
-## 4. Answers
+## 5. Answers
 
 RPL thinks in bindings, not values. An answer is a set of bindings for
 the `select` lvars.
@@ -131,7 +136,7 @@ as in Relational abstraction
 
 ---
 
-## 5. The hook from RPL into Nucleus
+## 6. The hook from RPL into Nucleus
 
 The hook from RPL into Nucleus is one closed general form:
 
@@ -152,7 +157,7 @@ of an async var is a trace ([rpl.md §13.3](rpl.md#133-resolution-as-grounded-co
 
 ---
 
-## 6. Sources
+## 7. Sources
 
 A source is a fact like any other. Acquiring one is an action of the
 agent, recorded as a trace, so it takes part in reasoning
@@ -170,7 +175,7 @@ conversation facts, in any combination.
 
 ---
 
-## 7. Actions and traces
+## 8. Actions and traces
 
 Any action Nucleus takes becomes belief once it is recorded as a trace
 ([rpl.md §12](rpl.md#12-constraints-and-tracing)). The trace is not a
@@ -178,7 +183,7 @@ special async mechanism. Async is one use of it.
 
 ---
 
-## 8. Worked example
+## 9. Worked example
 
 The dialogue below is a simulated trace. In this example `;` stands in
 for SEP ([rpl.md §12.3](rpl.md#123-trace-format)) and is not the
@@ -237,7 +242,7 @@ as a value.
 
 ---
 
-## 9. Related documents
+## 10. Related documents
 
 - [rpl.md](rpl.md) — base normative specification
 - [lrpl.md](lrpl.md) — lazy extension; warrants, memos, and other

@@ -654,10 +654,14 @@ stay **`label(?…)`** (§3, §9).
 
 ### 5.8 Deltas
 
-A **delta** is an **impulse**, not a trace. The prefix **`d_`** (glyph **`Δ`**)
+A **delta** is an **impulse**, not a trace. The prefix **`d_`**
 marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
 ([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% F %: false`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `d_` | Δ | `d_` |
 
 ```
 $_d_width :% F %: false
@@ -970,7 +974,11 @@ the predicate symbol.
 
 ## 10. Rules and Implication
 
-Rules combine **heads** and **bodies** with `:-`. The Unicode glyph of `:-` is `←`. The ASCII form is `:-`. A **sentence** may be:
+Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `:-` | ← | `:-` |
 
 - an expression (body only),
 - `HEAD :- BODY` (implication),
@@ -1272,7 +1280,13 @@ $tool ^ ~ {result ?x}      -- :result is the primary key
 ### 12.1 Constraint Syntax
 
 `-:` expresses an **invariant**: under the **left-hand** conditions, the
-**right-hand** side must hold (or the stated truth value). The Unicode glyph of `-:` is `⊨`. The ASCII form is `-:`. Examples:
+**right-hand** side must hold (or the stated truth value).
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `-:` | ⊨ | `-:` |
+
+Examples:
 
 ```
 edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)

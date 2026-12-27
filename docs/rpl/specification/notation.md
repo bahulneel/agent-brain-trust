@@ -154,7 +154,11 @@ A new arrow, glyph, identifier form, or other writing rule belongs in Part 1 onc
 
 The notation is written in Unicode. The Unicode/ASCII compatibility conventions in this section narrow the notation so that an ASCII transliteration of any form is always possible. A form that breaks a compatibility convention in Part 3 still parses under Part 1. Breaking a compatibility convention only means an ASCII transliteration of that form may not be possible.
 
-Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. The section that defines a form sets its Unicode and ASCII forms. A reference table may collect them: [glyphs.md](../glyphs.md).
+Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. The defining section's notation card sets that form's Unicode and ASCII forms. A notation card is a Markdown table with exactly the columns Form, Unicode, and ASCII, and one row per form. A card normally follows immediately after the block that first mentions its form. A block is a Markdown block: a paragraph, code block, list, table, or similar. When several forms are introduced concurrently in consecutive blocks, one card with a row per form is placed after that run, immediately before the first block that introduces nothing new. A reference table may collect them: [glyphs.md](../glyphs.md).
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| form | glyph | ascii |
 
 Identifiers are lowercase ASCII kebab-case: a lowercase ASCII letter, then lowercase ASCII letters, digits, and hyphens.
 

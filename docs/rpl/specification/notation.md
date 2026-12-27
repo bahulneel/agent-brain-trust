@@ -136,7 +136,7 @@ A new paired arrow is spelled in the same colon style, so that it does not colli
 
 Mirroring says that every arrow must have a dual. This rule says which arrow of a dual pair is used for which.
 
-The two sides of a dual pair are the consequence side and the constraint side. The consequence sits consistently on one side for each arrow of a dual pair. Which side is arbitrary, but it must be consistent, and this is the measure of consistency between arrows.
+The two sides of a dual pair are the consequence side and the constraint side. The consequence side and the constraint side describe a metaphorical direction, not a literal one. The consequence sits consistently on one side for each arrow of a dual pair. Which side is arbitrary, but it must be consistent, and this is the measure of consistency between arrows.
 
 The side has not been chosen. This document does not pick one.
 

@@ -1994,7 +1994,7 @@ __word__
 __multi word__
 ```
 
-each span marks a variable, normalized to kebab-case as in [notation.md §3.2](notation.md#32-names) (`__first name__` →
+each span marks a variable, normalized to kebab-case as in [notation.md §1.1](notation.md#11-names) (`__first name__` →
 `?first-name`). The agent uses full context to decide how to unify or collect.
 `rpl.check` may reject uninterpretable sections.
 
@@ -2348,7 +2348,7 @@ AGG-SLOT        = ELEMENT
 -- (lrpl.md §2). '#$' '<' EXPR '>' is that expansion, not an aggregate.
 
 DELTA-NAME      = 'd' '_' NAME
--- One token, no whitespace. Glyph Δ NAME is the same prefix, with no underscore (notation.md §3.3).
+-- One token, no whitespace. Glyph Δ NAME is the same prefix, with no underscore (notation.md Part 3).
 -- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p', never 'd' prime (notation.md §1.3).
 -- 'd_x_p' is the delta of 'x_p'. 'done' and 'draft' are ordinary names.
 -- DELTA-NAME may appear as a convenience right operand of ++, as

@@ -16,7 +16,7 @@
 
 **Surface.** `~:`, `:~`, `:preferences`, `:project`, `:goals`, `$r`, `(true ~: $r)`, `$w = <$r, ?t>`.
 
-**Spec.** [logics.md §3](../../docs/rpl/specification/logics.md#3-additional-logic-b-modal).
+**Spec.** [modal.md](../../docs/rpl/specification/logics/modal.md).
 
 **Example.**
 

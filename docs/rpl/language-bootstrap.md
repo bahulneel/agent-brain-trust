@@ -38,9 +38,9 @@ Each law uses: **Law**, **FOL reading** (or *comment*), **Surface**, **Spec**, *
 | [`source.rpl`](../../rpl/layer/source/rpl.md) | Markdown source format; prose materialisation | `rpl` | [rpl.md](specification/rpl.md) §17 |
 | [`runtime.rpl`](../../rpl/layer/runtime/rpl.md) | Timestep rhythm; RPL shell mode | `rpl` | [rpl.md](specification/rpl.md) §15.9, §18 |
 | [`mck`](../../rpl/layer/mck.md) | Cognitive anchors and coordination points; no new syntax | `fol`, `rpl`, `source.rpl`, `runtime.rpl` (front matter) | [theory.md](theory.md); [agent-mck.md](agent-mck.md) |
-| [`existential`](../../rpl/layer/existential.md) | Lifecycle `:%` `%:` | `rpl` | [logics.md](specification/logics.md) §2 |
-| [`modal`](../../rpl/layer/modal.md) | Perspective `~:` `:~` | `rpl` | [logics.md](specification/logics.md) §3 |
-| [`interpretive`](../../rpl/layer/interpretive.md) | Languages `:@` `@:` | `rpl` | [logics.md](specification/logics.md) §4 |
+| [`existential`](../../rpl/layer/existential.md) | Lifecycle `:%` `%:` | `rpl` | [existential.md](specification/logics/existential.md) |
+| [`modal`](../../rpl/layer/modal.md) | Perspective `~:` `:~` | `rpl` | [modal.md](specification/logics/modal.md) |
+| [`interpretive`](../../rpl/layer/interpretive.md) | Languages `:@` `@:` | `rpl` | [interpretive.md](specification/logics/interpretive.md) |
 | [`lrpl`](../../rpl/layer/lrpl.md) | Lazy evaluation, memos, satisfactory quiescence, lazy stdlib | `rpl` | [lrpl.md](specification/lrpl.md) |
 
 ```mermaid

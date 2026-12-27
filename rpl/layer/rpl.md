@@ -247,7 +247,7 @@
 
 **Surface.** `:-`, `:%`, `%:`, `%`.
 
-**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication) (Inference modes), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication) (Inference modes), [existential.md](../../docs/rpl/specification/logics/existential.md).
 
 **Example.**
 
@@ -353,7 +353,7 @@ When the agent cannot infer what an inferred value would even be — for example
 
 **Surface.** `d_width`, `Δwidth`, `$_d_width :% (d_width = 3) %: false`, `?box ++ $_d_width`, `<width, height> ++ <$_d_width, $_d_height>`, `<width, height> ++ d_width = 3`, `?box ⊕ $_d_width`.
 
-**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true), [existential.md](../../docs/rpl/specification/logics/existential.md).
 
 **Example.**
 

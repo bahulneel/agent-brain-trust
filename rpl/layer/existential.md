@@ -23,7 +23,7 @@
 
 **Surface.** `:%`, `%:`.
 
-**Spec.** [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [existential.md](../../docs/rpl/specification/logics/existential.md).
 
 **Example.**
 
@@ -34,4 +34,4 @@
 | `BlackSwan %: true` | `BlackSwan %: true` |
 | `false :% BlackSwan` | `false :% BlackSwan` |
 
-**Not.** A replacement for `:-` or `-:`. Impulses evaporate at satisfactory quiescence when [`lrpl`](lrpl.md) is also taken; that interaction is specified in [logics.md](../../docs/rpl/specification/logics.md), not here.
+**Not.** A replacement for `:-` or `-:`. Impulses evaporate at satisfactory quiescence when [`lrpl`](lrpl.md) is also taken; that interaction is specified in [existential.md](../../docs/rpl/specification/logics/existential.md), not here.

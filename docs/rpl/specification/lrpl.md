@@ -518,7 +518,7 @@ Maps an external source to an atom's argument positions.
 **Location** — string path, URL, or atom.
 
 **Projection hint** — string, not unifiable. Omit when mapping is self-evident.
-When the string names an **interpretive language** (see [logics.md](logics.md) §4.1),
+When the string names an **interpretive language** (see [interpretive.md §1](logics/interpretive.md#1-syntax-and-semantics)),
 hosts apply the projection / reading rules associated with that label; otherwise
 the string is an opaque host-defined hint.
 

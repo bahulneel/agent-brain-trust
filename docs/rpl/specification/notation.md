@@ -58,7 +58,7 @@ Spaces are required around all of these operators, because `:identifier` is a ke
 
 Structural matching against patterns uses the plain `~` of `~ PATTERN`, not a colon-style arrow, and not bare `=`.
 
-What each arrow means is stated in the document for that logic: `:-` and `-:` in [rpl.md](rpl.md), and the further pairs in [logics.md](logics.md).
+What each arrow means is stated in the document for that logic: `:-` and `-:` in [rpl.md](rpl.md), and the further pairs in [existential.md](logics/existential.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md).
 
 ### 1.6 Metadata attach
 
@@ -164,6 +164,9 @@ Identifiers are lowercase ASCII kebab-case: a lowercase ASCII letter, then lower
 
 - [rpl.md](rpl.md) — base normative specification of RPL.
 - [lrpl.md](lrpl.md) — lazy extension delta.
-- [logics.md](logics.md) — existential, modal, and interpretive logics.
+- [logics.md](logics.md) — overview and quick reference for the additional logics.
+- [logics/existential.md](logics/existential.md) — existential logic.
+- [logics/modal.md](logics/modal.md) — modal logic.
+- [logics/interpretive.md](logics/interpretive.md) — interpretive logic.
 - [../glyphs.md](../glyphs.md) — presentation glyphs; ASCII remains canonical.
 - [../README.md](../README.md) — RPL entry point.

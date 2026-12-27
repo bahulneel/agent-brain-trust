@@ -14,7 +14,7 @@ Language (RPL): syntax, semantics, runtime operating model, and grammar.
 - **LRPL** (lazy extension delta) — [lrpl.md](lrpl.md).
 - **Notation** (how logic is written down, independent of what RPL or any one logic means) —
   [notation.md](notation.md).
-- **Additional logics** — Optional operators for existential, modal, and interpretive readings are specified in [logics.md](logics.md). This
+- **Additional logics** — Optional operators for existential, modal, and interpretive readings are specified in [logics.md](logics.md), [existential.md](logics/existential.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md). This
   document does not restate that syntax; core-conformant RPL is
   exactly what is specified here and in LRPL where you adopt it.
 
@@ -441,12 +441,12 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 ```
 :-   rule implication (HEAD :- BODY)       §10
 -:   constraint (… -: TAIL)                §12
-:%   Log (`true :% A`, `false :% A`)          logics.md §2
-%:   Impulse (`A %: false`), Consistency (`true %: A`), Eventually (`A %: true`)  logics.md §2
-:~   modal possibility                     logics.md §3
-~:   modal necessity                       logics.md §3
-:@   interpretive define (language)        logics.md §4
-@:   interpretive interpret (statement)    logics.md §4
+:%   Log (`true :% A`, `false :% A`)          existential.md
+%:   Impulse (`A %: false`), Consistency (`true %: A`), Eventually (`A %: true`)  existential.md
+:~   modal possibility                     modal.md
+~:   modal necessity                       modal.md
+:@   interpretive define (language)        interpretive.md
+@:   interpretive interpret (statement)    interpretive.md
 ```
 
 Structural **matching** against patterns uses the `~ PATTERN` variable form (§6),
@@ -609,7 +609,7 @@ per binding (§3).
 Appendix): the string’s text is read as **RPL syntax** and stands for that
 **statement** at the occurrence. Building statements from generated or templated
 text uses this form; asserting them to permanent history uses **`:%`** on the
-unquoted form, e.g. **`:% #"…"`** ([logics.md §2](logics.md)).
+unquoted form, e.g. **`:% #"…"`** ([existential.md](logics/existential.md)).
 
 **Collection splice (`#&`)** — **`#&`** is the **splice** form (nonterminal
 `SPLICE` in the Appendix). It pairs **`#`** with the **`&`** **rest** marker used
@@ -1057,7 +1057,7 @@ cases that could explain the body.
 
 By default, inference in a program is treated as **inductive**. A **goal** (`%…`,
 §15) shifts the surrounding work toward **deductive** reading (witness-seeking from
-stated heads). **Existential** operators (`:%`, `%:`, [logics.md §2](logics.md))
+stated heads). **Existential** operators (`:%`, `%:`, [existential.md](logics/existential.md))
 introduce **abductive** branching (materialisation and alternative timelines). A
 single expression may mix all three readings at once.
 
@@ -1251,7 +1251,7 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 | `:bindings` | Ground or pattern capture map (this section) |
 | `:result` | Primary tool-result slot (`$tool ^:result ?r`, §14) |
 | `:pred` | Predicate **signpost** — long form only: `^:pred #"rel(?x,?y)"` (no `'` shorthand). Stores a real value but **no direct interpretation** as truth: `rel(?x,?y)` alone is never ground; what holds is that the **expression exists**, signposting that `rel` is a relation with those arguments. May be asserted again for other relations. On `true` (and similar assertion heads), `:pred` differs between worlds only **after** branching (abduction, modal, etc.); a `:pred` recorded mid-interpretation is **schema-scoped** to that branch. |
-| `:lang` | Language of an interpretation for this world ([logics.md §4](logics.md)); ties assertion to interpretive context. |
+| `:lang` | Language of an interpretation for this world ([interpretive.md](logics/interpretive.md)); ties assertion to interpretive context. |
 | `:can` | **Capabilities** the agent may exercise. **Never set by a program.** Queried in the body (`head :- body, ^:can :notify`) or as a constraint (`head :- body -: ^:can :notify`). Once the agent knows what `:can` means, it **infers** contents from usage; authors do not populate it. Distinct from any separate `can(...)` relation used under `-:`. |
 | `:given` | Dependence of an unknown (§3): what the unknown is conditioned on. The value is any scalar, including an aggregate that bundles several conditioning values. `?_z ^:given ?x`, `?_z ^:given <?x, ?y>`. Establishes global identity across graph merges and rule expansions. An anonymous `?_` gains that identity from the same annotation. |
 | `:scope` | Written scope tracking. Reserved for that use. Authors do not set `:scope` to give an unknown a global identity; that identity is `:given`. |
@@ -1369,7 +1369,7 @@ provenance/metadata ([§11](#11-metadata)). **`sentence`** is any RPL sentence.
 Most additional-logic operators apply to sentences inside the logic rather than
 the log envelope, so a single canonical trace format keeps logs consistent
 regardless of which additional logics are in play
-([logics.md §2](logics.md#2-additional-logic-a-existential)).
+([existential.md](logics/existential.md)).
 
 The canonical entry is the trace format, for open and ground sentences alike.
 A trace maps to that entry:
@@ -1435,7 +1435,7 @@ domain of an unknown.
 A **log** is a store that contains only traces. The Log of §12.3 is that
 store. **To log** a sentence is to write its trace.
 
-A delta is an impulse, not a trace (§5.8, [logics.md §2](logics.md)). Forming
+A delta is an impulse, not a trace (§5.8, [existential.md](logics/existential.md)). Forming
 the delta binds the lexical SSA variable to the delta fact **`F`** in
 **`$_d_width :% F %: false`**, which expands to
 **`true :% $_d_width :% F %: false`**. That impulse is logged as an event and
@@ -2444,7 +2444,7 @@ when it is a surface atom, a bare lvar (value reading), **`#?x`**, or
 **`:@`/`@:`** are **left-associative** ([§5.6](#56-operator-precedence)).
 **`A :- B -: C`** parses as **`(A :- B) -: C`**; **`true :% A %: true`** parses
 as **`(true :% A) %: true`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
-left-recursive **`LOGIC-EXPR`** alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
+left-recursive **`LOGIC-EXPR`** alternatives above ([existential.md](logics/existential.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
 call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.

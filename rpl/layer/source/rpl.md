@@ -18,10 +18,10 @@
 
 A heading containing ` - ` (space, hyphen, space) always implies a rule of some kind.
 
-```
-# Human Title - rel(?arg)
-# Human Title - %goal(?arg) :- body-rel(?arg)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `# Human Title - rel(?arg)` | `# Human Title - rel(?arg)` |
+| `# Human Title - %goal(?arg) :- body-rel(?arg)` | `# Human Title - %goal(?arg) ← body-rel(?arg)` |
 
 **Spec.** [rpl.md §17.1](../../../docs/rpl/specification/rpl.md#171-heading-forms), [rpl.md §17.4](../../../docs/rpl/specification/rpl.md#174-full-rule-tail-order).
 
@@ -38,12 +38,11 @@ If the user is a premium member, the discount is 20%. Otherwise, it is 5%.
 
 Inferred RPL:
 
-```rpl
-# Calculate Discount - discount(?user, ?amount)
-
-discount(?user, 20) :- premium-member(?user)
-discount(?user, 5) :- not premium-member(?user)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `# Calculate Discount - discount(?user, ?amount)` | `# Calculate Discount - discount(?user, ?amount)` |
+| `discount(?user, 20) :- premium-member(?user)` | `discount(?user, 20) ← premium-member(?user)` |
+| `discount(?user, 5) :- not premium-member(?user)` | `discount(?user, 5) ← not premium-member(?user)` |
 
 A goal heading: the body supplies the tail.
 
@@ -56,9 +55,9 @@ The loan is approved if the __credit score__ is above 700 and the __income__ is 
 
 Inferred RPL:
 
-```rpl
-# Approve Loan - %approve(?application) :- credit-score(?application, ?credit-score), ?credit-score > 700, income(?application, ?income), ?income > 50000
-```
+| ASCII | Unicode |
+| --- | --- |
+| `# Approve Loan - %approve(?application) :- credit-score(?application, ?credit-score), ?credit-score > 700, income(?application, ?income), ?income > 50000` | `# Approve Loan - %approve(?application) ← credit-score(?application, ?credit-score), ?credit-score > 700, income(?application, ?income), ?income > 50000` |
 
 In a goal heading, emphasis is advisory ([rpl.md §17.2](../../../docs/rpl/specification/rpl.md#172-body-prose)). This is one eligible reading.
 
@@ -73,9 +72,9 @@ Notification also requires the user to have opted in.
 
 Inferred RPL:
 
-```rpl
-# Send Notification - notify(?user, ?message) :- email(?user, ?email), opted-in(?user)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `# Send Notification - notify(?user, ?message) :- email(?user, ?email), opted-in(?user)` | `# Send Notification - notify(?user, ?message) ← email(?user, ?email), opted-in(?user)` |
 
 **Not.** A heading title is not itself a predicate name unless a signature says so.
 
@@ -104,11 +103,10 @@ Ask the user for the patient's name and their symptoms. When symptoms include ch
 
 Inferred RPL:
 
-```rpl
-# Triage Patient - triage(?patient) :- name(?patient, $name), symptoms(?patient, $symptoms), severity(?patient, ?severity)
-
-# Critical severity - severity(?patient, "critical") :- symptoms(?patient, ?s), ?s ~ /chest pain/
-```
+| ASCII | Unicode |
+| --- | --- |
+| `# Triage Patient - triage(?patient) :- name(?patient, $name), symptoms(?patient, $symptoms), severity(?patient, ?severity)` | `# Triage Patient - triage(?patient) ← name(?patient, $name), symptoms(?patient, $symptoms), severity(?patient, ?severity)` |
+| `# Critical severity - severity(?patient, "critical") :- symptoms(?patient, ?s), ?s ~ /chest pain/` | `# Critical severity - severity(?patient, "critical") ← symptoms(?patient, ?s), ?s ~ /chest pain/` |
 
 `$name` and `$symptoms` are avars: the prose asks the user, so those values arrive later ([`rpl.9`](../rpl.md)). The `severity` clause has a different head, so it cannot be a fenced tail of `triage` ([rpl.md §17.3](../../../docs/rpl/specification/rpl.md#173-fenced-rpl-blocks)); it is a separate signed heading ([rpl.md §17.1](../../../docs/rpl/specification/rpl.md#171-heading-forms)).
 
@@ -123,10 +121,10 @@ An order is fulfillable when its __order id__ is valid. A fulfillable order has 
 
 Inferred RPL:
 
-```rpl
-# Order Fulfillment - fulfillable(?order-id) :- valid-order(?order-id)
-fulfillable(?order-id) -: customer-details(?order-id, ?customer-details), shipping-address(?order-id, ?shipping-address)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `# Order Fulfillment - fulfillable(?order-id) :- valid-order(?order-id)` | `# Order Fulfillment - fulfillable(?order-id) ← valid-order(?order-id)` |
+| `fulfillable(?order-id) -: customer-details(?order-id, ?customer-details), shipping-address(?order-id, ?shipping-address)` | `fulfillable(?order-id) ⊨ customer-details(?order-id, ?customer-details), shipping-address(?order-id, ?shipping-address)` |
 
 The first sentence generates `fulfillable` from `valid-order` (`:-`). The second is a checked constraint on that head (`-:`): a fulfillable order has customer details and a shipping address ([`rpl.4`](../rpl.md)). Those details are not conditions in the rule body.
 

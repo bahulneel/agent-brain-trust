@@ -20,9 +20,9 @@
 
 **Example.**
 
-```rpl
-locked-ingredient-line($ingredient, $qtyNote)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `locked-ingredient-line($ingredient, $qtyNote)` | `locked-ingredient-line($ingredient, $qtyNote)` |
 
 **Not.** A relation is not a command.
 
@@ -40,9 +40,9 @@ locked-ingredient-line($ingredient, $qtyNote)
 
 **Example.**
 
-```rpl
-outer(?r, ?y) :- ... -: (?r -: inner(?x))
-```
+| ASCII | Unicode |
+| --- | --- |
+| `outer(?r, ?y) :- ... -: (?r -: inner(?x))` | `outer(?r, ?y) ← ... ⊨ (?r ⊨ inner(?x))` |
 
 **Not.** An lvar as a predicate symbol is still ill-formed.
 
@@ -60,9 +60,9 @@ outer(?r, ?y) :- ... -: (?r -: inner(?x))
 
 **Example.**
 
-```rpl
-foo(?bar, _, _baz, _baz)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `foo(?bar, _, _baz, _baz)` | `foo(?bar, _, _baz, _baz)` |
 
 **Not.** Two `_` do not co-refer. `_baz` does not carry its value out of the literal.
 
@@ -80,9 +80,9 @@ foo(?bar, _, _baz, _baz)
 
 **Example.**
 
-```rpl
-?s ~ /chest pain/
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?s ~ /chest pain/` | `?s ~ /chest pain/` |
 
 **Not.** Bare `=` does not match structure. An aggregate is not a list, set, or map, and `<` `>` between operands stays comparison.
 
@@ -100,10 +100,10 @@ foo(?bar, _, _baz, _baz)
 
 **Example.**
 
-```rpl
-edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)
-rel1(?x), rel2(?x) -: false
-```
+| ASCII | Unicode |
+| --- | --- |
+| `edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)` | `edit-brief(?d, ?g), editing-goal(?g) ⊨ valid-editing-goal(?g)` |
+| `rel1(?x), rel2(?x) -: false` | `rel1(?x), rel2(?x) ⊨ false` |
 
 **Not.** `-:` is not the `%` namespace. [logics.md](../../docs/rpl/specification/logics.md) sometimes calls `-:` “Goals” in the fact/proof sense. That is this invariant. It is not `%`.
 
@@ -115,9 +115,9 @@ rel1(?x), rel2(?x) -: false
 
 **FOL reading.** Existence plus obligation. Canonical form:
 
-```
-true :- expr -: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `true :- expr -: true` | `true ← expr ⊨ true` |
 
 **Surface.** A bare `expr`.
 
@@ -125,9 +125,9 @@ true :- expr -: true
 
 **Example.**
 
-```rpl
-names-workflow-phase("explore")
-```
+| ASCII | Unicode |
+| --- | --- |
+| `names-workflow-phase("explore")` | `names-workflow-phase("explore")` |
 
 **Not.** Splitting existence from proof is [`existential`](existential.md), not this layer.
 
@@ -145,9 +145,9 @@ names-workflow-phase("explore")
 
 **Example.**
 
-```rpl
-editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true` | `editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} ⊨ true` |
 
 **Not.** The trace is not optional debug output.
 
@@ -167,9 +167,9 @@ editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
 
 **Example.**
 
-```rpl
-ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
-```
+| ASCII | Unicode |
+| --- | --- |
+| `ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}` | `ask(?prompt, ?answer) ← $ask(?prompt) ^ ~ {:result ?answer}` |
 
 **Not.** A tool is not a derived relation. Hide it behind a relation when you want a stable interface ([rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint)).
 
@@ -187,9 +187,9 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Example.**
 
-```rpl
-% :- %needs-discovery | %needs-edit
-```
+| ASCII | Unicode |
+| --- | --- |
+| `% :- %needs-discovery \| %needs-edit` | `% ← %needs-discovery \| %needs-edit` |
 
 **Not.** A goal is not an imperative script.
 
@@ -209,11 +209,11 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Example.**
 
-```rpl
-pairing(?id)              -- ?id must already be known
-pairing($id)              -- $id is produced by this relation
-?answer = $ask("How are you?")
-```
+| ASCII | Unicode |
+| --- | --- |
+| `pairing(?id)              -- ?id must already be known` | `pairing(?id)              -- ?id must already be known` |
+| `pairing($id)              -- $id is produced by this relation` | `pairing($id)              -- $id is produced by this relation` |
+| `?answer = $ask("How are you?")` | `?answer = $ask("How are you?")` |
 
 **Not.** `$name` is not a second sort of lvar; it is deduced (and may be async). `$_`, `$_name`, and `$_d_width` are SSA variables, not async vars (rpl.16).
 
@@ -231,9 +231,9 @@ pairing($id)              -- $id is produced by this relation
 
 **Example.**
 
-```rpl
-%needs-edit(?d) :- edit-brief(?d, ?g) ; @when(?g != "unknown")
-```
+| ASCII | Unicode |
+| --- | --- |
+| `%needs-edit(?d) :- edit-brief(?d, ?g) ; @when(?g != "unknown")` | `%needs-edit(?d) ← edit-brief(?d, ?g) ; @when(?g != "unknown")` |
 
 **Not.** Nested `HEAD :- (HEAD :- BODY)` is a permitted idiom, not the execution model ([rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication)).
 
@@ -251,9 +251,9 @@ pairing($id)              -- $id is produced by this relation
 
 **Example.**
 
-```rpl
-ancestor(?x, ?y) :- parent(?x, ?y)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `ancestor(?x, ?y) :- parent(?x, ?y)` | `ancestor(?x, ?y) ← parent(?x, ?y)` |
 
 **Not.** Top-down or bottom-up evaluation is not required at runtime.
 
@@ -271,9 +271,9 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Example.**
 
-```rpl
-|locked-ingredient-line(?i, ?q)|
-```
+| ASCII | Unicode |
+| --- | --- |
+| `\|locked-ingredient-line(?i, ?q)\|` | `\|locked-ingredient-line(?i, ?q)\|` |
 
 **Not.** `<=` as implication. Implication is `:-` and constraints are `-:`. Infix `&` is not rest and not `#&`. `++` is not `union`. `x` is not multiplication (`*`).
 
@@ -291,10 +291,10 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Example.** A `^^` binding map serialises keys as lvars; several bindings yield one NDJSON line each.
 
-```rpl
-user('foo')
-% :- user(?u) ^^ ?b, $json(?b)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `% :- user(?u) ^^ ?b, $json(?b)` | `% ← user(?u) ^^ ?b, $json(?b)` |
 
 ```ndjson
 {"?u":"foo"}
@@ -302,10 +302,10 @@ user('foo')
 
 A `^` metadata projection uses a `:bindings` array (one object per instance):
 
-```rpl
-user('foo')
-% :- user(?u) ^ ?m, $json(?m)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `% :- user(?u) ^ ?m, $json(?m)` | `% ← user(?u) ^ ?m, $json(?m)` |
 
 ```ndjson
 {":bindings":[{"?u":"foo"}]}
@@ -327,9 +327,9 @@ user('foo')
 
 **Example.**
 
-```rpl
-lookup($ref, ?item) :- $fetch($ref) ^:result ?item, ^:pred #"lookup($ref,?item)"
-```
+| ASCII | Unicode |
+| --- | --- |
+| `lookup($ref, ?item) :- $fetch($ref) ^:result ?item, ^:pred #"lookup($ref,?item)"` | `lookup($ref, ?item) ← $fetch($ref) ^:result ?item, ^:pred #"lookup($ref,?item)"` |
 
 **Not.** `:can` is not populated by the program; the agent infers capability from usage.
 
@@ -337,9 +337,9 @@ The agent infers contents such as `:result`, `:can`, and `:config` from usage, r
 
 A config is a name and a value from that metadata. This is a source of order, not a sequence of steps:
 
-```rpl
-config(?name, ?value) :- true ^:config ?c, ?c ~ [?name, ?value]
-```
+| ASCII | Unicode |
+| --- | --- |
+| `config(?name, ?value) :- true ^:config ?c, ?c ~ [?name, ?value]` | `config(?name, ?value) ← true ^:config ?c, ?c ~ [?name, ?value]` |
 
 When the agent cannot infer what an inferred value would even be — for example, when usage does not determine an entry of `:config` — it asks the user for one. The answer is that value. Asking is how that inference is performed, not a licence to invent a value.
 
@@ -357,9 +357,9 @@ When the agent cannot infer what an inferred value would even be — for example
 
 **Example.**
 
-```rpl
-measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1
-```
+| ASCII | Unicode |
+| --- | --- |
+| `measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1` | `measured(?box, ?next) ← ?box = ⟪width, height⟫, $_Δwidth :% (Δwidth = 1) %: false, ?next = ?box ⊕ $_Δwidth ⊨ ?next ~ ⟪?w, _⟫, ?w = 1` |
 
 **Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
 
@@ -377,9 +377,9 @@ measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: f
 
 **Example.**
 
-```rpl
-hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)` | `hold(?title, ?shelf, ?_call) ← (shelve(?title, ?shelf, ?_call) ← locate(?title, ?shelf), ?_call ^:given ⟪?title, ?shelf⟫)` |
 
 **Not.** `nil` is not an unknown. `?_` does not propagate into a derived or outer head. `:scope` is not the hygiene key for an unknown. Conflicting `:given` values do not union.
 
@@ -397,9 +397,9 @@ hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title
 
 **Example.**
 
-```rpl
-widened(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 3) %: false, ?next = ?box ++ $_d_width
-```
+| ASCII | Unicode |
+| --- | --- |
+| `widened(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 3) %: false, ?next = ?box ++ $_d_width` | `widened(?box, ?next) ← ?box = ⟪width, height⟫, $_Δwidth :% (Δwidth = 3) %: false, ?next = ?box ⊕ $_Δwidth` |
 
 **Not.** `$_d_width` is not an async var, a wildcard, or an unknown. A second binding of the same SSA variable in the same scope is ill-formed.
 
@@ -417,10 +417,8 @@ widened(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 3) %: fa
 
 **Example.**
 
-```rpl
-counted(?n, ?next) :-
-  ?n = 3,
-  ?next = ?n + 1.
-```
+| ASCII | Unicode |
+| --- | --- |
+| <code>counted(?n, ?next) :-<br>  ?n = 3,<br>  ?next = ?n + 1.</code> | <code>counted(?n, ?next) ←<br>  ?n = 3,<br>  ?next = ?n + 1.</code> |
 
 **Not.** A single-line statement does not end with `.`.

@@ -36,17 +36,17 @@
 
 **Example.**
 
-```rpl
-parent("ann", "bob")
-% :- parent("ann", ?c)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `parent("ann", "bob")` | `parent("ann", "bob")` |
+| `% :- parent("ann", ?c)` | `% ← parent("ann", ?c)` |
 
 When the goal tail calls `$json`, the NDJSON is the reply ([rpl.md §15.9](../../../docs/rpl/specification/rpl.md#159-rpl-shell-mode-user-message-convention) tool output; [rpl.md §14.2.1](../../../docs/rpl/specification/rpl.md#1421-user-contract-examples-closed-pure-rpl-programs) B):
 
-```rpl
-user('foo')
-% :- user(?u) ^^ ?b, $json(?b)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `% :- user(?u) ^^ ?b, $json(?b)` | `% ← user(?u) ^^ ?b, $json(?b)` |
 
 ```ndjson
 {"?u":"foo"}

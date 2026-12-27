@@ -72,11 +72,9 @@ If a line ends still needing its right-hand side — after an arrow, a conjuncti
 
 `.` is already used inside lists, sets, and maps, where it separates a head from a tail, and in decimals. The closing `.` of a multi-line statement is told apart by position. A cons `.` stands inside `[` `]`, `#{` `}`, or `{` `}`. A decimal `.` stands between the digits of a number. The closing `.` stands after the statement is complete, outside those brackets, and it is not followed by a digit.
 
-```rpl
-counted(?n, ?next) :-
-  ?n = 3,
-  ?next = ?n + 1.
-```
+| ASCII | Unicode |
+| --- | --- |
+| <code>counted(?n, ?next) :-<br>  ?n = 3,<br>  ?next = ?n + 1.</code> | <code>counted(?n, ?next) ←<br>  ?n = 3,<br>  ?next = ?n + 1.</code> |
 
 A single-line statement does not end with `.`.
 
@@ -152,7 +150,7 @@ A new arrow, glyph, identifier form, or other writing rule belongs in Part 1 onc
 
 The notation is written in Unicode. The Unicode/ASCII compatibility conventions in this section narrow the notation so that an ASCII transliteration of any form is always possible. A form that breaks a compatibility convention in Part 3 still parses under Part 1. Breaking a compatibility convention only means an ASCII transliteration of that form may not be possible.
 
-Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. The defining section's notation card sets that form's Unicode and ASCII forms. A notation card is a Markdown table with exactly the columns Form, Unicode, and ASCII, and one row per form. A card normally follows immediately after the block that first mentions its form. A block is a Markdown block: a paragraph, code block, list, table, or similar. When several forms are introduced concurrently, one card with a row per form is placed after the last concurrent block that introduces something new. A reference table may collect them: [glyphs.md](../glyphs.md).
+Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. The defining section's notation card sets that form's Unicode and ASCII forms. A notation card is a Markdown table with exactly the columns Form, Unicode, and ASCII, and one row per form. A card normally follows immediately after the block that first mentions its form. A block is a Markdown block: a paragraph, code block, list, table, or similar. When several forms are introduced concurrently, one card with a row per form is placed after the last concurrent block that introduces something new. Examples are shown as a two-column table, ASCII on the left and Unicode on the right, with one row per statement. The Unicode cell is the transliteration of the ASCII cell. A reference table may collect them: [glyphs.md](../glyphs.md).
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |

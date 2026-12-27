@@ -20,14 +20,14 @@
 
 **Example.**
 
-```rpl
-theme(:dark) ~: :preferences
-deadline(:friday) ~: :project
-:preferences :~ theme(?t)
-:goals :~ milestone(?m)
-(true ~: $r)
-?r :~ theme(?t)
-:project :~ deadline(:friday)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `theme(:dark) ~: :preferences` | `theme(:dark) □ :preferences` |
+| `deadline(:friday) ~: :project` | `deadline(:friday) □ :project` |
+| `:preferences :~ theme(?t)` | `:preferences ◇ theme(?t)` |
+| `:goals :~ milestone(?m)` | `:goals ◇ milestone(?m)` |
+| `(true ~: $r)` | `(true □ $r)` |
+| `?r :~ theme(?t)` | `?r ◇ theme(?t)` |
+| `:project :~ deadline(:friday)` | `:project ◇ deadline(:friday)` |
 
 **Not.** Flat identification of a user goal with a safety requirement. Modes keep those contexts apart. A proposition projected into a place is not thereby live in base reality.

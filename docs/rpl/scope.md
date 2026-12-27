@@ -20,10 +20,10 @@ Where `?x` goes in, `$x` comes out.
 
 This is most visible in relation signatures:
 
-```rpl
-editing-goal(?g)  -- ?g must already be known; this matches a known goal
-editing-goal($g)  -- $g will be deduced; this relation produces a goal
-```
+| ASCII | Unicode |
+| --- | --- |
+| `editing-goal(?g)  -- ?g must already be known; this matches a known goal` | `editing-goal(?g)  -- ?g must already be known; this matches a known goal` |
+| `editing-goal($g)  -- $g will be deduced; this relation produces a goal` | `editing-goal($g)  -- $g will be deduced; this relation produces a goal` |
 
 The `$` sigil marks the produced positions — the values that come out of
 evaluation rather than going in. This is also why tool calls use `$`: a tool is

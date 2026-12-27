@@ -77,15 +77,13 @@ You may take `rpl` without `source.rpl` if you only care about the logic, not Ma
 
 Needs `fol` + `rpl` (the `%` query).
 
-```rpl
-parent("ann", "bob")
-parent("bob", "cam")
-
-ancestor(?x, ?y) :- parent(?x, ?y)
-ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
-
-% :- ancestor("ann", ?desc)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `parent("ann", "bob")` | `parent("ann", "bob")` |
+| `parent("bob", "cam")` | `parent("bob", "cam")` |
+| `ancestor(?x, ?y) :- parent(?x, ?y)` | `ancestor(?x, ?y) ← parent(?x, ?y)` |
+| `ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)` | `ancestor(?x, ?z) ← parent(?x, ?y), ancestor(?y, ?z)` |
+| `% :- ancestor("ann", ?desc)` | `% ← ancestor("ann", ?desc)` |
 
 **FOL reading** (`fol`): ∀-clauses for `ancestor`, two ground facts, query ∃d ancestor(ann, d). Witnesses `bob` and `cam`.
 

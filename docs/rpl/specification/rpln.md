@@ -46,25 +46,16 @@ always all the traces whose warrants are mutually compatible.
 
 Because memory is text at rest, where a trace is written matters. A
 trace written in a chat is local to that chat. It can be duplicated, or
-written directly to a file, so that it applies there too. A trace
-carries provenance metadata, including `:file` and `:user`
-([rpl.md §11](rpl.md#11-metadata), [rpl.md §12.3](rpl.md#123-trace-format)).
+written directly to a file, so that it applies there too.
 
-A chat, and a file, is a sequence of statements. Prose in that sequence
-is ignored as RPL. To say something in RPL in that chat or file, a
-statement is appended to the end. That chat or file's memory at rest is
-its statements in order, and writing there is appending. A statement is
-as [rpl.md §10](rpl.md#10-rules-and-implication): a multi-line
-statement ends with `.`, and a single-line statement does not. A trace
-entry is a statement, and ordering in the log is significant
-([rpl.md §12.3](rpl.md#123-trace-format)). In RPL shell mode, a chat
-message that ends with a goal treats the preceding lines as context
-([rpl.md §15.9](rpl.md#159-rpl-shell-mode-user-message-convention)).
-
-A Markdown document is parsed as a whole
-([rpl.md §17](rpl.md#17-source-format)). Heading scope, a signature on
-a heading, body prose, a fenced `rpl` block, and materialised prose
-are that reading. The sequence of statements does not replace it.
+A chat, and a file, is a sequence of statements. Prose is ignored as
+RPL. To say something new in RPL there, a statement is appended to the
+end. That is ordinary append-only log semantics. A log is a store of
+only traces, and to log is to write a trace
+([rpl.md §12.3](rpl.md#123-trace-format),
+[rpl.md §12.6](rpl.md#126-deltas-and-the-trace)). A Markdown document
+is still parsed as a whole
+([rpl.md §17](rpl.md#17-source-format)).
 
 A warrant is not a world. A warrant is the constraint on which worlds a
 trace applies in. A trace applies in a world when that world logically

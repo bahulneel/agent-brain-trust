@@ -2,7 +2,7 @@
 
 This document holds the rules of the notation used to write logic down. Those rules sit above RPL and above the logics. They do not say what RPL means, and they do not say what any one logic means.
 
-The document has three parts. **Part 1** is the notation itself: the syntax in use. **Part 2** is the rules any new arrow or other notation must follow. **Part 3** is Unicode/ASCII compatibility. The notation is written in Unicode. The Unicode/ASCII compatibility conventions in Part 3 keep an ASCII transliteration of a form possible. A form that breaks a compatibility convention in Part 3 still parses under Part 1; breaking a compatibility convention only means an ASCII transliteration of that form may not be possible. A reader looking up how a current form is written should use Part 1. A reader adding a form should use Part 2. A reader looking up a Unicode form and its ASCII transliteration should use Part 3.
+The document has three parts. **Part 1** is the notation itself: the syntax in use. **Part 2** is the rules any new arrow or other notation must follow. **Part 3** is Unicode/ASCII compatibility. The notation is written in Unicode. The Unicode/ASCII compatibility conventions in Part 3 narrow the notation so that an ASCII transliteration of any form is always possible. A form that breaks a compatibility convention in Part 3 still parses under Part 1; breaking a compatibility convention only means an ASCII transliteration of that form may not be possible. A reader looking up how a current form is written should use Part 1. A reader adding a form should use Part 2. A reader looking up a Unicode form and its ASCII transliteration should use Part 3.
 
 RPL, LRPL, and the additional logics refer here for the writing rules. Their own documents keep the meanings of the forms.
 
@@ -22,6 +22,8 @@ A predicate symbol is a label. An atom is that predicate symbol applied to terms
 
 Keywords are written with a leading colon, for example `:tel`.
 
+In Markdown source, an emphasised span marks a variable site and is normalised to kebab-case: `__first name__` becomes `?first-name`.
+
 ### 1.2 Primes
 
 An identifier written `x'`, `x''` in mathematics is spelled `x_p`, `x_pp`, and so on, one `p` per prime. The optional prime suffix is `_` followed by one or more `p`:
@@ -39,7 +41,7 @@ The only underscore allowed in an identifier is that prime suffix, except for th
 
 ### 1.3 The delta prefix
 
-ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the prefix is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
+ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_` is the ASCII form of `Δ` under the compatibility convention in Part 3. `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the prefix is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
 
 ```
 DELTA-IDENTIFIER = 'd' '_' IDENTIFIER
@@ -158,17 +160,11 @@ A new arrow, glyph, identifier form, or other writing rule belongs in Part 1 onc
 
 ## Part 3. Unicode/ASCII compatibility
 
-The notation is written in Unicode. The Unicode/ASCII compatibility conventions in this section keep an ASCII transliteration of a form possible. A form that breaks a compatibility convention in Part 3 still parses under Part 1. Breaking a compatibility convention only means an ASCII transliteration of that form may not be possible.
+The notation is written in Unicode. The Unicode/ASCII compatibility conventions in this section narrow the notation so that an ASCII transliteration of any form is always possible. A form that breaks a compatibility convention in Part 3 still parses under Part 1. Breaking a compatibility convention only means an ASCII transliteration of that form may not be possible.
 
-Identifiers are conventionally lowercase ASCII kebab-case: a lowercase ASCII letter, then lowercase ASCII letters, digits, and hyphens.
+Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. A presentation glyph transliterates to the ASCII connective it stands for. The table is [glyphs.md](../glyphs.md).
 
-In Markdown source, an emphasised span marks a variable site and is normalised to kebab-case: `__first name__` becomes `?first-name`.
-
-Each glyph used corresponds to one ASCII spelling. The delta prefix may be written `Δ`. `Δ` corresponds to `d_`. `Δwidth` is the same form as `d_width`. The glyph form is `Δ` followed by the identifier, with no underscore.
-
-Presentation glyphs for the logic-pair connectives are listed in [glyphs.md](../glyphs.md). A logic pair takes a glyph only when a close standard operator exists.
-
-These forms have no glyph and are written in their ASCII spelling: the pattern operator `~`, the comparisons `<=` and `>=`, and primes. Primes are spelled `_p`, because `'` already delimits strings.
+Identifiers are lowercase ASCII kebab-case: a lowercase ASCII letter, then lowercase ASCII letters, digits, and hyphens.
 
 ---
 

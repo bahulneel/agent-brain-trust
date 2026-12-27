@@ -87,7 +87,7 @@ SSA-VAR    = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 5. **`$_`** immediately followed by a `NAME` is a **named SSA variable** (`$_theme`).
 6. **`$_`** not followed by a `NAME` or a `DELTA-NAME` is an **anonymous SSA variable**.
 7. **`$`** immediately followed by a `NAME` is an async var (`$width`), or a tool when `(` follows.
-8. **`d`** `_` `NAME` is one **`DELTA-NAME`** (`d_width`, `d_p`, `d_x_p`). Longest match takes that token, never `d` followed by the named wildcard `_width`. The reading of **`d_p`** is [notation.md §1.3](notation.md#13-the-delta-prefix).
+8. **`d`** `_` `NAME` is one **`DELTA-NAME`** (`d_width`, `d_p`, `d_x_p`). Longest match takes that token, never `d` followed by the named wildcard `_width`. The reading of **`d_p`** is [§5.8](#58-deltas).
 9. **`_`** immediately followed by a `NAME` is a **named wildcard** (`_call`).
 10. **`_`** alone is the **anonymous wildcard**.
 
@@ -97,7 +97,7 @@ is a wildcard. The reading of **`?x_p`**, **`?_p`**, and **`_p`** is [notation.m
 
 **Primes.** The spelling of a prime, and the reading of `?x` beside `?x_p`, are [notation.md §1.2](notation.md#12-primes).
 
-**Delta prefix and primes.** The reading of `d_p`, and the rule that `d_` always means delta, are [notation.md §1.3](notation.md#13-the-delta-prefix).
+**Delta prefix and primes.** The reading of `d_p`, and the rule that `d_` always means delta, are [§5.8](#58-deltas).
 
 **Anonymous wildcard `_`** — matches any value. Each occurrence is independent.
 Two **`_`** in the same literal do not co-refer, and **`_`** binds nothing.
@@ -655,7 +655,7 @@ stay **`label(?…)`** (§3, §9).
 ### 5.8 Deltas
 
 A **delta** is an **impulse**, not a trace. The prefix **`d_`** (glyph **`Δ`**)
-marks one ([notation.md §1.3](notation.md#13-the-delta-prefix)). A bare impulse **`F %: false`** expands by implicit **`true`**
+marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
 ([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% F %: false`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
@@ -684,7 +684,13 @@ operand is **not** an aggregate, the result is the update itself.
 **`?n ++ $_d_count`**, with **`$_d_count`** bound to **`(d_count = 4)`**, yields
 **`4`**. There are no slots, and there is no invariant left for later.
 
-**Prefix.** The spelling of the delta prefix is [notation.md §1.3](notation.md#13-the-delta-prefix).
+**Prefix.** ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_` is the ASCII form of `Δ` under [notation.md](notation.md#13-prefix)'s prefix convention. `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the prefix is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
+
+```
+DELTA-IDENTIFIER = 'd' '_' IDENTIFIER
+```
+
+`d_p` could be read as the delta of `p` or as `d` prime. `d_` always means delta: delta is the likelier meaning, and `DELTA-IDENTIFIER` comes first and wins. Reading left to right, the `d_` prefix is matched first and settles the token as a `DELTA-IDENTIFIER`, so the trailing `p` is never considered as a prime. `d_p` is the delta of `p`, never `d` prime, and `$_d_p` is the SSA variable named for the delta of `p`. The identifier `d` on its own therefore cannot be primed as a bare identifier or after `$_`. `?d_p` is still an ordinary variable, because an lvar never contains a `DELTA-IDENTIFIER`. `d_x_p` is the delta of `x_p`. `done`, `draft`, and similar tokens are ordinary identifiers everywhere.
 
 **Delta position** is a literal **`DELTA-NAME`** **`=`** operand, the convenience
 right operand of **`++`** written as **`DELTA-NAME`** or
@@ -2329,7 +2335,7 @@ SSA-VAR         = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 -- DELTA-NAME is recognised by longest match before WILDCARD: 'd_width' is one
 -- DELTA-NAME, never 'd' followed by the named wildcard '_width'.
 -- '?x_p' is one LVAR, never '?x' followed by the named wildcard '_p' (notation.md §1.2).
--- DELTA-NAME comes first and wins over NAME: 'd_p' is the delta of 'p' (notation.md §1.3).
+-- DELTA-NAME comes first and wins over NAME: 'd_p' is the delta of 'p' (§5.8).
 -- '?_p' is the unknown named 'p'. '_p' is the wildcard named 'p'.
 -- '_' NAME is a named wildcard. '_' alone is the anonymous wildcard (LVAR).
 PATTERN         = MAP | LIST | SET | AGGREGATE | STRING | REGEX
@@ -2349,7 +2355,7 @@ AGG-SLOT        = ELEMENT
 
 DELTA-NAME      = 'd' '_' NAME
 -- One token, no whitespace. Glyph Δ NAME is the same prefix, with no underscore (notation.md Part 3).
--- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p', never 'd' prime (notation.md §1.3).
+-- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p', never 'd' prime (§5.8).
 -- 'd_x_p' is the delta of 'x_p'. 'done' and 'draft' are ordinary names.
 -- DELTA-NAME may appear as a convenience right operand of ++, as
 -- DELTA-NAME '=' OPERAND, as a slot of an aggregate in that convenience

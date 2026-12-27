@@ -12,7 +12,7 @@ RPL, LRPL, and the additional logics refer here for the writing rules. Their own
 
 ### 1.1 Identifiers
 
-An identifier stem is a default identifier of [Unicode UAX #31](https://www.unicode.org/reports/tr31/), Unicode Identifiers and Syntax: `XID_Start` followed by zero or more `XID_Continue`. The profile used here adds hyphen-minus `-` to the continue set. `_` is in `XID_Continue`. It is not allowed in an identifier stem. The only underscore allowed in an identifier is the prime suffix in §1.2, except for the delta prefix in §1.3.
+An identifier stem is a default identifier of [Unicode UAX #31](https://www.unicode.org/reports/tr31/), Unicode Identifiers and Syntax: `XID_Start` followed by zero or more `XID_Continue`. The profile used here adds hyphen-minus `-` to the continue set. `_` is in `XID_Continue`. It is not allowed in an identifier stem. The only underscore allowed in an identifier is the prime suffix in §1.2, except for a prefix in §1.3.
 
 ```
 IDENTIFIER-STEM = XID_Start ( ( XID_Continue - '_' ) | '-' )*
@@ -37,19 +37,11 @@ The suffix is an identifier convention only. `?x` and `?x_p` are two different v
 
 `?x_p` is one lvar. It is never `?x` followed by the named wildcard `_p`. `?_p` stays the unknown named `p`, and `_p` stays the wildcard named `p`. A form such as `?__` is ill-formed: `_` is not an `IDENTIFIER`, and a prime suffix is `_` followed by one or more `p`.
 
-The only underscore allowed in an identifier is that prime suffix, except for the delta prefix in §1.3.
+The only underscore allowed in an identifier is that prime suffix, except for a prefix in §1.3.
 
-### 1.3 The delta prefix
+### 1.3 Prefix
 
-ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_` is the ASCII form of `Δ` under the compatibility convention in Part 3. `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the prefix is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
-
-```
-DELTA-IDENTIFIER = 'd' '_' IDENTIFIER
-```
-
-`d_p` could be read as the delta of `p` or as `d` prime. `d_` always means delta: delta is the likelier meaning, and `DELTA-IDENTIFIER` comes first and wins. Reading left to right, the `d_` prefix is matched first and settles the token as a `DELTA-IDENTIFIER`, so the trailing `p` is never considered as a prime. `d_p` is the delta of `p`, never `d` prime, and `$_d_p` is the SSA variable named for the delta of `p`. The identifier `d` on its own therefore cannot be primed as a bare identifier or after `$_`. `?d_p` is still an ordinary variable, because an lvar never contains a `DELTA-IDENTIFIER`. `d_x_p` is the delta of `x_p`. `done`, `draft`, and similar tokens are ordinary identifiers everywhere.
-
-What a delta means, and how `++` applies one, is [rpl.md §5.8](rpl.md#58-deltas).
+An identifier may carry a prefix written as one lowercase ASCII letter followed by `_`. The ASCII prefix form is `[a-z]_`. The prefix is matched before a prime suffix. Underscore is allowed only in a prime suffix or such a prefix.
 
 ### 1.4 Paired arrows in use
 
@@ -100,7 +92,7 @@ The rest of Markdown scope is [rpl.md §17.5](rpl.md#175-scope-and---).
 
 Assuming `true` when either side of a paired connective is omitted is a feature of the arrows. It only matters when reasoning in a logic, and exists so that what would otherwise be a gap has a definite meaning, avoiding three interpretations for every sentence.
 
-`:- expr -:` is a conceptual reading of `expr -: true`. `:% A` reads as `true :% A`. A bare impulse `F %: false` expands to `true :% F %: false`: the omitted side is immediately `true`, and the false side makes the impulse non-persistent. Forming a delta binds that omitted side to a lexically scoped SSA variable and takes the delta fact as `F`: `$_d_width :% F %: false` expands to `true :% $_d_width :% F %: false`. `F` may be `(d_width = 3)`.
+`:- expr -:` is a conceptual reading of `expr -: true`. `:% A` reads as `true :% A`. A bare impulse `F %: false` expands to `true :% F %: false`: the omitted side is immediately `true`, and the false side makes the impulse non-persistent.
 
 This reading is placed here as a writing rule of the current arrows. Whether it is instead a rule that any new paired arrow must follow is left open.
 

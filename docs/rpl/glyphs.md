@@ -1,8 +1,8 @@
 # RPL glyph mapping
 
-Presentation glyphs for the logic-pair connectives. They are typographic only. ASCII remains the canonical spelling in source and in these docs, unless a later document says otherwise ([notation.md Part 3](specification/notation.md#part-3-unicode)).
+Presentation glyphs for the logic-pair connectives. They are typographic only. ASCII remains the canonical spelling in source and in these docs, unless a later document says otherwise ([notation.md Part 3](specification/notation.md#part-3-unicodeascii-compatibility)).
 
-Term-language spellings in [rpl.md §4.1](specification/rpl.md#41-aggregates), [§5.3](specification/rpl.md#53-set-operators), [§5.8](specification/rpl.md#58-deltas), and [§5.9](specification/rpl.md#59-infix-combinator) have ASCII parallels in [Term-language parallels](#term-language-parallels). Those forms are not logic-pair connectives. They do not change the rule that a logic pair takes a glyph only when a close standard operator exists ([notation.md Part 3](specification/notation.md#part-3-unicode)).
+Term-language spellings in [rpl.md §4.1](specification/rpl.md#41-aggregates), [§5.3](specification/rpl.md#53-set-operators), [§5.8](specification/rpl.md#58-deltas), and [§5.9](specification/rpl.md#59-infix-combinator) have ASCII parallels in [Term-language parallels](#term-language-parallels). Those forms are not logic-pair connectives. They do not change the rule that a logic pair takes a glyph only when a close standard operator exists ([notation.md Part 3](specification/notation.md#part-3-unicodeascii-compatibility)).
 
 **Sources.** Operator meanings are taken from the documents under `docs/rpl/`. Bahul's glyph rule, from the 10–11 Nov 2026 (Europe/London) conversation: only the logic pairs get glyphs, and each uses the nearest equivalent standard logic operator; the pattern operator `~` and the comparisons `<=` / `>=` stay as they are.
 
@@ -51,6 +51,6 @@ Bahul may override any of these.
 - `~`, `<=`, and `>=` stay ASCII, as instructed.
 - `¬` is not a presentation glyph for an ASCII connective. It is source-level sugar for `A -: false` (`doc`: `docs/rpl/specification/rpl.md` §12.4). The ASCII form remains `A -: false`.
 - `<` … `>` is ⟪ … ⟫ (U+27EA, U+27EB); `d_` is Δ (U+0394); `++` is ⊕ (U+2295); `&` as the infix combinator is · (U+00B7); `x` as cross product is × (U+00D7). Details and the non-clashes with comparison, rest, `#&`, and `union` are in the term-language table.
-- Primes are a naming convention, spelled `_p`, and have no glyph ([notation.md §1.2](specification/notation.md#12-primes); [notation.md Part 3](specification/notation.md#part-3-unicode)).
+- Primes are a naming convention, spelled `_p`, and have no glyph ([notation.md §1.2](specification/notation.md#12-primes); [notation.md Part 3](specification/notation.md#part-3-unicodeascii-compatibility)).
 
 Reasons for each choice are in the table. Alternatives considered and not taken: ⇐ (U+21D0) for `:-`; → or ⊢ (U+22A2) for `-:`; typographic variants such as ◻ (U+25FB) or ◊ (U+25CA) for the modal pair.

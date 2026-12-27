@@ -316,7 +316,7 @@ These logics can be used separately or combined—yielding a "physics of informa
 
 - **Filtered Impulse**:  
   `(A ~: B) %: false`  
-  *Analogy*: Impulse to project a theme into **`:preferences`**.
+  *Analogy*: Impulse to read a theme from **`:preferences`** — triggers only if the stored theme matches.
 
 - **Modal Log**:  
   `true :% (A ~: B)`  

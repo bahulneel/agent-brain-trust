@@ -10,7 +10,7 @@
 
 ### rpl.1 — Relations name facts, not actions
 
-**Law.** Relation labels are declarative. Names, including kebab-case and an optional prime suffix, are written as in [notation.md §1.1](../../docs/rpl/specification/notation.md#11-identifiers) and [§1.2](../../docs/rpl/specification/notation.md#12-primes).
+**Law.** Relation labels are declarative. Names and an optional prime suffix are written as in [notation.md §1.1](../../docs/rpl/specification/notation.md#11-identifiers) and [§1.2](../../docs/rpl/specification/notation.md#12-primes). The lowercase ASCII kebab-case convention is [notation.md Part 3](../../docs/rpl/specification/notation.md#part-3-unicodeascii-compatibility).
 
 **FOL reading.** The predicates of `fol`, with an authoring restriction.
 
@@ -317,7 +317,7 @@ A `^` metadata projection uses a `:bindings` array (one object per instance):
 
 ### rpl.13 — Metadata is the agent’s meta space
 
-**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: a separate trace never adds an alternative to an earlier memo, and it adds a constraint ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). `:warrant` is an exception: a repeated `:warrant` on one entry does not accumulate ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment ([notation.md §1.6](../../docs/rpl/specification/notation.md#16-metadata-attach)). Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a trace ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: a separate trace never adds an alternative to an earlier memo, and it adds a constraint ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). `:warrant` is an exception: a repeated `:warrant` on one entry does not accumulate ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment ([notation.md §1.6](../../docs/rpl/specification/notation.md#16-metadata-access)). Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a trace ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 

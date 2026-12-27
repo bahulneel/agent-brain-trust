@@ -19,7 +19,7 @@ reasoning state is easier to inspect, question, and improve.
 | [bootstrapping.md](bootstrapping.md) | Incomplete agent-habit sketch — not a language source; see the status note there |
 | [agent-mck.md](agent-mck.md) | RPL as metacognitive kernel: intent tracking, context stack, invariants |
 | [bots/rpl-bot.md](bots/rpl-bot.md) | Starting brief for the RPL test bot: closure, kernel probes, gaps |
-| [notation.md](specification/notation.md) | How logic is written down, and the rules for extending that notation (file name provisional) |
+| [notation.md](specification/notation.md) | How logic is written down, and the rules for extending that notation |
 | [rpl spec](specification/rpl.md) | Normative base spec: syntax, semantics, runtime, grammar |
 | [lrpl spec](specification/lrpl.md) | Normative LRPL delta (lazy expressions, memos, stdlib) |
 | [logics.md](specification/logics.md) | Additional logics: existential, modal, interpretive (`:@`, `@:`) |
@@ -283,7 +283,7 @@ RPL is a protocol language, not a programming language:
 
 ## Further reading
 
-- [notation.md](specification/notation.md) — How logic is written down, and the rules for extending that notation. The file name is provisional.
+- [notation.md](specification/notation.md) — How logic is written down, and the rules for extending that notation.
 - [rpl spec](specification/rpl.md) — Base specification: syntax, semantics, execution model, grammar.
 - [lrpl spec](specification/lrpl.md) — LRPL delta: lazy evaluation, memos, satisfactory quiescence, stdlib.
 - [logics.md](specification/logics.md) — Additional logic frameworks: existential, modal, and interpretive operators.

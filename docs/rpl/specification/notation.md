@@ -78,9 +78,9 @@ ASCII remains the canonical spelling in source and in these docs, unless a later
 
 ### 1.6 Metadata attach
 
-Programs attach metadata with `^` and `^^`. `^^` is recognised before `^`. Spaced `^` or `^^` is metadata attachment. A glued `^` with no whitespace, `rel^label` or `column^label`, is a meta tag, not that attachment.
+Metadata exists in the notation. `^` and `^^` are how it is accessed. `^^` is recognised before `^`. Spaced `^` or `^^` is metadata. A glued `^` with no whitespace, `rel^label` or `column^label`, is a meta tag, not that access.
 
-The forms of attachment, and what a metadata map means, are [rpl.md §11](rpl.md#11-metadata).
+The exact interpretation of metadata is up to the language using the notation. RPL's interpretation is [rpl.md §11](rpl.md#11-metadata).
 
 ### 1.7 Multi-line statements
 

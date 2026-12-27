@@ -951,7 +951,7 @@ editing-goal(?g)             -- correct
 collect-name(?first, ?last)  -- incorrect: imperative
 ```
 
-Names, primes, and keywords are written as in [notation.md §1.1](notation.md#11-names) and [§1.2](notation.md#12-primes).
+Names, primes, and keywords are written as in [notation.md §1.1](notation.md#11-identifiers) and [§1.2](notation.md#12-primes).
 
 **Namespaces** — names may be scoped with `#` (full convention in §17.7).
 
@@ -1994,7 +1994,7 @@ __word__
 __multi word__
 ```
 
-each span marks a variable, normalized to kebab-case as in [notation.md §1.1](notation.md#11-names) (`__first name__` →
+each span marks a variable, normalized to kebab-case as in [notation.md §1.1](notation.md#11-identifiers) (`__first name__` →
 `?first-name`). The agent uses full context to decide how to unify or collect.
 `rpl.check` may reject uninterpretable sections.
 
@@ -2044,7 +2044,7 @@ scope; a **`--`** immediately before it would be redundant ([notation.md §1.8](
 
 ### 17.6 Naming Conventions
 
-As in §9: declarative relation names. The writing of names, primes, keywords, and the anonymous `_` is [notation.md §1.1](notation.md#11-names) and [§1.2](notation.md#12-primes). `?` marks a variable.
+As in §9: declarative relation names. The writing of names, primes, keywords, and the anonymous `_` is [notation.md §1.1](notation.md#11-identifiers) and [§1.2](notation.md#12-primes). `?` marks a variable.
 
 ### 17.7 Namespaces
 

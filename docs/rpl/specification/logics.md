@@ -187,7 +187,7 @@ Four concepts organise this logic:
 
 | Concept | Role |
 |---|---|
-| **Language** | A named reading agent, identified by a label written under the name rules of [notation.md §1.1](notation.md#11-names) — e.g. `sql`, `foaf`, `markdown` |
+| **Language** | A named reading agent, identified by a label written under the name rules of [notation.md §1.1](notation.md#11-identifiers) — e.g. `sql`, `foaf`, `markdown` |
 | **Specification** | Any value the agent can interpret as a language definition |
 | **Statement** | A surface expression to be read under a Language |
 | **Interpretation** | The RPL program that results — always RPL, regardless of source Language |
@@ -291,7 +291,7 @@ combine, `:pred` signposts schema without treating an ungrounded atom as fact:
 
 Here `:pred` records that `rel(?a,?b)` is the intended predicate shape; `~:`
 fixes modal context; **`^:lang :sketch-dsl`** names the same language as the
-**sketch-dsl** label in §4.1 (keyword **`:sketch-dsl`** in metadata, language name written under [notation.md §1.1](notation.md#11-names) in interpretive rules).
+**sketch-dsl** label in §4.1 (keyword **`:sketch-dsl`** in metadata, language name written under [notation.md §1.1](notation.md#11-identifiers) in interpretive rules).
 
 ---
 

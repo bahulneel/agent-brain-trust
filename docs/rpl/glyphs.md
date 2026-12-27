@@ -1,6 +1,6 @@
 # RPL glyph mapping
 
-This file is a reference table. The document that defines a form sets its Unicode glyph and its ASCII form.
+This file is a reference table. The section that defines a form sets its Unicode glyph and its ASCII form.
 
 ## Logic-pair connectives
 
@@ -8,12 +8,12 @@ This file is a reference table. The document that defines a form sets its Unicod
 | --- | --- | --- |
 | ← (U+2190 LEFTWARDS ARROW) | `:-` | [rpl.md §10](specification/rpl.md#10-rules-and-implication) |
 | ⊨ (U+22A8 TRUE) | `-:` | [rpl.md §12.1](specification/rpl.md#121-constraint-syntax) |
-| none | `:%` | [logics.md §2](specification/logics.md#2-additional-logic-a-existential) |
-| none | `%:` | [logics.md §2](specification/logics.md#2-additional-logic-a-existential) |
+| none | `:%` | [logics.md §2.1](specification/logics.md#21-the-four-operational-modes) |
+| none | `%:` | [logics.md §2.1](specification/logics.md#21-the-four-operational-modes) |
 | □ (U+25A1 WHITE SQUARE) | `~:` | [logics.md §3.1](specification/logics.md#31-syntax-and-semantics) |
 | ◇ (U+25C7 WHITE DIAMOND) | `:~` | [logics.md §3.1](specification/logics.md#31-syntax-and-semantics) |
-| none | `:@` | [logics.md §4](specification/logics.md#4-additional-logic-c-interpretive) |
-| none | `@:` | [logics.md §4](specification/logics.md#4-additional-logic-c-interpretive) |
+| none | `:@` | [logics.md §4.1](specification/logics.md#41-syntax-and-semantics) |
+| none | `@:` | [logics.md §4.1](specification/logics.md#41-syntax-and-semantics) |
 | none | `~` | [rpl.md §6](specification/rpl.md#6-in-place-matching) |
 | none | `<=` / `>=` | [rpl.md §5.1](specification/rpl.md#51-comparison-and-arithmetic) |
 

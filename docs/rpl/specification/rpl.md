@@ -699,9 +699,9 @@ operand is **not** an aggregate, the result is the update itself.
 
 **Prefix.** ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_` is the ASCII form of `Δ` under [notation.md](notation.md#13-prefix)'s prefix convention. `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the prefix is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
 
-| ASCII | Unicode |
-| --- | --- |
-| `DELTA-IDENTIFIER = 'd' '_' IDENTIFIER` | `DELTA-IDENTIFIER = 'd' '_' IDENTIFIER` |
+```
+DELTA-IDENTIFIER = 'd' '_' IDENTIFIER
+```
 
 `d_p` could be read as the delta of `p` or as `d` prime. `d_` always means delta: delta is the likelier meaning, and `DELTA-IDENTIFIER` comes first and wins. Reading left to right, the `d_` prefix is matched first and settles the token as a `DELTA-IDENTIFIER`, so the trailing `p` is never considered as a prime. `d_p` is the delta of `p`, never `d` prime, and `$_d_p` is the SSA variable named for the delta of `p`. The identifier `d` on its own therefore cannot be primed as a bare identifier or after `$_`. `?d_p` is still an ordinary variable, because an lvar never contains a `DELTA-IDENTIFIER`. `d_x_p` is the delta of `x_p`. `done`, `draft`, and similar tokens are ordinary identifiers everywhere.
 

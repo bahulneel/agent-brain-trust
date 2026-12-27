@@ -2,7 +2,7 @@
 
 This document holds the rules of the notation used to write logic down. Those rules sit above RPL and above the logics. They do not say what RPL means, and they do not say what any one logic means.
 
-The document has three parts. **Part 1** is the notation itself: the syntax in use. **Part 2** is the rules any new arrow or other notation must follow. **Part 3** is Unicode. The notation is written in Unicode. The conventions in Part 3 narrow the notation so that an ASCII version of any form is always possible. A reader looking up how a current form is written should use Part 1. A reader adding a form should use Part 2. A reader looking up a Unicode form and its ASCII spelling should use Part 3.
+The document has three parts. **Part 1** is the notation itself: the syntax in use. **Part 2** is the rules any new arrow or other notation must follow. **Part 3** is Unicode. The notation is written in Unicode. The conventions in Part 3 keep an ASCII transliteration of a form possible. A form that breaks a convention in Part 3 still parses under Part 1; breaking a convention only means an ASCII transliteration of that form may not be possible. A reader looking up how a current form is written should use Part 1. A reader adding a form should use Part 2. A reader looking up a Unicode form and its ASCII transliteration should use Part 3.
 
 RPL, LRPL, and the additional logics refer here for the writing rules. Their own documents keep the meanings of the forms.
 
@@ -158,7 +158,7 @@ A new arrow, glyph, identifier form, or other writing rule belongs in Part 1 onc
 
 ## Part 3. Unicode
 
-The notation is written in Unicode. The conventions in this section narrow the notation so that an ASCII version of any form is always possible.
+The notation is written in Unicode. The conventions in this section keep an ASCII transliteration of a form possible. A form that breaks a convention in Part 3 still parses under Part 1. Breaking a convention only means an ASCII transliteration of that form may not be possible.
 
 Identifiers are conventionally lowercase ASCII kebab-case: a lowercase ASCII letter, then lowercase ASCII letters, digits, and hyphens.
 

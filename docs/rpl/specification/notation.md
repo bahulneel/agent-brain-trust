@@ -96,7 +96,7 @@ This reading is placed here as a writing rule of the current arrows. Whether it 
 
 The current documents use the words head and tail for the two sides of a written arrow. They do not use those words in one way. This section records the uses as found. It does not choose among them.
 
-As found before this separation, [logics.md §1.1](logics.md#11-the-canonical-form) wrote `true :- expr` as the head and `expr -: true` as the tail. On that writing, the left-hand operand of `:-` is the head, and the right-hand operand of `-:` is the tail. logics.md §1.2 and §1.3 kept that assignment: `:-` as the head, looking backward, and `-:` as the tail, looking forward.
+As found before this separation, [logics.md §1.1](logics.md#11-the-canonical-form) wrote `true :- expr` as the head and `expr -: true` as the tail. On that writing, the left-hand operand of `:-` is the head, and the right-hand operand of `-:` is the tail. logics.md §1.2 and §1.3 kept that assignment: `:-` as the head, and `-:` as the tail.
 
 As found before this separation, rpl.md §5.1 said that every paired connective is spelled with the colon and the sigil of its logic, and that the head side is `:x` and the tail side is `x:`. On that writing, `:-`, `:%`, `:~`, and `:@` are head-side arrows, and `-:`, `%:`, `~:`, and `@:` are tail-side arrows.
 
@@ -136,7 +136,7 @@ A new paired arrow is spelled in the same colon style, so that it does not colli
 
 Mirroring says that every arrow must have a dual. This rule says which arrow of a dual pair is used for which.
 
-Read by evaluation order, the future tense sits consistently on one side for each arrow of a dual pair. Which side is arbitrary, but it must be consistent, and this is the measure of consistency between arrows.
+The two sides of a dual pair are the consequence side and the constraint side. The consequence sits consistently on one side for each arrow of a dual pair. Which side is arbitrary, but it must be consistent, and this is the measure of consistency between arrows.
 
 The side has not been chosen. This document does not pick one.
 

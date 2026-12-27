@@ -244,7 +244,7 @@ A Specification is the linguist's semantic theory — it tells the agent how to 
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>user(?id, ?email, ?verified) :-<br>    'SELECT * FROM Users' @: sql(?projection),<br>    $index('/path/to/data', ?projection)^:result ?json,<br>    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).</code> | <code>user(?id, ?email, ?verified) ←<br>    'SELECT * FROM Users' @: sql(?projection),<br>    $index('/path/to/data', ?projection)^:result ?json,<br>    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).</code> |
+| <code>user(?id, ?email, ?verified) :-<br>    'SELECT * FROM Users' @: sql(?projection),<br>    $index('/path/to/data', ?projection) ^:result ?json,<br>    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).</code> | <code>user(?id, ?email, ?verified) ←<br>    'SELECT * FROM Users' @: sql(?projection),<br>    $index('/path/to/data', ?projection) ^:result ?json,<br>    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).</code> |
 
 **Cross-linguistic bridging.** Because every Interpretation is RPL, unification works across Languages without special machinery. Here a markdown table and a SQL query are bridged via a shared `?code`:
 
@@ -316,7 +316,7 @@ These logics can be used separately or combined—yielding a "physics of informa
 
 - **Filtered Impulse**:  
   `(A ~: B) %: false`  
-  *Analogy*: Impulse to read a theme from **`:preferences`** — triggers only if the stored theme matches.
+  *Analogy*: Impulse to project a theme into **`:preferences`**.
 
 - **Modal Log**:  
   `true :% (A ~: B)`  

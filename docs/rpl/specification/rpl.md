@@ -832,7 +832,7 @@ argument position:
 | --- | --- |
 | `?x = ~ "foo {?bar}"         -- string pattern; ?bar binds suffix ('foo {?bar}' equivalent)` | `?x = ~ "foo {?bar}"         -- string pattern; ?bar binds suffix ('foo {?bar}' equivalent)` |
 | `?x = ~ {:key ?val}          -- map pattern; ?val binds value` | `?x = ~ {:key ?val}          -- map pattern; ?val binds value` |
-| `?x = ~ /(?P<a>\w+)/         -- regex; named capture ?a binds` | `?x = ~ /(?P⟪a⟫\w+)/         -- regex; named capture ?a binds` |
+| `?x = ~ /(?P<a>\w+)/         -- regex; named capture ?a binds` | `?x = ~ /(?P<a>\w+)/         -- regex; named capture ?a binds` |
 | `rel(~ "foo {?bar}")         -- in-place match in arg position` | `rel(~ "foo {?bar}")         -- in-place match in arg position` |
 | `?point ~ <?x, ?y>           -- aggregate, lvar form (§4.1)` | `?point ~ ⟪?x, ?y⟫           -- aggregate, lvar form (§4.1)` |
 | `?point ~ <?arm, _>          -- aggregate, value form; _ discards one slot` | `?point ~ ⟪?arm, _⟫          -- aggregate, value form; _ discards one slot` |
@@ -1534,7 +1534,7 @@ is **sugar** for:
 
 | ASCII | Unicode |
 | --- | --- |
-| `ASYNC_RELATION ^ :result ?var` | `ASYNC_RELATION ^ :result ?var` |
+| `ASYNC_RELATION ^:result ?var` | `ASYNC_RELATION ^:result ?var` |
 
 That is the same metadata reading as `ASYNC_RELATION ^ ~ {:result ?var}` (§11).
 **`ASYNC_RELATION`** stands for any such tool call or avar on the right-hand side of `=`
@@ -1625,9 +1625,9 @@ The **chat** carries the NDJSON payload; the trace records completion, e.g.:
 
 | ASCII | Unicode |
 | --- | --- |
-| `% :- pending-choice(?value) ^^ choice ?x, $json(?x)` | `% ← pending-choice(?value) ^^ choice ?x, $json(?x)` |
+| `% :- pending-choice(?value) ^^ {choice ?x}, $json(?x)` | `% ← pending-choice(?value) ^^ {choice ?x}, $json(?x)` |
 
-Here `^^ choice ?x` (§11) attaches the symbol key `choice` to `?x` on that literal;
+Here `^^ {choice ?x}` (§11) attaches the symbol key `choice` to `?x` on that literal;
 `$json(?x)` then prints the binding of `?x` to chat when the goal is pursued.
 
 #### 14.2.1 User contract examples (closed pure-RPL programs)

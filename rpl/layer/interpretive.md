@@ -20,10 +20,10 @@
 
 **Example.**
 
-```rpl
-'SELECT * FROM foo' @: sql(_)
-'SELECT * FROM foo' @: sql(~ foo(_))
-```
+| ASCII | Unicode |
+| --- | --- |
+| `'SELECT * FROM foo' @: sql(_)` | `'SELECT * FROM foo' @: sql(_)` |
+| `'SELECT * FROM foo' @: sql(~ foo(_))` | `'SELECT * FROM foo' @: sql(~ foo(_))` |
 
 **Not.** A comparison of surface strings. Shared meaning is shared `rpl` interpretation.
 

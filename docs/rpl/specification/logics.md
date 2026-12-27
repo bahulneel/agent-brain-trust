@@ -16,30 +16,20 @@ Every expression in (L)RPL is shorthand for a deeper structural commitment. For 
   `expr -: true`  
   Asserts that the claim must hold—i.e., the expression's truth.
 
-The composition `true :- expr -: true` anchors the expression at both ends: as a positive existence ("head") and as a necessary validity ("tail").
+The composition `true :- expr -: true` anchors the expression at both ends: as a positive existence and as a necessary validity. Which written side is called the head and which the tail is a rule of the notation ([notation.md §1.10](notation.md#110-head-and-tail)).
 
 ### 1.1.1 Implicit `true`
 
-Assuming **`true`** when either side of a paired connective is omitted is a
-feature of the arrows. It only matters when reasoning in a logic, and exists so
-that what would otherwise be a gap has a definite meaning—avoiding three
-interpretations for every sentence.
-
-Examples: **`:- expr -:`** is a conceptual reading of **`expr -: true`** under §1.1.1; **`:% A`** →
-**`true :% A`**. A bare impulse **`F %: false`** expands to
-**`true :% F %: false`**: the head is immediately true, and the false tail
-makes the impulse non-persistent. Forming a delta binds that head to a
-lexically scoped SSA variable and takes the delta fact as **`F`**
-([rpl.md §3](rpl.md#3-variables),
-[rpl.md §5.8](rpl.md#58-deltas)): **`$_d_width :% F %: false`** expands to
-**`true :% $_d_width :% F %: false`**. **`F`** may be **`(d_width = 3)`**.
+The reading of an omitted side of a paired connective is a rule of the notation ([notation.md §1.9](notation.md#19-implicit-true)).
 
 ### 1.2 Fact vs. Proof
 
 There is a key distinction between a **fact** and a **proof** (truth). A statement like "There is a black swan" claims existence (fact), but does not constitute a proof. In canonical form:
 
-- The head (**`true :- expr`**) asserts the existence.
-- The tail (**`expr -: true`**) asserts the proof.
+- **`true :- expr`** asserts the existence.
+- **`expr -: true`** asserts the proof.
+
+The names head and tail for those two writings are [notation.md §1.10](notation.md#110-head-and-tail).
 
 > - Without the tail (invariant), a fact is a floating possibility.  
 > - Without the head (assertion), a proof has no subject.
@@ -51,10 +41,12 @@ The base logic ensures that fact and proof are inseparable for any standard expr
 A critical distinction is made between a **Relation** and a **Goal**:
 
 - **Relations (`:-`)**:  
-  *Backward looking*. Describe the provenance or "Head" of logic (what must be present for an assertion).
+  *Backward looking*. Describe the provenance of logic (what must be present for an assertion).
 
 - **Goals (`-:`)**:  
-  *Forward looking*. Define the "Tail"—the invariant (what must be true for the assertion to hold).
+  *Forward looking*. Define the invariant (what must be true for the assertion to hold).
+
+The names head and tail are [notation.md §1.10](notation.md#110-head-and-tail).
 
 In the base logic, these two are balanced. But at scale, managing these independently provides power. Three composable additional logics support this: **existential**, **modal**, and **interpretive** (below).
 
@@ -62,7 +54,7 @@ In the base logic, these two are balanced. But at scale, managing these independ
 
 ## 2. Additional Logic A: Existential
 
-This logic governs **materialization and synchronization** of expressions. It introduces explicit lifecycle operators: **`:%`** (Head) and **`%:`** (Tail).
+This logic governs **materialization and synchronization** of expressions. It introduces explicit lifecycle operators: **`:%`** and **`%:`**. The names head and tail for those arrows are [notation.md §1.10](notation.md#110-head-and-tail).
 
 **Assertion.** The **Log** is the store of traces. Nothing is a log unless it
 contains only traces. **To log** a sentence is to write its trace; that is the
@@ -81,7 +73,7 @@ preserving the append-only log nature of memory.
 ### 2.1 The Four Operational Modes
 
 By decomposing canonical forms into existential components, we find four core states.
-Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
+Empty operands read as **`true`** ([notation.md §1.9](notation.md#19-implicit-true)).
 
 | Mode         | Syntax                          | Concept              | Description                                                |
 |--------------|---------------------------------|----------------------|------------------------------------------------------------|
@@ -89,6 +81,11 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 | The Impulse  | `A %: false`                    | Transient Trigger    | Traced as an event; evaporates from active state at quiescence |
 | Consistency  | `true %: A`                     | Structural Invariant | Hard constraint—logic is invalid if it contradicts A       |
 | Eventually   | `A %: true`                     | Liveness Promise     | Pending—obligation until A is met                          |
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `:%` | `:%` | `:%` |
+| `%:` | `%:` | `%:` |
 
 ### 2.2 Trace, impulse, and delta
 
@@ -112,10 +109,10 @@ Empty operands read as **`true`** ([§1.1.1](#111-implicit-true)).
 
 The **Impulse** is the key innovation. Using `A %: false` for intermediates
 (flags, steps) records the event and keeps it out of active state after
-quiescence. Assuming `true` on an omitted side ([§1.1.1](#111-implicit-true))
+quiescence. Assuming `true` on an omitted side ([notation.md §1.9](notation.md#19-implicit-true))
 gives **persistence** for a bare assertion. An impulse uses a **false tail**
 (`… %: false`): it is traced, and it evaporates from active state at
-quiescence. A delta is that impulse with an SSA head (§1.1.1).
+quiescence. A delta is that impulse with an SSA head ([notation.md §1.9](notation.md#19-implicit-true)).
 
 ---
 
@@ -137,6 +134,12 @@ stores it there. **`A`** is then **non-live** in base reality and held inside
 **`B`**. **`A`** is true within the world-view of **`B`**.
 
 **Possibility, `B :~ A`.** One declarative witness bridge with place **`B`**.
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `~:` | □ | `~:` |
+| `:~` | ◇ | `:~` |
+
 The relation has no fixed direction, in the same sense that **`:-`** has no
 fixed head-to-body direction
 ([rpl.md §10](rpl.md#10-rules-and-implication), inference modes). Place **`B`**
@@ -195,23 +198,31 @@ Four concepts organise this logic:
 
 | Concept | Role |
 |---|---|
-| **Language** | A named reading agent, identified by a kebab-case label — e.g. `sql`, `foaf`, `markdown` |
+| **Language** | A named reading agent, identified by a label written under the name rules of [notation.md §1.1](notation.md#11-identifiers) — e.g. `sql`, `foaf`, `markdown` |
 | **Specification** | Any value the agent can interpret as a language definition |
 | **Statement** | A surface expression to be read under a Language |
 | **Interpretation** | The RPL program that results — always RPL, regardless of source Language |
 
 The operator `@:` places an interpretive request in goal position: `Statement @: lang-name(Interpretation)`. A Statement that is valid in a Language holds when `Interpretation` unifies with its RPL reading:
 
-```rpl
-'SELECT * FROM foo' @: sql(_)           # holds if the statement is valid sql
-'SELECT * FROM foo' @: sql(~ foo(_))    # holds if it reads as foo(...)
-```
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `@:` | `@:` | `@:` |
+
+| ASCII | Unicode |
+| --- | --- |
+| `'SELECT * FROM foo' @: sql(_)           # holds if the statement is valid sql` | `'SELECT * FROM foo' @: sql(_)           # holds if the statement is valid sql` |
+| `'SELECT * FROM foo' @: sql(~ foo(_))    # holds if it reads as foo(...)` | `'SELECT * FROM foo' @: sql(~ foo(_))    # holds if it reads as foo(...)` |
 
 Definitions use `:@` at head-compatible sites, supplying a Specification from which the agent derives the Language:
 
-```rpl
-team-dsl(?spec) :@ $read(?path) ^:result ?spec
-```
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `:@` | `:@` | `:@` |
+
+| ASCII | Unicode |
+| --- | --- |
+| `team-dsl(?spec) :@ $read(?path) ^:result ?spec` | `team-dsl(?spec) :@ $read(?path) ^:result ?spec` |
 
 After which `Statement @: team-dsl(Interpretation)` is available.
 
@@ -221,9 +232,9 @@ A linguist asking whether an English and a German utterance mean the same thing 
 
 Interpretation plays the same role. Two Statements in different Languages share an Interpretation when their RPL readings unify. Here, an English surface is expanded and a German rendering is resolved through a shared `?i`:
 
-```rpl
-en-to-de(?en, $de) :- ~ $de @: german(?i), #?en @: english(?i)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `en-to-de(?en, $de) :- ~ $de @: german(?i), #?en @: english(?i)` | `en-to-de(?en, $de) ← ~ $de @: german(?i), #?en @: english(?i)` |
 
 A Specification is the linguist's semantic theory — it tells the agent how to produce an Interpretation for Statements in that Language.
 
@@ -231,21 +242,15 @@ A Specification is the linguist's semantic theory — it tells the agent how to 
 
 **Diversity of representation.** Any Language whose Interpretations are RPL-compatible can contribute facts and structure to the same program. Here a SQL statement is interpreted to derive a projection, which then drives indexing into JSON data:
 
-```rpl
-user(?id, ?email, ?verified) :-
-    'SELECT * FROM Users' @: sql(?projection),
-    $index('/path/to/data', ?projection)^:result ?json,
-    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).
-```
+| ASCII | Unicode |
+| --- | --- |
+| <code>user(?id, ?email, ?verified) :-<br>    'SELECT * FROM Users' @: sql(?projection),<br>    $index('/path/to/data', ?projection) ^:result ?json,<br>    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).</code> | <code>user(?id, ?email, ?verified) ←<br>    'SELECT * FROM Users' @: sql(?projection),<br>    $index('/path/to/data', ?projection) ^:result ?json,<br>    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).</code> |
 
 **Cross-linguistic bridging.** Because every Interpretation is RPL, unification works across Languages without special machinery. Here a markdown table and a SQL query are bridged via a shared `?code`:
 
-```rpl
-errors(?id, ?message, ?timestamp) :-
-    $read('tables.md#Message+Codes', _) @: markdown(~ message-codes(?code, ?message)),
-    $query('SELECT id, code, timestamp FROM error') ^:result ?error,
-    #?error @: sql(~ error(?id, ?code, ?timestamp)).
-```
+| ASCII | Unicode |
+| --- | --- |
+| <code>errors(?id, ?message, ?timestamp) :-<br>    $read('tables.md#Message+Codes', _) @: markdown(~ message-codes(?code, ?message)),<br>    $query('SELECT id, code, timestamp FROM error') ^:result ?error,<br>    #?error @: sql(~ error(?id, ?code, ?timestamp)).</code> | <code>errors(?id, ?message, ?timestamp) ←<br>    $read('tables.md#Message+Codes', _) @: markdown(~ message-codes(?code, ?message)),<br>    $query('SELECT id, code, timestamp FROM error') ^:result ?error,<br>    #?error @: sql(~ error(?id, ?code, ?timestamp)).</code> |
 
 ### 4.4 Implicit Languages
 
@@ -259,9 +264,9 @@ When the set of languages is not fixed at authoring time, a program can define
 an interpretive reader for **each** language the run can supply, then splice those
 definitions into one asserted block:
 
-```rpl
-:% #&[& ?reader] :- (?reader = #"{?lang}(~ rel(?a, ?b)) :@ _prose" :- ?lang = $generate('available languages')) ; @each(?lang)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `:% #&[& ?reader] :- (?reader = #"{?lang}(~ rel(?a, ?b)) :@ _prose" :- ?lang = $generate('available languages')) ; @each(?lang)` | `:% #&[& ?reader] ← (?reader = #"{?lang}(~ rel(?a, ?b)) :@ _prose" ← ?lang = $generate('available languages')) ; @each(?lang)` |
 
 Reading this form in order:
 
@@ -293,14 +298,13 @@ relation would serve the same structural role.
 **Mixed logics and `:pred`.** When assertion, modal, and interpretive operators
 combine, `:pred` signposts schema without treating an ungrounded atom as fact:
 
-```rpl
-(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- ~ sketch-dsl(?a, ?b) ~: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- ~ sketch-dsl(?a, ?b) ~: true` | `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl ← ~ sketch-dsl(?a, ?b) □ true` |
 
 Here `:pred` records that `rel(?a,?b)` is the intended predicate shape; `~:`
 fixes modal context; **`^:lang :sketch-dsl`** names the same language as the
-**sketch-dsl** label in §4.1 (keyword **`:sketch-dsl`** in metadata, kebab-case
-language name in interpretive rules).
+**sketch-dsl** label in §4.1 (keyword **`:sketch-dsl`** in metadata, language name written under [notation.md §1.1](notation.md#11-identifiers) in interpretive rules).
 
 ---
 
@@ -399,6 +403,7 @@ By treating existential, modal, and interpretive constructs as **additional logi
 ## 8. Related Documents
 
 - [../README.md](../README.md) — RPL entry point and worked example.
+- [notation.md](notation.md) — Notation used to write logic down, and the rules for extending that notation.
 - [rpl.md](rpl.md) — Base normative specification (syntax, semantics, runtime).
 - [lrpl.md](lrpl.md) — Lazy extension delta.
 - [../theory.md](../theory.md) — Bloom/CALM grounding and formal-vs-mck layer.

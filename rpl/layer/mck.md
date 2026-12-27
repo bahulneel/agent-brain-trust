@@ -30,9 +30,9 @@ Relations in taken layers are **cognitive anchors**: fixed points the agent's th
 
 **Example.**
 
-```rpl
-deadline("report", "fri") -: submitted("report")
-```
+| ASCII | Unicode |
+| --- | --- |
+| `deadline("report", "fri") -: submitted("report")` | `deadline("report", "fri") ⊨ submitted("report")` |
 
 The deadline trace anchors what must hold; the agent plans how to meet it.
 
@@ -68,9 +68,9 @@ The deadline trace anchors what must hold; the agent plans how to meet it.
 
 **Example.**
 
-```rpl
-job(:nightly) ^:config {:retention ?days}
-```
+| ASCII | Unicode |
+| --- | --- |
+| `job(:nightly) ^:config {:retention ?days}` | `job(:nightly) ^:config {:retention ?days}` |
 
 The relation name does not determine `:retention`; the agent asks the user, and the answer becomes `?days`.
 

@@ -970,7 +970,7 @@ the predicate symbol.
 
 ## 10. Rules and Implication
 
-Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
+Rules combine **heads** and **bodies** with `:-`. The Unicode glyph of `:-` is `←`. The ASCII form is `:-`. A **sentence** may be:
 
 - an expression (body only),
 - `HEAD :- BODY` (implication),
@@ -1272,7 +1272,7 @@ $tool ^ ~ {result ?x}      -- :result is the primary key
 ### 12.1 Constraint Syntax
 
 `-:` expresses an **invariant**: under the **left-hand** conditions, the
-**right-hand** side must hold (or the stated truth value). Examples:
+**right-hand** side must hold (or the stated truth value). The Unicode glyph of `-:` is `⊨`. The ASCII form is `-:`. Examples:
 
 ```
 edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)

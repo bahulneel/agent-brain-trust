@@ -126,9 +126,10 @@ Memory is already an ordered Log in existential logic (`true :% F`,
 
 **Necessity, `A ~: B`.** Projects proposition **`A`** into place **`B`** and
 stores it there. **`A`** is then **non-live** in base reality and held inside
-**`B`**. **`A`** is true within the world-view of **`B`**.
+**`B`**. **`A`** is true within the world-view of **`B`**. The Unicode glyph of `~:` is `□`. The ASCII form is `~:`.
 
 **Possibility, `B :~ A`.** One declarative witness bridge with place **`B`**.
+The Unicode glyph of `:~` is `◇`. The ASCII form is `:~`.
 The relation has no fixed direction, in the same sense that **`:-`** has no
 fixed head-to-body direction
 ([rpl.md §10](rpl.md#10-rules-and-implication), inference modes). Place **`B`**

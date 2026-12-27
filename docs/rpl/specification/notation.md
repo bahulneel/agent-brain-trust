@@ -154,7 +154,7 @@ A new arrow, glyph, identifier form, or other writing rule belongs in Part 1 onc
 
 The notation is written in Unicode. The Unicode/ASCII compatibility conventions in this section narrow the notation so that an ASCII transliteration of any form is always possible. A form that breaks a compatibility convention in Part 3 still parses under Part 1. Breaking a compatibility convention only means an ASCII transliteration of that form may not be possible.
 
-Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. A presentation glyph transliterates to the ASCII connective it stands for. The table is [glyphs.md](../glyphs.md).
+Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. The document that defines a form sets its Unicode and ASCII forms. A reference table may collect them: [glyphs.md](../glyphs.md).
 
 Identifiers are lowercase ASCII kebab-case: a lowercase ASCII letter, then lowercase ASCII letters, digits, and hyphens.
 

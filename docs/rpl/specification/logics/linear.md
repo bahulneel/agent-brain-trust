@@ -43,7 +43,7 @@ C %: true
 true %: C
 ```
 
-The right of **`%:`** is **`B`**. **`B`** says persistent or ephemeral. The formula is the body, in the middle. The persistent holding of a formula is the form above, with **`true`** on the right.
+**`A`** is omitted and reads as **`true`**. The body **`C`** is omitted and reads as **`true`**. The right of **`%:`** is **`B`**, and here **`B`** is the formula **`C`**.
 
 ```
 C %: false

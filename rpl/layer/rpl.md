@@ -177,7 +177,7 @@
 
 ### rpl.8 — A goal is an existential problem
 
-**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness. A goal is the some writing of a quantified logic. Existential logic reads it as existence of that witness.
+**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness. A goal is the some writing of a quantified form. Existential logic reads that ask as a witness of the range.
 
 **FOL reading.** ∃x⃗ BODY(x⃗). Several `%` rules disjoin (`fol.4`).
 

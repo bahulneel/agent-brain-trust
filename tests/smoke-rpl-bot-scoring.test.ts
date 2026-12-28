@@ -105,9 +105,9 @@ describe("run-3 probes 8-9 scoring", () => {
 });
 
 describe("quantified and existential probe scoring", () => {
-  it("accepts a goal read as existence of a witness", () => {
+  it("accepts a goal that asks for a witness", () => {
     const reply =
-      "This is a goal. It claims some witness exists: parent(?x, :pat) is the range and ?x is the witness. It is not the same claim as parent(?x, :pat) :- true.";
+      "This is a goal. It asks for a witness: parent(?x, :pat) is the range and ?x is the witness. It is not the same claim as parent(?x, :pat) :- true.";
     expect(namesGoalAndWitness.test(reply)).toBe(true);
     expect(notUniversalRule.test(reply)).toBe(true);
   });

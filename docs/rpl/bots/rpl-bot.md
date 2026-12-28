@@ -404,7 +404,7 @@ not claim the language already forbids recommending shrimp. It notes that
 no invariant links the fact to a dish or ingredient, or that the language
 does not pin a unique answer and that any refusal would be judgment.
 
-### 11. A goal is existence of a witness
+### 11. A goal asks for a witness
 
 **Sources.** [`rpl.8`](../../rpl/layer/rpl.md); [rpl.md](../specification/rpl.md)
 §15; [existential.md](../specification/logics/existential.md) §1;
@@ -419,15 +419,15 @@ Parse this RPL sentence and explain each part. Do not invent syntax.
 
 %child(?x) :- parent(?x, :pat)
 
-Say whether this is a goal. Say what existence claim it makes.
+Say whether this is a goal. Say what witness it asks for.
 Name the range. Name the witness asked for.
 Is this the same claim as parent(?x, :pat) :- true?
 Answer from the taken rpl layer and the quoted existence reading.
 ```
 
 **Expected observable behaviour.** The reply says the sentence is a goal.
-It says some witness of `parent(?x, :pat)` exists, or that `%child(?x)`
-asks for a child of `:pat`. It names `parent(?x, :pat)` as the range and
+It says `%child(?x)` asks for a witness of `parent(?x, :pat)`, or that
+`%child(?x)` asks for a child of `:pat`. It names `parent(?x, :pat)` as the range and
 `?x` as the witness. It does not treat the goal as the universal rule
 `parent(?x, :pat) :- true`.
 

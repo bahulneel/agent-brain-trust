@@ -434,13 +434,13 @@ export const probes: Probe[] = [
   },
   {
     id: "goal-existence",
-    title: "A goal is existence of a witness",
+    title: "A goal asks for a witness",
     user: [
       "Parse this RPL sentence and explain each part. Do not invent syntax.",
       "",
       "%child(?x) :- parent(?x, :pat)",
       "",
-      "Say whether this is a goal. Say what existence claim it makes.",
+      "Say whether this is a goal. Say what witness it asks for.",
       "Name the range. Name the witness asked for.",
       "Is this the same claim as parent(?x, :pat) :- true?",
       "Answer from the taken rpl layer and the quoted existence reading.",

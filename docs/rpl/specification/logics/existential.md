@@ -2,7 +2,7 @@
 
 This logic is about existence. The overview is in [logics.md §6](../logics.md#6-additional-logic-d-existential). It is one of the quantified logics ([quantified.md](quantified.md)).
 
-Existence here is the claim that a witness is there. A witness is a binding of the range.
+A goal asks for a witness. A witness is a binding of the range.
 
 ## 1. Shape and reading
 
@@ -12,7 +12,7 @@ A goal is the existence writing already in use ([rpl.md §15](../rpl.md#15-goals
 A :- (C -: B)
 ```
 
-**`A`** is the goal. It claims that a witness exists.
+**`A`** is the goal. It asks for a witness.
 
 **`C`** queries the current graph.
 
@@ -24,19 +24,19 @@ The current graph is the one graph unification is working on.
 % :- range
 ```
 
-This says some witness of the range exists.
+This asks for a witness of the range.
 
 ```
 %name :- range
 ```
 
-This says some witness of the range exists, under the name **`%name`**.
+This asks for a witness of the range, under the name **`%name`**.
 
 ```
 %name(?a, ?b) :- range
 ```
 
-This says some witness of the range exists, and the capture arguments **`?a`** and **`?b`** are that witness.
+This asks for a witness of the range. The capture arguments **`?a`** and **`?b`** attach bindings on the grouped body.
 
 | ASCII | Unicode |
 | --- | --- |
@@ -52,7 +52,7 @@ Several `%` rules disjoin ([rpl.md §15.2](../rpl.md#152-root-goal)):
 % :- %needs-discovery | %needs-edit
 ```
 
-Some witness of `%needs-discovery` exists, or some witness of `%needs-edit` exists.
+The root goal asks for a witness of `%needs-discovery`, or a witness of `%needs-edit`.
 
 ## 2. Chosen existence
 
@@ -68,7 +68,7 @@ One binding of the binding that satisfies the range is the witness. Existence he
 chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))
 ```
 
-Some parent of **`:ann`** exists, and **`?x`** is the chosen one.
+**`?x`** is the chosen witness of `parent(:ann, ?x)`.
 
 A goal may take chosen existence as well:
 
@@ -82,16 +82,16 @@ The goal forms in [rpl.md §15](../rpl.md#15-goals) keep their present writings.
 
 | Current form | Existence reading |
 | --- | --- |
-| `% :- range` | some witness of the range exists |
-| `%name :- range` | some witness of the range exists, named `%name` |
-| `%name(?a, ?b) :- range` | some witness of the range exists; `?a` and `?b` are that witness |
-| `% :- range ; @choose(binding, range)` | some chosen witness exists |
+| `% :- range` | asks for a witness of the range |
+| `%name :- range` | asks for a witness of the range, named `%name` |
+| `%name(?a, ?b) :- range` | asks for a witness of the range; capture arguments attach bindings |
+| `% :- range ; @choose(binding, range)` | asks for a chosen witness of the range |
 
 Root `%`, named-goal choice when no root `%` is present, goal traces `%goal ^ true` and `%goal ^ false`, and `%fail(?reason, ?explanation)` stay as [rpl.md §15](../rpl.md#15-goals) states them.
 
 ## 4. What existence is not
 
-A rule `ancestor(?x, ?y) :- parent(?x, ?y)` is the base-logic reading of `:-` ([rpl.md §10](../rpl.md#10-rules-and-implication), [fol.6](../../../rpl/layer/fol.md)). That reading is not this logic's existence claim.
+A rule `ancestor(?x, ?y) :- parent(?x, ?y)` is the base-logic reading of `:-` ([rpl.md §10](../rpl.md#10-rules-and-implication), [fol.6](../../../rpl/layer/fol.md)). That reading is not a goal that asks for a witness.
 
 An unknown `?_name` is a value that may still unify ([rpl.md §3](../rpl.md#3-variables)). It is not a witness of this logic.
 

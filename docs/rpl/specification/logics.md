@@ -189,7 +189,7 @@ all(binding, range)
 
 ## 6. Additional Logic D: Existential
 
-This logic is about existence. A goal claims that a witness of the range exists. Chosen existence is `@choose`. The positions are **`A`**, **`C`**, and **`B`**. **`A`** is the goal. **`C`** queries the current graph. **`B`** is the invariant. The full account is in [existential.md](logics/existential.md).
+This logic is about existence. A goal asks for a witness of the range. Chosen existence is `@choose`. The positions are **`A`**, **`C`**, and **`B`**. **`A`** is the goal. **`C`** queries the current graph. **`B`** is the invariant. The full account is in [existential.md](logics/existential.md).
 
 ```
 % :- range

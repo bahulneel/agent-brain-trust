@@ -22,7 +22,7 @@ chosen(binding, range)
 all(binding, range)
 ```
 
-The binding is written as a `BINDING` ([rpl.md](../rpl.md) Appendix).
+The binding is written as a `BINDING` ([rpl.md](../rpl.md) Appendix). A ground goal has the empty binding.
 
 The quantifiers are **some**, **chosen**, and **all**. **Some** and **chosen** stay two operators.
 
@@ -113,7 +113,7 @@ A goal already carries **some**. A further quantified form may follow it. Nested
 
 The forms in [rpl.md §15](../rpl.md#15-goals) and [rpl.md §16](../rpl.md#16-activation--abductives) keep their present writings and their present meanings. Programs keep writing those forms.
 
-A goal translates to **some**. The range is what the goal writes after `:-`. The binding is the unbound arguments of that range, written as a `BINDING`.
+A goal translates to **some**. The range is what the goal writes after `:-`. The binding is the unbound arguments of that range, written as a `BINDING`. A ground goal has the empty binding.
 
 ```
 % :- parent(:ann, ?x)
@@ -124,12 +124,22 @@ some(?x, parent(:ann, ?x))
 ```
 
 ```
+% :- parent(:ann, :pat)
+```
+
+```
+some(, parent(:ann, :pat))
+```
+
+```
 %child :- parent(?x, :pat)
 ```
 
 ```
 some(?x, parent(?x, :pat))
 ```
+
+A named goal keeps its name. The name stays with the goal writing.
 
 ```
 %child(?x) :- parent(?x, :pat)
@@ -139,11 +149,24 @@ some(?x, parent(?x, :pat))
 some(?x, parent(?x, :pat))
 ```
 
-[rpl.md §15](../rpl.md#15-goals) says: "A **goal** is a rule whose head is in the **`%`** namespace. Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered." [rpl.8](../../../rpl/layer/rpl.md) says: "Unbound arguments ask for a witness." The domain of **some** is the assignments for which the range holds. The two sides agree: the goal asks for a witness from that domain.
+[rpl.md §15](../rpl.md#15-goals) says: "A **goal** is a rule whose head is in the **`%`** namespace. Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered." [rpl.8](../../../rpl/layer/rpl.md) says: "Unbound arguments ask for a witness." [rpl.md §15.5](../rpl.md#155-goal-truth-and-negation) writes:
 
-Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md#151-goal-syntax)). They are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding.
+| ASCII | Unicode |
+| --- | --- |
+| `%goal ^ true     -- trace: goal satisfied` | `%goal ^ true     -- trace: goal satisfied` |
+| `%goal ^ false    -- trace: goal not satisfied` | `%goal ^ false    -- trace: goal not satisfied` |
 
-Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered ([rpl.md §15](../rpl.md#15-goals)). Several `%` rules disjoin ([rpl.md §15.2](../rpl.md#152-root-goal)). The selection among named goals when no root `%` is present stays in [rpl.md §15.3](../rpl.md#153-named-goals-and-agent-choice). Those meanings have no counterpart in **some**. They stay with the old form.
+The agreement of a goal and **some** is derived as follows. A goal is a rule whose head is in the `%` namespace. Unbound arguments ask for a witness. A witness is an assignment for which the range holds. The domain of **some** is those assignments. **Some** fails on an empty domain. The traces `%goal ^ true` and `%goal ^ false` are the satisfied and not-satisfied traces of that ask. The two sides agree on that ask.
+
+This row is a translation of the ask. Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered ([rpl.md §15](../rpl.md#15-goals)). Several `%` rules disjoin ([rpl.md §15.2](../rpl.md#152-root-goal)). The selection among named goals when no root `%` is present stays in [rpl.md §15.3](../rpl.md#153-named-goals-and-agent-choice). Those meanings stay with the old form.
+
+Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md#151-goal-syntax)). They are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding. A capture argument outside the range stays with the old form.
+
+```
+%note(?tag) :- parent(?x, :pat)
+```
+
+`?tag` is outside the range `parent(?x, :pat)`. It stays with the old form. The binding of **some** is `?x`.
 
 `@choose` translates to **chosen**. The binding and the range are the two arguments. In [rpl.md §16.2](../rpl.md#162-choose) the second argument is written `tail`. That argument is the range.
 
@@ -155,7 +178,11 @@ Goals drive execution. A logged goal with a body asserts the rule. It does not c
 chosen(?x, parent(:ann, ?x))
 ```
 
-[rpl.md §16.2](../rpl.md#162-choose) says: "Activated; **one** binding satisfying `tail` is selected." The choice function of **chosen** selects one assignment from the domain of **some** of the same binding and range. The two sides agree. [rpl.md §16](../rpl.md#16-activation--abductives) says: "The activation **`;`** runs **before** the body. If it holds, bindings flow into the body. If not, the rule is **ineligible** — not blocked, not waiting." If the domain is empty, the rule is ineligible.
+[rpl.md §16.2](../rpl.md#162-choose) says: "Activated; **one** binding satisfying `tail` is selected." [rpl.md §16](../rpl.md#16-activation--abductives) says: "The activation **`;`** runs **before** the body. If it holds, bindings flow into the body. If not, the rule is **ineligible** — not blocked, not waiting."
+
+The agreement of `@choose` and **chosen** is derived as follows. Tail is the range. One binding satisfying `tail` is one assignment for which the range holds. The domain of **some** of the same binding and range is those assignments. The choice function returns a member of that domain. Bindings flow into the body. The chosen assignment binds the body's lvars. The two sides agree.
+
+When the domain is empty, the membership law has no member to return. That is what the membership law gives. This row adds no §16.2 clause for an empty domain.
 
 [rpl.md §16.4](../rpl.md#164-each) writes `; @each(binding, items)` and says: "Force iteration over **all** bindings of items." That prose defines two-argument `@each`. The second argument is written `items`. That argument is the range.
 
@@ -169,13 +196,13 @@ Two-argument `@each` translates to **all**. The binding and the range are the tw
 all(?x, parent(?x, :pat))
 ```
 
-The identity of the two sides is derived as follows. §16.4 says force iteration over all bindings of items. Items is the range. Iteration over all bindings of the range takes each assignment for which the range holds. The domain of **all** is those assignments. Taking the statement once for each assignment in that domain is that iteration. The two sides agree.
+The identity of the two sides is derived as follows. §16.4 says force iteration over all bindings of items. Items is the range. Iteration over all bindings of the range takes each assignment for which the range holds. The domain of **all** is those assignments. **All** holds on an empty domain. Taking the body once for each assignment in that domain is that iteration. The two sides agree.
 
 The grammar writing `; @each(binding)` is left as it is. It is not given a new meaning here.
 
 `@when`, `@distinct`, and `@for` keep the meanings in [rpl.md §16](../rpl.md#16-activation--abductives). They compose with a quantified form. They are not quantifiers.
 
-Decomposition in [rpl.md §16.6](../rpl.md#166-decomposition-patterns-htn-shaped-expressivity) is several rules that share a goal head, each with `@when`. The goal is **some**. Each `@when` is a condition on that method.
+Decomposition in [rpl.md §16.6](../rpl.md#166-decomposition-patterns-htn-shaped-expressivity) is several rules that share a goal head, each with `@when`. This row is a translation. The goal is **some**. Each `@when` is a condition on that method. The nested method bodies stay with the old form.
 
 ```
 %task(?a) :- (method-one(?a) :- tail-one(?a)) ; @when(!%task, precondition-one(?a))

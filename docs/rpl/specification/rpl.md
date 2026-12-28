@@ -2354,7 +2354,8 @@ ATOM            = LABEL [ '^' NAME ]? '(' [ ARG [ ',' ARG ]* ]? ')'
 -- ATOM is a predicate symbol applied to terms (§9).
 -- An atom nested inside another atom's argument goes beyond plain Datalog.
 ASYNC-ATOM      = TOOL | ASYNC-VAR
-BINDING         = LITERAL | LITERAL ',' BINDING
+BINDING         = [ LITERAL [ ',' BINDING ] ]
+-- An empty BINDING is the binding of a ground goal.
 STEP            = LITERAL | LITERAL ',' STEP
 
 EXPANSION       = '#' LVAR | '#' STRING

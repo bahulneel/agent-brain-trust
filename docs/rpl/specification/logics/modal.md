@@ -144,7 +144,7 @@ This is the hint. It means **`A`** may be true at some point. It is vacuous and 
 A :~ C ~: B
 ```
 
-**`B`** unifies against the contents and warrants of all known worlds, taken together. A warrant is the constraint on which worlds a trace applies in ([lrpl.md](../lrpl.md)). Modal unification reads those warrants. It does not require taking the `lrpl` layer.
+**`B`** unifies against the contents and warrants of all known worlds, taken together.
 
 **`C`** unifies only against the contents of the worlds **`B`** matched.
 

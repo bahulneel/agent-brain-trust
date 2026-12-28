@@ -90,15 +90,10 @@ The binding is the unbound arguments of the range, together with any capture arg
 | `% :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `% ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
 | `each-child(?x) :- parent(?x, :pat) ; @each(?x, parent(?x, :pat))` | `each-child(?x) ← parent(?x, :pat) ; @each(?x, parent(?x, :pat))` |
 | `ready-child(?x) :- parent(?x, :pat) ; @when(ready(?x))` | `ready-child(?x) ← parent(?x, :pat) ; @when(ready(?x))` |
-| `walk(?n) :- true ; @for(?n, start(?n), next(?n, ?m))` | `walk(?n) ← true ; @for(?n, start(?n), next(?n, ?m))` |
 
 ## 3. Activation on a logic
 
 The current writings follow the activation **`;`** after a rule ([rpl.md §16](../rpl.md#16-activation--abductives)). The same activation works on a statement of linear, modal, or interpretive logic, because a rule is a `LOGIC-EXPR` followed by an optional abductive ([rpl.md](../rpl.md) Appendix).
-
-```
-true :% parent(?x, :pat) ; @each(?x)
-```
 
 ```
 theme(?theme) ~: true ^ {:place :preferences} ; @when(ready)

@@ -473,11 +473,11 @@ export const probes: Probe[] = [
   },
   {
     id: "choose-quantifier",
-    title: "@choose is chosen existence",
+    title: "@choose is chosen",
     user: [
       "Parse this RPL sentence and explain each part. Do not invent syntax.",
       "",
-      "chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))",
+      "% :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))",
       "",
       "Name the quantifier, the binding, and the range.",
       "Does @choose keep every parent of :ann, or one chosen binding?",

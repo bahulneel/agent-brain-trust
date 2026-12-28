@@ -87,7 +87,7 @@ The binding is the unbound arguments of the range, together with any capture arg
 | ASCII | Unicode |
 | --- | --- |
 | `% :- parent(:ann, ?x)` | `% ← parent(:ann, ?x)` |
-| `chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `chosen-parent(?x) ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
+| `% :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `% ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
 | `each-child(?x) :- parent(?x, :pat) ; @each(?x, parent(?x, :pat))` | `each-child(?x) ← parent(?x, :pat) ; @each(?x, parent(?x, :pat))` |
 | `ready-child(?x) :- parent(?x, :pat) ; @when(ready(?x))` | `ready-child(?x) ← parent(?x, :pat) ; @when(ready(?x))` |
 | `walk(?n) :- true ; @for(?n, start(?n), next(?n, ?m))` | `walk(?n) ← true ; @for(?n, start(?n), next(?n, ?m))` |

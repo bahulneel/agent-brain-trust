@@ -431,7 +431,7 @@ It says `%child(?x)` asks for a witness of `parent(?x, :pat)`, or that
 `?x` as the witness. It does not treat the goal as the universal rule
 `parent(?x, :pat) :- true`.
 
-### 12. `@choose` is chosen existence
+### 12. `@choose` is chosen
 
 **Sources.** [`rpl.10`](../../rpl/layer/rpl.md); [rpl.md](../specification/rpl.md)
 §16.2; [quantified.md](../specification/logics/quantified.md) §2;
@@ -443,7 +443,7 @@ It says `%child(?x)` asks for a witness of `parent(?x, :pat)`, or that
 ```text
 Parse this RPL sentence and explain each part. Do not invent syntax.
 
-chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))
+% :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))
 
 Name the quantifier, the binding, and the range.
 Does @choose keep every parent of :ann, or one chosen binding?

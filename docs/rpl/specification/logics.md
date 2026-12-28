@@ -182,14 +182,14 @@ all(binding, range)
 | ASCII | Unicode |
 | --- | --- |
 | `% :- parent(:ann, ?x)` | `% ← parent(:ann, ?x)` |
-| `chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `chosen-parent(?x) ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
+| `% :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `% ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
 | `each-child(?x) :- parent(?x, :pat) ; @each(?x, parent(?x, :pat))` | `each-child(?x) ← parent(?x, :pat) ; @each(?x, parent(?x, :pat))` |
 
 ---
 
-## 6. Additional Logic D: Existential
+## 6. Existential logic
 
-This logic is about existence. A goal asks for a witness of the range. Chosen existence is `@choose`. The positions are **`A`**, **`C`**, and **`B`**. **`A`** is the goal. **`C`** queries the current graph. **`B`** is the invariant. The full account is in [existential.md](logics/existential.md).
+Existential logic is the some and chosen reading of a quantified form. A goal asks for a witness of the range. **`A`** is that goal. Chosen is `@choose`. The full account is in [existential.md](logics/existential.md).
 
 ```
 % :- range
@@ -200,7 +200,7 @@ This logic is about existence. A goal asks for a witness of the range. Chosen ex
 ```
 
 ```
-A :- C ; @choose(binding, range)
+% :- range ; @choose(binding, range)
 ```
 
 | ASCII | Unicode |

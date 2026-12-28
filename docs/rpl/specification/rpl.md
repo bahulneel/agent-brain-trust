@@ -1016,7 +1016,7 @@ A :- (C -: B)
 
 **`A`** unifies against **`B`** and **`C`**.
 
-The current graph is the one graph unification is working on. A graph is a value. The database of graphs is all graphs that have been talked about so far.
+The current graph is the one graph unification is working on. When the database of graphs holds many graphs, unification still works on that one current graph. A graph is a value. The database of graphs is all graphs that have been talked about so far.
 
 **Head shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. An atom alone (`rel(?x)`)
 is a rule head; a bare lvar alone (`?x`) is a value with no standalone rule

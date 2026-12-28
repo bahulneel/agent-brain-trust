@@ -23,7 +23,7 @@ A :% (C %: B)
 
 **`B`** queries the current graph.
 
-The current graph is the one graph unification is working on. A graph is a value. The database of graphs is all graphs that have been talked about so far.
+The current graph is the one graph unification is working on. When the database of graphs holds many graphs, unification still works on that one current graph. A graph is a value. The database of graphs is all graphs that have been talked about so far.
 
 **`A`** says whether **`C`** holds or does not hold. **`true`** in **`A`** queries the current graph and says **`C`** holds there. **`false`** in **`A`** queries the current graph and says **`C`** does not hold there. **`C`** is the body that query is about. **`C`** is not itself unified.
 

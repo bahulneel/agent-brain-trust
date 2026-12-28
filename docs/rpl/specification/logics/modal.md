@@ -77,7 +77,7 @@ false
 
 Writing out the implicit **`true`** does not change the meaning ([notation.md §1.9](../notation.md#19-implicit-true)).
 
-The current graph is the one graph unification is working on. The modal arrows range over graphs. That ranging is like map and reduce over graphs, and it is not literally map and reduce.
+The current graph is the one graph unification is working on. When the database of graphs holds many graphs, the current graph is still that one graph. The modal arrows range over graphs. That ranging is like map and reduce over graphs, and it is not literally map and reduce.
 
 ## 3. Places
 

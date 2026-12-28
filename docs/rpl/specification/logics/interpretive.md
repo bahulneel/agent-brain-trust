@@ -34,7 +34,7 @@ Four concepts organise this logic:
 | **Statement** | A surface expression to be read under a Language |
 | **Interpretation** | The RPL program that results — always RPL, regardless of source Language |
 
-The operator `@:` places an interpretive request in goal position: `Statement @: lang-name(Interpretation)`. A Statement that is valid in a Language holds when `Interpretation` unifies with its RPL reading:
+The operator `@:` places an interpretive request: `Statement @: lang-name(Interpretation)`. The statement holds by the base-logic unification above. **`C`** is the Statement.
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |

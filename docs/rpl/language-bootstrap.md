@@ -10,7 +10,7 @@ Language **layers** live under [`rpl/layer/`](../../rpl/layer/). **Normative spe
 
 - **Notation:** [notation.md](specification/notation.md) — how logic is written down, and the rules for extending that notation. Notation sits above RPL and above the logics.
 - **Normative:** [rpl.md](specification/rpl.md), and [lrpl.md](specification/lrpl.md) where a host adopts `lrpl`.
-- **Optional logics:** [logics.md](specification/logics.md) (overview), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md) — layers `linear`, `modal`, `interpretive`.
+- **Optional logics:** [logics.md](specification/logics.md) (overview), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md) — layers `linear`, `modal`, `interpretive`. Quantified logics and existential logic are [quantified.md](specification/logics/quantified.md) and [existential.md](specification/logics/existential.md); their writings stay in the `rpl` layer.
 - **Grounding (non-normative):** [theory.md](theory.md), [motivation.md](motivation.md), [vision.md](vision.md), [scope.md](scope.md).
 
 If a layer and a normative section disagree, the specification wins.
@@ -99,7 +99,7 @@ Needs `fol` + `rpl` (the `%` query).
 ## Related documents
 
 - Layer files: [`rpl/layer/`](../../rpl/layer/)
-- [notation.md](specification/notation.md), [rpl.md](specification/rpl.md), [lrpl.md](specification/lrpl.md), [logics.md](specification/logics.md), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), [interpretive.md](specification/logics/interpretive.md)
+- [notation.md](specification/notation.md), [rpl.md](specification/rpl.md), [lrpl.md](specification/lrpl.md), [logics.md](specification/logics.md), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), [interpretive.md](specification/logics/interpretive.md), [quantified.md](specification/logics/quantified.md), [existential.md](specification/logics/existential.md)
 - [theory.md](theory.md), [motivation.md](motivation.md), [README.md](README.md)
 - [bootstrapping.md](bootstrapping.md) — not a layer
 - [bots/rpl-bot.md](bots/rpl-bot.md) — test-bot brief for the metacognitive kernel; not a layer

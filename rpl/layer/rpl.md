@@ -177,13 +177,13 @@
 
 ### rpl.8 — A goal is an existential problem
 
-**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness.
+**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness. A goal is the some writing of a quantified logic. Existential logic reads it as existence of that witness.
 
 **FOL reading.** ∃x⃗ BODY(x⃗). Several `%` rules disjoin (`fol.4`).
 
 **Surface.** `% :- body`, `%name :- body`, `%name(?a, ?b) :- body`.
 
-**Spec.** [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals).
+**Spec.** [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals), [existential.md](../../docs/rpl/specification/logics/existential.md), [quantified.md](../../docs/rpl/specification/logics/quantified.md).
 
 **Example.**
 
@@ -221,13 +221,13 @@
 
 ### rpl.10 — Abductives activate; they do not generate
 
-**Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule.
+**Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule. Each is a quantified form: a quantifier, a binding, and a range. Any logic's statement may take that form. `@when` is conditional. `@choose` is chosen. `@distinct` is distinct. `@each` is all. `@for` is stepped.
 
 **FOL reading.** *Comment.* Formal, not Horn generators ([theory.md](../../docs/rpl/theory.md#layers-formal-and-mck)).
 
 **Surface.** `HEAD :- EXPR ; ABDUCTIVE`.
 
-**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation--abductives).
+**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation--abductives), [quantified.md](../../docs/rpl/specification/logics/quantified.md).
 
 **Example.**
 

@@ -1,4 +1,4 @@
-# (L)RPL Additional Logics: Linear, Modal, and Interpretive Frameworks
+# (L)RPL Additional Logics: Linear, Modal, Interpretive, and Quantified Frameworks
 
 ## 1. Motivation and Base Logic
 
@@ -70,7 +70,7 @@ A :- (C -: B)
 
 The names head and tail are left open ([notation.md §1.10](notation.md#110-head-and-tail)).
 
-In the base logic, these two are balanced. Three composable additional logics support further distinctions: **linear**, **modal**, and **interpretive** (below).
+In the base logic, these two are balanced. Composable additional logics support further distinctions: **linear**, **modal**, **interpretive**, and the **quantified** logics, of which **existential** is one (below).
 
 ---
 
@@ -163,15 +163,80 @@ A :@ (C @: B)
 
 ---
 
-## 5. Composition
+## 5. Quantified logics
 
-These logics can be used separately or combined. The linear, modal, and interpretive readings are in [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md).
+A quantified logic names a binding, names what that binding ranges over, and names a quantifier. The quantifiers are some, chosen, all, distinct, conditional, and stepped. Any logic can take a quantified form: the statement keeps that logic's arrows, and the quantified form attaches after `;`. The writings already in use are `%` goals and the abductives `@when`, `@choose`, `@distinct`, `@each`, and `@for`. Those writings keep their present forms. The full account is in [quantified.md](logics/quantified.md).
 
-A composed statement keeps each logic's positions. Linear logic can only say versions of holds or not holds, and persistent or ephemeral. Modal logic says that a body holds in an existing world and, if the future world exists, in that future world. Interpretive logic defines a language or requests an interpretation, with the same unification as the base logic.
+```
+% :- OVER
+```
+
+```
+; @choose(BINDING, OVER)
+```
+
+```
+; @distinct(BINDING, OVER)
+```
+
+```
+; @each(BINDING)
+```
+
+```
+; @each(BINDING, OVER)
+```
+
+```
+; @when(OVER)
+```
+
+```
+; @for(BINDING, OVER, STEP)
+```
+
+| ASCII | Unicode |
+| --- | --- |
+| `% :- parent(:ann, ?x)` | `% ← parent(:ann, ?x)` |
+| `chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `chosen-parent(?x) ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
+| `each-child(?x) :- parent(?x, :pat) ; @each(?x)` | `each-child(?x) ← parent(?x, :pat) ; @each(?x)` |
+| `ready-child(?x) :- parent(?x, :pat) ; @when(ready(?x))` | `ready-child(?x) ← parent(?x, :pat) ; @when(ready(?x))` |
 
 ---
 
-## 6. Composition of the base logic with the additional logics
+## 6. Additional Logic D: Existential
+
+This logic is about existence. A goal claims that a witness of the body exists. Chosen existence is `@choose`. The positions are **`A`**, **`C`**, and **`B`**. **`A`** is the goal. **`C`** is the range and queries the current graph. **`B`** is the invariant. The full account is in [existential.md](logics/existential.md).
+
+```
+% :- C
+```
+
+```
+%name(?a, ?b) :- C
+```
+
+```
+A :- C ; @choose(BINDING, OVER)
+```
+
+| ASCII | Unicode |
+| --- | --- |
+| `% :- parent(:ann, ?x)` | `% ← parent(:ann, ?x)` |
+| `%child(?x) :- parent(?x, :pat)` | `%child(?x) ← parent(?x, :pat)` |
+| `% :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `% ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
+
+---
+
+## 7. Composition
+
+These logics can be used separately or combined. The linear, modal, interpretive, quantified, and existential readings are in [linear.md](logics/linear.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md), [quantified.md](logics/quantified.md), and [existential.md](logics/existential.md).
+
+A composed statement keeps each logic's positions. Linear logic can only say versions of holds or not holds, and persistent or ephemeral. Modal logic says that a body holds in an existing world and, if the future world exists, in that future world. Interpretive logic defines a language or requests an interpretation, with the same unification as the base logic. A quantified form names a binding, a range, and a quantifier, and any of these logics can take it.
+
+---
+
+## 8. Composition of the base logic with the additional logics
 
 The base logic and the additional logics compose:
 
@@ -179,18 +244,20 @@ The base logic and the additional logics compose:
 - **Linear logic** ([linear.md](logics/linear.md))
 - **Modal logic** ([modal.md](logics/modal.md))
 - **Interpretive logic** ([interpretive.md](logics/interpretive.md))
+- **Quantified logics** ([quantified.md](logics/quantified.md))
+- **Existential logic** ([existential.md](logics/existential.md))
 
-Each logic keeps its own unification. The base logic and the interpretive logic query **`C`** against the current graph, unify **`B`** against **`C`**, and unify **`A`** against **`B`** and **`C`**. Linear logic does not unify **`C`**. Modal logic unifies **`B`** against all known worlds, **`C`** against the worlds **`B`** matched, and **`A`** against what **`B`** and **`C`** matched together with what **`C`** produces.
-
----
-
-## 7. Summary
-
-Linear, modal, and interpretive constructs are additional logics. The base language stays in [rpl.md](rpl.md). Each additional logic has its own document, and this document is the overview and quick reference.
+Each logic keeps its own unification. The base logic and the interpretive logic query **`C`** against the current graph, unify **`B`** against **`C`**, and unify **`A`** against **`B`** and **`C`**. Linear logic does not unify **`C`**. Modal logic unifies **`B`** against all known worlds, **`C`** against the worlds **`B`** matched, and **`A`** against what **`B`** and **`C`** matched together with what **`C`** produces. Existential logic queries **`C`** as the range of a witness. A quantified form attaches to a statement of any of these logics.
 
 ---
 
-## 8. Related Documents
+## 9. Summary
+
+Linear, modal, interpretive, and quantified constructs are additional logics. Existential logic is one of the quantified logics. The base language stays in [rpl.md](rpl.md). Each additional logic has its own document, and this document is the overview and quick reference.
+
+---
+
+## 10. Related Documents
 
 - [../README.md](../README.md) — RPL entry point and worked example.
 - [notation.md](notation.md) — Notation used to write logic down, and the rules for extending that notation.
@@ -199,5 +266,7 @@ Linear, modal, and interpretive constructs are additional logics. The base langu
 - [logics/linear.md](logics/linear.md) — Linear logic: holds, persistence, and ephemeral holdings.
 - [logics/modal.md](logics/modal.md) — Modal logic: worlds, places, and the hint.
 - [logics/interpretive.md](logics/interpretive.md) — Interpretive logic: named languages, specifications, and interpretations.
+- [logics/quantified.md](logics/quantified.md) — Quantified logics: binding, range, and quantifier.
+- [logics/existential.md](logics/existential.md) — Existential logic: existence of a witness.
 - [../theory.md](../theory.md) — Bloom/CALM grounding and formal-vs-mck layer.
 - [../vision.md](../vision.md) — Central ideas and design principles.

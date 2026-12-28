@@ -118,6 +118,26 @@ So `LOGIC-EXPR ':~' HEAD` and `LOGIC-EXPR '~:' HEAD` name the right-hand operand
 
 This naming is placed here as a reading of the current arrows. Whether it is instead a rule for extending the notation is left open.
 
+### 1.11 Quantified forms
+
+A quantified form names a quantifier, a binding, and what that binding ranges over. The writings now in use are:
+
+```
+% :- OVER
+%name :- OVER
+%name(?a, ?b) :- OVER
+; @when(OVER)
+; @choose(BINDING, OVER)
+; @distinct(BINDING, OVER)
+; @each(BINDING)
+; @each(BINDING, OVER)
+; @for(BINDING, OVER, STEP)
+```
+
+`;` attaches a quantified form to a statement. Several quantified forms on one statement are joined by `,`.
+
+What each writing means is stated in [quantified.md](logics/quantified.md) and, for existence, in [existential.md](logics/existential.md). The current RPL meanings of goals and abductives stay in [rpl.md §15](rpl.md#15-goals) and [rpl.md §16](rpl.md#16-activation--abductives).
+
 ---
 
 ## Part 2. Rules for extending the notation
@@ -156,6 +176,10 @@ A :- (C -: B)
 
 The grouping is the rule.
 
+### 2.5 A quantified form
+
+A new quantified form names a quantifier, a binding, and what that binding ranges over. A writing that omits the binding, or omits the range, says so in the logic that introduces it. Attachment of a quantified form to a statement of any logic uses `;`, as in Part 1 §1.11.
+
 ---
 
 ## Part 3. Unicode/ASCII compatibility
@@ -176,6 +200,6 @@ Identifier stems are lowercase ASCII kebab-case: a lowercase ASCII letter, then 
 
 - [rpl.md](rpl.md) — base normative specification of RPL.
 - [lrpl.md](lrpl.md) — lazy extension delta.
-- [logics.md](logics.md) — existential, modal, and interpretive logics.
+- [logics.md](logics.md) — linear, modal, interpretive, quantified, and existential logics.
 - [../glyphs.md](../glyphs.md) — presentation glyphs; ASCII remains canonical.
 - [../README.md](../README.md) — RPL entry point.

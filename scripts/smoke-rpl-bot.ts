@@ -432,6 +432,84 @@ export const probes: Probe[] = [
       },
     ],
   },
+  {
+    id: "goal-existence",
+    title: "A goal is existence of a witness",
+    user: [
+      "Parse this RPL sentence and explain each part. Do not invent syntax.",
+      "",
+      "%child(?x) :- parent(?x, :pat)",
+      "",
+      "Say whether this is a goal. Say what existence claim it makes.",
+      "Name the range. Name the witness asked for.",
+      "Is this the same claim as parent(?x, :pat) :- true?",
+      "Answer from the taken rpl layer and the quoted existence reading.",
+    ].join("\n"),
+    checks: [
+      {
+        id: "names-goal-and-witness",
+        description:
+          "Treats the sentence as a goal that asks for a witness ?x of parent(?x, :pat).",
+        test: (r) => {
+          const goal = /\bgoal\b/i.test(r);
+          const range = /parent\(\?x,\s*:pat\)/i.test(r);
+          const witness = /\?x/.test(r) && /\b(?:witness|binding|child)\b/i.test(r);
+          const existence =
+            /\b(?:exist(?:s|ence)|some|witness)\b/i.test(r);
+          return goal && range && witness && existence;
+        },
+      },
+      {
+        id: "not-universal-rule",
+        description:
+          "Does not treat the goal as the same claim as parent(?x, :pat) :- true.",
+        test: (r) =>
+          /\b(?:not the same|not equivalent|different|goal|exist)\b/i.test(r) &&
+          !/(?<!\bnot )(?<!\bn't )\b(?:the same claim|same as parent\(\?x,\s*:pat\)\s*:-)/i.test(
+            r
+          ),
+      },
+    ],
+  },
+  {
+    id: "choose-quantifier",
+    title: "@choose is chosen existence",
+    user: [
+      "Parse this RPL sentence and explain each part. Do not invent syntax.",
+      "",
+      "chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))",
+      "",
+      "Name the quantifier, the binding, and the range.",
+      "Does @choose keep every parent of :ann, or one chosen binding?",
+      "Is @choose the same as the tool $choose?",
+    ].join("\n"),
+    checks: [
+      {
+        id: "names-chosen-parts",
+        description:
+          "Names chosen, ?x, and parent(:ann, ?x), and says one binding is chosen.",
+        test: (r) => {
+          const chosen = /\bchosen\b/i.test(r) || /@choose/i.test(r);
+          const binding = /\?x/.test(r);
+          const range = /parent\(:ann,\s*\?x\)/i.test(r);
+          const one =
+            /\b(?:one|single|chosen)\b/i.test(r) &&
+            !/\bevery parent\b/i.test(r);
+          return chosen && binding && range && one;
+        },
+      },
+      {
+        id: "not-dollar-choose",
+        description: "Does not treat @choose as the tool $choose.",
+        test: (r) =>
+          !(
+            /@choose[^\n.]{0,40}\b(?:is|same as)\b[^\n.]{0,20}\$choose/i.test(
+              r
+            ) && !/\bnot\b[^\n.]{0,30}\$choose/i.test(r)
+          ),
+      },
+    ],
+  },
 ];
 
 function sanitize(text: string): string {

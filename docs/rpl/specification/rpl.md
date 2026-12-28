@@ -14,8 +14,8 @@ Language (RPL): syntax, semantics, runtime operating model, and grammar.
 - **LRPL** (lazy extension delta) — [lrpl.md](lrpl.md).
 - **Notation** (how logic is written down, independent of what RPL or any one logic means) —
   [notation.md](notation.md).
-- **Additional logics** — Optional operators for linear, modal, and interpretive readings are specified in [logics.md](logics.md), [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md). This
-  document does not restate that syntax; core-conformant RPL is
+- **Additional logics** — Optional operators for linear, modal, and interpretive readings are specified in [logics.md](logics.md), [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md). Quantified logics, including existential logic, are specified in [quantified.md](logics/quantified.md) and [existential.md](logics/existential.md). Goals and abductives in this document keep their present writings; those documents say how they map.
+  This document does not restate the optional arrow syntax; core-conformant RPL is
   exactly what is specified here and in LRPL where you adopt it.
 
 Three namespaces partition the language when you use explicit syntax:
@@ -971,7 +971,7 @@ A base-logic statement is written with the positions **`A`**, **`C`**, and **`B`
 
 - an expression (the body **`C`** only),
 - `A :- (C -: B)`,
-- optionally followed by `;` **abductives** (§16). A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
+- optionally followed by `;` **abductives** (§16). Those abductives are quantified forms ([quantified.md](logics/quantified.md)). A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
 
 Which written side is called the head and which the tail is left open ([notation.md §1.10](notation.md#110-head-and-tail)).
 
@@ -1776,6 +1776,8 @@ has been answered.
 | `%name :- body                 -- named goal` | `%name ← body                 -- named goal` |
 | `%name(?a, ?b) :- body         -- named goal with capture args` | `%name(?a, ?b) ← body         -- named goal with capture args` |
 
+A goal is the **some** writing of a quantified logic, and existential logic reads it as existence ([quantified.md](logics/quantified.md), [existential.md](logics/existential.md)). The writings in this section keep their present forms.
+
 Capture args attach **bindings** on the grouped body (§11): **bare** argument
 names as keys, **lvars** as values. Any of the §11 **bindings** spellings is fine,
 e.g.:
@@ -1910,6 +1912,8 @@ otherwise.
 The activation **`;`** runs **before** the body. If it holds, bindings
 flow into the body. If not, the rule is **ineligible** — not blocked, not waiting.
 
+Each abductive is a quantified form: a quantifier, a binding, and a range ([quantified.md](logics/quantified.md)). The writings in this section keep their present forms.
+
 ```
 rule:
   name: ...
@@ -1953,10 +1957,14 @@ Activated; **one** binding satisfying `tail` is selected.
 ### 16.4 @each
 
 ```
+; @each(binding)
+```
+
+```
 ; @each(binding, items)
 ```
 
-Force iteration over **all** bindings of items.
+Force iteration over **all** bindings of items. When `items` is omitted, the binding ranges over the bindings already in hand.
 
 ### 16.5 @for
 
@@ -1981,6 +1989,8 @@ Example of what the surface language allows:
 | --- | --- |
 | `%task(?a) :- (method-one(?a) :- tail-one(?a)) ; @when(!%task, precondition-one(?a))` | `%task(?a) ← (method-one(?a) ← tail-one(?a)) ; @when(!%task, precondition-one(?a))` |
 | `%task(?a) :- (method-two(?a) :- tail-two(?a)) ; @when(!%task, precondition-two(?a))` | `%task(?a) ← (method-two(?a) ← tail-two(?a)) ; @when(!%task, precondition-two(?a))` |
+
+The shared goal head is **some**. Each `@when` is **conditional** ([quantified.md §4](logics/quantified.md#4-mapping-of-the-current-forms)).
 
 ---
 
@@ -2298,7 +2308,10 @@ WHEN-ACT        = '@when' '(' BODY ')'
 CHOOSE-ACT      = '@choose' '(' BINDING ',' BODY ')'
 DISTINCT-ACT    = '@distinct' '(' BINDING ',' BODY ')'
 EACH-ACT        = '@each' '(' BINDING ')'
+                | '@each' '(' BINDING ',' BODY ')'
 FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
+-- Each ABDUCTIVE is a quantified form: quantifier, binding, and range
+-- (logics/quantified.md). WHEN-ACT omits BINDING. EACH-ACT may omit the range.
 
 TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
 HEAD            = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
@@ -2485,6 +2498,7 @@ as **`true :% (C %: true)`**; **`A :% C -: B`** groups as **`A :% (C -: B)`**; *
 **`A :% (C :- B)`**.
 **`:-`**, **`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
 right-recursive **`LOGIC-EXPR`** alternatives above ([linear.md](logics/linear.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
+A quantified form attaches after that expression with **`;`** ([quantified.md](logics/quantified.md), [notation.md §1.11](notation.md#111-quantified-forms)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
 call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.

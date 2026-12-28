@@ -361,7 +361,7 @@ When the agent cannot infer what an inferred value would even be — for example
 | --- | --- |
 | `measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1` | `measured(?box, ?next) ← ?box = ⟪width, height⟫, $_Δwidth :% (Δwidth = 1) %: false, ?next = ?box ⊕ $_Δwidth ⊨ ?next ~ ⟪?w, _⟫, ?w = 1` |
 
-**Not.** `++` is not `union`. A delta is not a trace. The ephemeral holding of that delta is still traced, and it is consumed rather than kept. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
+**Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
 
 ---
 

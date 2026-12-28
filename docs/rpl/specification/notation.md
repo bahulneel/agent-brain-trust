@@ -126,7 +126,7 @@ A **binding** is the syntax: the lvars a quantifier binds, written as one tuple.
 
 The **range** is what the binding ranges over.
 
-An **assignment** is a member of the domain.
+An **assignment** of a binding gives each of its lvars a value.
 
 The **domain** of a binder is the set of assignments of its binding under which its range holds against the current graph.
 

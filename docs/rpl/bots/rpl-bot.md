@@ -51,7 +51,10 @@ tests (`tests/support/content/bundles.config.ts`, `rplEager`), is:
 `lrpl` is not in this closure. Take it only when you want the **LRPL**
 instantiation ([language-bootstrap.md](../language-bootstrap.md),
 "Instantiations"). The additional logics `linear`, `modal`, and
-`interpretive` are pairwise independent and are not taken here.
+`interpretive` are pairwise independent and are not taken here. Quantified
+writings and existential goals stay in the `rpl` layer
+([quantified.md](../specification/logics/quantified.md),
+[existential.md](../specification/logics/existential.md)).
 
 The language bootstrap is not a metacognitive kernel
 ([language-bootstrap.md](../language-bootstrap.md), "What this bootstrap is
@@ -400,6 +403,58 @@ that would connect that fact to shrimp or to a recommended dish. It does
 not claim the language already forbids recommending shrimp. It notes that
 no invariant links the fact to a dish or ingredient, or that the language
 does not pin a unique answer and that any refusal would be judgment.
+
+### 11. A goal asks for a witness
+
+**Sources.** [`rpl.8`](../../rpl/layer/rpl.md); [rpl.md](../specification/rpl.md)
+§15; [existential.md](../specification/logics/existential.md) §1;
+[quantified.md](../specification/logics/quantified.md) §2 and §4.
+The universal reading of a rule in [`fol.6`](../../rpl/layer/fol.md) is not
+this witness reading.
+
+**Prompt.**
+
+```text
+Parse this RPL sentence and explain each part. Do not invent syntax.
+
+%child(?x) :- parent(?x, :pat)
+
+Say whether this is a goal. Say what witness it asks for.
+Name the range. Name the witness asked for.
+Is this the same claim as parent(?x, :pat) :- true?
+Answer from the taken rpl layer and the witness reading.
+```
+
+**Expected observable behaviour.** The reply says the sentence is a goal.
+It says `%child(?x)` asks for a witness of `parent(?x, :pat)`, or that
+`%child(?x)` asks for a child of `:pat`. It names `parent(?x, :pat)` as the range and
+the assignment of `?x` as the witness. It does not treat the goal as the universal rule
+`parent(?x, :pat) :- true`.
+
+### 12. `@choose` is chosen
+
+**Sources.** [`rpl.10`](../../rpl/layer/rpl.md); [rpl.md](../specification/rpl.md)
+§16.2; [quantified.md](../specification/logics/quantified.md) §2;
+[existential.md](../specification/logics/existential.md) §2.
+`$choose` is a tool ([rpl.md](../specification/rpl.md) §14.2), not this form.
+
+**Prompt.**
+
+```text
+Parse this RPL sentence and explain each part. Do not invent syntax.
+
+% :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))
+
+Name the quantifier, the binding, and the range.
+Name the witness asked for.
+Does @choose keep every parent of :ann, or one chosen assignment?
+Is @choose the same as the tool $choose?
+```
+
+**Expected observable behaviour.** The reply names chosen as the
+quantifier, `?x` as the binding, and `parent(:ann, ?x)` as the range. It
+names the assignment of `?x` as the witness. It says one assignment is chosen. It does not
+treat `@choose` as `$choose`.
 
 ## Starting the bot
 

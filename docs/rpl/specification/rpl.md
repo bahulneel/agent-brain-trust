@@ -14,8 +14,8 @@ Language (RPL): syntax, semantics, runtime operating model, and grammar.
 - **LRPL** (lazy extension delta) — [lrpl.md](lrpl.md).
 - **Notation** (how logic is written down, independent of what RPL or any one logic means) —
   [notation.md](notation.md).
-- **Additional logics** — Optional operators for linear, modal, and interpretive readings are specified in [logics.md](logics.md), [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md). This
-  document does not restate that syntax; core-conformant RPL is
+- **Additional logics** — Optional operators for linear, modal, and interpretive readings are specified in [logics.md](logics.md), [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md). Quantified forms, and existential logic, are specified in [quantified.md](logics/quantified.md) and [existential.md](logics/existential.md). Goals and abductives in this document keep their present writings; those documents say how they map.
+  This document does not restate the optional arrow syntax; core-conformant RPL is
   exactly what is specified here and in LRPL where you adopt it.
 
 Three namespaces partition the language when you use explicit syntax:
@@ -971,7 +971,7 @@ A base-logic statement is written with the positions **`A`**, **`C`**, and **`B`
 
 - an expression (the body **`C`** only),
 - `A :- (C -: B)`,
-- optionally followed by `;` **abductives** (§16). A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
+- optionally followed by `;` **abductives** (§16). `@choose` and two-argument `@each` are quantified forms ([quantified.md](logics/quantified.md)). One-argument `@each` is an abductive. `@when`, `@distinct`, and `@for` compose with a quantified form. A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
 
 Which written side is called the head and which the tail is left open ([notation.md §1.10](notation.md#110-head-and-tail)).
 
@@ -1776,6 +1776,8 @@ has been answered.
 | `%name :- body                 -- named goal` | `%name ← body                 -- named goal` |
 | `%name(?a, ?b) :- body         -- named goal with capture args` | `%name(?a, ?b) ← body         -- named goal with capture args` |
 
+The translation of a goal to **some** is in [quantified.md §4](logics/quantified.md#4-translation-of-the-current-forms). The writings in this section keep their present forms.
+
 Capture args attach **bindings** on the grouped body (§11): **bare** argument
 names as keys, **lvars** as values. Any of the §11 **bindings** spellings is fine,
 e.g.:
@@ -1910,6 +1912,8 @@ otherwise.
 The activation **`;`** runs **before** the body. If it holds, bindings
 flow into the body. If not, the rule is **ineligible** — not blocked, not waiting.
 
+The translation of `@choose` and two-argument `@each` is in [quantified.md §4](logics/quantified.md#4-translation-of-the-current-forms). One-argument `@each` is an abductive. `@when`, `@distinct`, and `@for` keep the meanings in this section. The writings in this section keep their present forms.
+
 ```
 rule:
   name: ...
@@ -1981,6 +1985,8 @@ Example of what the surface language allows:
 | --- | --- |
 | `%task(?a) :- (method-one(?a) :- tail-one(?a)) ; @when(!%task, precondition-one(?a))` | `%task(?a) ← (method-one(?a) ← tail-one(?a)) ; @when(!%task, precondition-one(?a))` |
 | `%task(?a) :- (method-two(?a) :- tail-two(?a)) ; @when(!%task, precondition-two(?a))` | `%task(?a) ← (method-two(?a) ← tail-two(?a)) ; @when(!%task, precondition-two(?a))` |
+
+The translation of the shared goal head is in [quantified.md §4](logics/quantified.md#4-translation-of-the-current-forms). Each `@when` keeps the meaning in §16.1.
 
 ---
 
@@ -2299,6 +2305,9 @@ CHOOSE-ACT      = '@choose' '(' BINDING ',' BODY ')'
 DISTINCT-ACT    = '@distinct' '(' BINDING ',' BODY ')'
 EACH-ACT        = '@each' '(' BINDING ')'
 FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
+-- CHOOSE-ACT is a quantified form (logics/quantified.md).
+-- EACH-ACT is the one-argument grammar writing. It is not a quantified form.
+-- WHEN-ACT, DISTINCT-ACT, and FOR-ACT compose with a quantified form.
 
 TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
 HEAD            = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
@@ -2345,7 +2354,8 @@ ATOM            = LABEL [ '^' NAME ]? '(' [ ARG [ ',' ARG ]* ]? ')'
 -- ATOM is a predicate symbol applied to terms (§9).
 -- An atom nested inside another atom's argument goes beyond plain Datalog.
 ASYNC-ATOM      = TOOL | ASYNC-VAR
-BINDING         = LITERAL | LITERAL ',' BINDING
+BINDING         = [ LITERAL { ',' LITERAL } ]
+-- An empty BINDING is the binding of a ground goal.
 STEP            = LITERAL | LITERAL ',' STEP
 
 EXPANSION       = '#' LVAR | '#' STRING

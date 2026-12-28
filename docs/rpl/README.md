@@ -22,7 +22,7 @@ reasoning state is easier to inspect, question, and improve.
 | [notation.md](specification/notation.md) | How logic is written down, and the rules for extending that notation |
 | [rpl spec](specification/rpl.md) | Normative base spec: syntax, semantics, runtime, grammar |
 | [lrpl spec](specification/lrpl.md) | Normative LRPL delta (lazy expressions, memos, stdlib) |
-| [logics.md](specification/logics.md) | Additional logics overview; normative accounts in [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), [interpretive.md](specification/logics/interpretive.md) |
+| [logics.md](specification/logics.md) | Additional logics overview; normative accounts in [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), [interpretive.md](specification/logics/interpretive.md), [quantified.md](specification/logics/quantified.md), [existential.md](specification/logics/existential.md) |
 | [glyphs.md](glyphs.md) | Presentation glyphs for the logic-pair connectives (ASCII stays canonical) |
 | [tutorial/](tutorial/) | Continuations of the worked example (full recipe protocol, cook mode, kitchen context, scheduling, handoff) |
 
@@ -229,7 +229,7 @@ one capability.
 
 `$json` is a base RPL built-in ([rpl spec](specification/rpl.md) §14.2; [`rpl.12`](../../rpl/layer/rpl.md)). LRPL builtins such as `$write` and `$index` are specified in
 [lrpl spec](specification/lrpl.md). Optional interpretive and modal
-operators are in [logics.md](specification/logics.md), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md).
+operators are in [logics.md](specification/logics.md), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md). Quantified forms and existential logic are in [quantified.md](specification/logics/quantified.md) and [existential.md](specification/logics/existential.md).
 
 ---
 
@@ -286,7 +286,7 @@ RPL is a protocol language, not a programming language:
 - [notation.md](specification/notation.md) — How logic is written down, and the rules for extending that notation.
 - [rpl spec](specification/rpl.md) — Base specification: syntax, semantics, execution model, grammar.
 - [lrpl spec](specification/lrpl.md) — LRPL delta: lazy evaluation, memos, satisfactory quiescence, stdlib.
-- [logics.md](specification/logics.md) — Additional logic frameworks: overview and quick reference; [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md) — normative accounts.
+- [logics.md](specification/logics.md) — Additional logic frameworks: overview and quick reference; [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), [interpretive.md](specification/logics/interpretive.md), [quantified.md](specification/logics/quantified.md), and [existential.md](specification/logics/existential.md) — normative accounts.
 - [glyphs.md](glyphs.md) — Presentation glyphs for the logic-pair connectives; ASCII remains canonical.
 - [tutorial/](tutorial/) — Full recipe protocol, cook mode, kitchen context, scheduling, handoff.
 - [scope.md](scope.md) — Scope, boundaries, and document map.

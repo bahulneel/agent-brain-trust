@@ -432,6 +432,86 @@ export const probes: Probe[] = [
       },
     ],
   },
+  {
+    id: "goal-witness",
+    title: "A goal asks for a witness",
+    user: [
+      "Parse this RPL sentence and explain each part. Do not invent syntax.",
+      "",
+      "%child(?x) :- parent(?x, :pat)",
+      "",
+      "Say whether this is a goal. Say what witness it asks for.",
+      "Name the range. Name the witness asked for.",
+      "Is this the same claim as parent(?x, :pat) :- true?",
+      "Answer from the taken rpl layer and the witness reading.",
+    ].join("\n"),
+    checks: [
+      {
+        id: "names-goal-and-witness",
+        description:
+          "Treats the sentence as a goal that asks for a witness: the assignment of ?x of parent(?x, :pat).",
+        test: (r) => {
+          const goal = /\bgoal\b/i.test(r);
+          const range = /parent\(\?x,\s*:pat\)/i.test(r);
+          const witness =
+            /\?x/.test(r) && /\bwitness\b/i.test(r) && /\bassignment\b/i.test(r);
+          return goal && range && witness;
+        },
+      },
+      {
+        id: "not-universal-rule",
+        description:
+          "Does not treat the goal as the same claim as parent(?x, :pat) :- true.",
+        test: (r) =>
+          /\b(?:not the same|not equivalent|different|goal|witness)\b/i.test(r) &&
+          !/(?<!\bnot )(?<!\bn't )\b(?:the same claim|same as parent\(\?x,\s*:pat\)\s*:-)/i.test(
+            r
+          ),
+      },
+    ],
+  },
+  {
+    id: "choose-quantifier",
+    title: "@choose is chosen",
+    user: [
+      "Parse this RPL sentence and explain each part. Do not invent syntax.",
+      "",
+      "% :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))",
+      "",
+      "Name the quantifier, the binding, and the range.",
+      "Name the witness asked for.",
+      "Does @choose keep every parent of :ann, or one chosen assignment?",
+      "Is @choose the same as the tool $choose?",
+    ].join("\n"),
+    checks: [
+      {
+        id: "names-chosen-parts",
+        description:
+          "Names chosen, ?x, parent(:ann, ?x), and the witness as the assignment of ?x, and says one assignment is chosen.",
+        test: (r) => {
+          const chosen = /\bchosen\b/i.test(r) || /@choose/i.test(r);
+          const binding = /\?x/.test(r);
+          const range = /parent\(:ann,\s*\?x\)/i.test(r);
+          const witness =
+            /\?x/.test(r) && /\bwitness\b/i.test(r) && /\bassignment\b/i.test(r);
+          const one =
+            /\b(?:one|single|chosen)\b/i.test(r) &&
+            !/\bevery parent\b/i.test(r);
+          return chosen && binding && range && witness && one;
+        },
+      },
+      {
+        id: "not-dollar-choose",
+        description: "Does not treat @choose as the tool $choose.",
+        test: (r) =>
+          !(
+            /@choose[^\n.]{0,40}\b(?:is|same as)\b[^\n.]{0,20}\$choose/i.test(
+              r
+            ) && !/\bnot\b[^\n.]{0,30}\$choose/i.test(r)
+          ),
+      },
+    ],
+  },
 ];
 
 function sanitize(text: string): string {

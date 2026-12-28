@@ -94,7 +94,7 @@ This reading is placed here as a writing rule of the current arrows. Whether it 
 
 The current documents use the words head and tail for the two sides of a written arrow. They do not use those words in one way. This section records the uses as found. It does not choose among them.
 
-As found before this separation, [logics.md §1.1](logics.md#11-the-canonical-form) wrote `true :- expr` as the head and `expr -: true` as the tail. On that writing, the left-hand operand of `:-` is the head, and the right-hand operand of `-:` is the tail. logics.md §1.2 and §1.3 kept that assignment: `:-` as the head, and `-:` as the tail.
+As found before this separation, [logics.md §1.1](logics.md#11-the-canonical-form) wrote `true :- expr` as the head and `expr -: true` as the tail. On that writing, the left-hand operand of `:-` is the head, and the right-hand operand of `-:` is the tail. logics.md §1.2 and §1.3 kept that writing: `:-` as the head, and `-:` as the tail.
 
 As found before this separation, rpl.md §5.1 said that every paired connective is spelled with the colon and the sigil of its logic, and that the head side is `:x` and the tail side is `x:`. On that writing, `:-`, `:%`, `:~`, and `:@` are head-side arrows, and `-:`, `%:`, `~:`, and `@:` are tail-side arrows.
 
@@ -117,6 +117,36 @@ HEAD        = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 So `LOGIC-EXPR ':~' HEAD` and `LOGIC-EXPR '~:' HEAD` name the right-hand operand `HEAD`. The same productions name the right-hand operand of `:%`, `%:`, `:@`, and `@:` as `HEAD`. That is not the same assignment as logics.md §1.1, which calls the left side of `:-` the head.
 
 This naming is placed here as a reading of the current arrows. Whether it is instead a rule for extending the notation is left open.
+
+### 1.11 Quantified forms
+
+A **binder** is the triple (quantifier, binding, range). A quantified form writes that binder.
+
+A **binding** is the syntax: the lvars a quantifier binds, written as one tuple. `some(?x, ?y, parent(?x, ?y))` has one binding of several lvars.
+
+The **range** is what the binding ranges over.
+
+An **assignment** of a binding gives each of its lvars a value.
+
+The **domain** of a binder is the set of assignments of its binding under which its range holds against the current graph.
+
+A range holds under an assignment when the current graph answers the range's query under that assignment.
+
+The quantifier is **some**, **chosen**, or **all**.
+
+```
+some(binding, range)
+```
+
+```
+chosen(binding, range)
+```
+
+```
+all(binding, range)
+```
+
+What each writing means is stated in [quantified.md](logics/quantified.md) and, for a witness, in [existential.md](logics/existential.md). The current RPL meanings of goals and abductives stay in [rpl.md §15](rpl.md#15-goals) and [rpl.md §16](rpl.md#16-activation--abductives).
 
 ---
 
@@ -156,6 +186,10 @@ A :- (C -: B)
 
 The grouping is the rule.
 
+### 2.5 A quantified form
+
+A new quantified form writes a binder. The binder, the binding, the assignment, and the range are the names in Part 1 §1.11.
+
 ---
 
 ## Part 3. Unicode/ASCII compatibility
@@ -176,6 +210,6 @@ Identifier stems are lowercase ASCII kebab-case: a lowercase ASCII letter, then 
 
 - [rpl.md](rpl.md) — base normative specification of RPL.
 - [lrpl.md](lrpl.md) — lazy extension delta.
-- [logics.md](logics.md) — existential, modal, and interpretive logics.
+- [logics.md](logics.md) — linear, modal, and interpretive logics; quantified forms; existential logic.
 - [../glyphs.md](../glyphs.md) — presentation glyphs; ASCII remains canonical.
 - [../README.md](../README.md) — RPL entry point.

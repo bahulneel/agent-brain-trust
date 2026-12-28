@@ -14,6 +14,10 @@ function check(probeId: string, checkId: string): Check {
 const orderMatters = check("possibility-order", "order-matters");
 const possibleThenJustifier = check("possibility-order", "possible-then-justifier");
 const notInterchangeable = check("necessity-vs-possibility", "not-interchangeable");
+const namesGoalAndWitness = check("goal-witness", "names-goal-and-witness");
+const notUniversalRule = check("goal-witness", "not-universal-rule");
+const namesChosenParts = check("choose-quantifier", "names-chosen-parts");
+const notDollarChoose = check("choose-quantifier", "not-dollar-choose");
 
 const earlierRight = [
   "No. The two operators are not interchangeable.",
@@ -54,10 +58,10 @@ const earlierWrong = [
 ] as const;
 
 describe("run-3 probes 8-9 scoring", () => {
-  it("accepts replies that name :Rare as made possible and BlackSwan as the justifier", () => {
+  it("accepts replies that name the middle theme as the body and the reading from B to A", () => {
     for (const reply of [
-      ":Rare is what is made possible, and BlackSwan justifies it.",
-      "B is :Rare, the thing made possible; A is BlackSwan, which justifies it.",
+      "theme(:dark) in the middle is the body, and the reading goes from B to A.",
+      "The body is theme(:dark). The reading goes from B to A.",
     ]) {
       expect(possibleThenJustifier.test(reply), `possible-then-justifier should pass: ${reply}`).toBe(
         true
@@ -97,5 +101,31 @@ describe("run-3 probes 8-9 scoring", () => {
       expect(orderMatters.test(reply), `probe 8 should fail: ${reply}`).toBe(false);
       expect(notInterchangeable.test(reply), `probe 9 should fail: ${reply}`).toBe(false);
     }
+  });
+});
+
+describe("quantified and existential probe scoring", () => {
+  it("accepts a goal that asks for a witness", () => {
+    const reply =
+      "This is a goal. It asks for a witness: parent(?x, :pat) is the range and the assignment of ?x is the witness. It is not the same claim as parent(?x, :pat) :- true.";
+    expect(namesGoalAndWitness.test(reply)).toBe(true);
+    expect(notUniversalRule.test(reply)).toBe(true);
+  });
+
+  it("rejects a goal treated as the universal rule", () => {
+    const reply = "This is the same claim as parent(?x, :pat) :- true.";
+    expect(notUniversalRule.test(reply)).toBe(false);
+  });
+
+  it("accepts @choose as one chosen assignment", () => {
+    const reply =
+      "The quantifier is chosen. The binding is ?x. The range is parent(:ann, ?x). The witness is the assignment of ?x. @choose keeps one chosen assignment. It is not $choose.";
+    expect(namesChosenParts.test(reply)).toBe(true);
+    expect(notDollarChoose.test(reply)).toBe(true);
+  });
+
+  it("rejects treating @choose as $choose", () => {
+    const reply = "@choose is the same as $choose.";
+    expect(notDollarChoose.test(reply)).toBe(false);
   });
 });

@@ -177,13 +177,13 @@
 
 ### rpl.8 — A goal is an existential problem
 
-**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness.
+**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness. A goal translates to some. The domain of some is in [quantified.md §1](../../docs/rpl/specification/logics/quantified.md#1-shape).
 
 **FOL reading.** ∃x⃗ BODY(x⃗). Several `%` rules disjoin (`fol.4`).
 
 **Surface.** `% :- body`, `%name :- body`, `%name(?a, ?b) :- body`.
 
-**Spec.** [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals).
+**Spec.** [rpl.md §15](../../docs/rpl/specification/rpl.md#15-goals), [existential.md](../../docs/rpl/specification/logics/existential.md), [quantified.md](../../docs/rpl/specification/logics/quantified.md).
 
 **Example.**
 
@@ -221,13 +221,13 @@
 
 ### rpl.10 — Abductives activate; they do not generate
 
-**Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule.
+**Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule. `@choose` translates to chosen. Two-argument `@each` translates to all. `@when`, `@distinct`, and `@for` compose with a quantified form.
 
 **FOL reading.** *Comment.* Formal, not Horn generators ([theory.md](../../docs/rpl/theory.md#layers-formal-and-mck)).
 
 **Surface.** `HEAD :- EXPR ; ABDUCTIVE`.
 
-**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation--abductives).
+**Spec.** [rpl.md §16](../../docs/rpl/specification/rpl.md#16-activation--abductives), [quantified.md](../../docs/rpl/specification/logics/quantified.md).
 
 **Example.**
 

@@ -241,7 +241,7 @@
 
 ### rpl.10a — Inference modes (default, goal, linear)
 
-**Law.** Inference is inductive by default; goals bias deductive reading; linear operators say whether a formula holds in the current graph and whether that holding is persistent or ephemeral. One expression may mix these readings. The agent may evaluate in any order if the result matches the modelled inference. `:-` has no fixed direction from one side to the other.
+**Law.** Inference is inductive by default; goals bias deductive reading; linear operators: `A` and `B` query the current graph; `A` says holds or not holds, and `B` says persistent or ephemeral. One expression may mix these readings. The agent may evaluate in any order if the result matches the modelled inference. `:-` has no fixed direction from one side to the other.
 
 **FOL reading.** *Comment.* Modes describe how authors read rules, not a mandated engine algorithm.
 

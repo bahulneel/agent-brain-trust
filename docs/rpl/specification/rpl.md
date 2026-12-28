@@ -1079,8 +1079,8 @@ cases that could explain the body.
 
 By default, inference in a program is treated as **inductive**. A **goal** (`%…`,
 §15) shifts the surrounding work toward **deductive** reading (witness-seeking from
-a stated **`A`**). **Linear** operators (`:%`, `%:`, [linear.md](logics/linear.md))
-say whether a formula holds in the current graph, and whether that holding is persistent or ephemeral. A
+a stated **`A`**). **Linear** operators (`:%`, `%:`, [linear.md](logics/linear.md)):
+**`A`** and **`B`** query the current graph; **`A`** says holds or not holds, and **`B`** says persistent or ephemeral. A
 single expression may mix all three readings at once.
 
 The arrows in rules and additional logics can be read as modelling these modes, but

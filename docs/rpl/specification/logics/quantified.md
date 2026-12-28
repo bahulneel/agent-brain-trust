@@ -26,11 +26,13 @@ The binding is written as a `BINDING` ([rpl.md](../rpl.md) Appendix).
 
 The quantifiers are **some**, **chosen**, and **all**. **Some** and **chosen** stay two operators.
 
-The domain of **some** is the set of assignments for which the range holds. A goal asks for a witness from that domain.
+The domain of **some** is the set of assignments for which the range holds. A goal asks for a witness from that domain. **Some** fails on an empty domain.
 
-The choice function of **chosen** selects one assignment from the domain of **some** of the same binding and range. If that domain is empty, the activation does not hold.
+The choice function of **chosen** takes the domain of **some** of the same binding and range and returns a member of that domain. That is the membership law. The chosen assignment binds the body's lvars.
 
-The domain of **all** is the set of assignments for which the range holds. **All** takes the statement once for each assignment in that domain.
+The domain of **all** is the set of assignments for which the range holds. **All** holds on an empty domain. **All** takes the body once for each assignment in that domain.
+
+Nested quantifiers read right-associatively: the inner one is evaluated under each assignment of the outer one. A goal that carries **some**, followed by **chosen**, is **some** whose range is evaluated under the assignment that **chosen** returns.
 
 A statement of any logic may take `@choose` or two-argument `@each` after the activation **`;`** ([rpl.md §16](../rpl.md#16-activation--abductives)):
 
@@ -101,7 +103,7 @@ theme(?theme) ~: true ^ {:place :preferences} ; @when(ready)
 'SELECT parent FROM family' @: sql(_) ; @when(ready)
 ```
 
-A goal already carries **some**. A further quantified form may follow it:
+A goal already carries **some**. A further quantified form may follow it. Nested quantifiers read right-associatively:
 
 ```
 % :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))

@@ -137,7 +137,7 @@ a serve time, a recipe **locks** ingredient lines.
 
 Two different “bootstraps” appear in these docs. Do not mix them.
 
-**Language bootstrap** — named layers for what the notation means. Start at [language-bootstrap.md](language-bootstrap.md). Take the **RPL** closure for the base language, **LRPL** to add lazy evaluation, and `existential` / `modal` / `interpretive` as needed. Normative detail stays in [rpl spec](specification/rpl.md) (shell mode is §15.9; `$json` is §14.2).
+**Language bootstrap** — named layers for what the notation means. Start at [language-bootstrap.md](language-bootstrap.md). Take the **RPL** closure for the base language, **LRPL** to add lazy evaluation, and `linear` / `modal` / `interpretive` as needed. Normative detail stays in [rpl spec](specification/rpl.md) (shell mode is §15.9; `$json` is §14.2).
 
 **Session bootstrap** — turning RPL on in **system or project** instructions so Markdown in scope is the RPL surface: structure and prose **materialise** into relations as they are encountered (see [motivation.md](motivation.md) on prose-first authoring). Shell turns, signatures on headings, and fenced `rpl` blocks then behave as specified without an extra “how to read this” layer.
 

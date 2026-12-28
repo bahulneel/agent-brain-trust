@@ -4,7 +4,7 @@
 
 **Depends on.** [`rpl`](rpl.md).
 
-**Not provided.** A new relational core. Every valid `rpl` program remains valid. LRPL builds only on base RPL. It needs no modal, existential, or other additional logic.
+**Not provided.** A new relational core. Every valid `rpl` program remains valid. LRPL builds only on base RPL. It needs no modal, linear, or other additional logic.
 
 Hosts that *run* LRPL also take [`runtime.rpl`](runtime/rpl.md) (and usually [`source.rpl`](source/rpl.md), [`mck`](mck.md)). Those are not dependencies of this layer’s *meaning*.
 

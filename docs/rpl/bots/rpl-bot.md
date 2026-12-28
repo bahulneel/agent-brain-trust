@@ -50,7 +50,7 @@ tests (`tests/support/content/bundles.config.ts`, `rplEager`), is:
 
 `lrpl` is not in this closure. Take it only when you want the **LRPL**
 instantiation ([language-bootstrap.md](../language-bootstrap.md),
-"Instantiations"). The additional logics `existential`, `modal`, and
+"Instantiations"). The additional logics `linear`, `modal`, and
 `interpretive` are pairwise independent and are not taken here.
 
 The language bootstrap is not a metacognitive kernel

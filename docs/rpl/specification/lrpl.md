@@ -6,7 +6,7 @@ LRPL inherits the **declarative reading** of surface syntax (see [motivation.md]
 below add **meaning** for lazy evaluation, memos, and warrants, not a mandatory
 execution recipe.
 
-LRPL builds only on base RPL. It needs no modal, existential, or other
+LRPL builds only on base RPL. It needs no modal, linear, or other
 additional logic.
 
 ---

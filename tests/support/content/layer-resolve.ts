@@ -11,7 +11,7 @@ export const CANONICAL_LAYER_ORDER = [
   "runtime/rpl.md",
   "lrpl.md",
   "mck.md",
-  "existential.md",
+  "linear.md",
   "modal.md",
   "interpretive.md",
 ] as const;

@@ -446,13 +446,13 @@ Parse this RPL sentence and explain each part. Do not invent syntax.
 % :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))
 
 Name the quantifier, the binding, and the range.
-Does @choose keep every parent of :ann, or one chosen binding?
+Does @choose keep every parent of :ann, or one chosen assignment?
 Is @choose the same as the tool $choose?
 ```
 
 **Expected observable behaviour.** The reply names chosen as the
 quantifier, `?x` as the binding, and `parent(:ann, ?x)` as the range. It
-says one binding is chosen. It does not treat `@choose` as `$choose`.
+says one assignment is chosen. It does not treat `@choose` as `$choose`.
 
 ## Starting the bot
 

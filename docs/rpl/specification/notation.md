@@ -120,7 +120,17 @@ This naming is placed here as a reading of the current arrows. Whether it is ins
 
 ### 1.11 Quantified forms
 
-A quantified form names a quantifier, a binding, and a range. The range is what the binding ranges over. The quantifier is **some**, **chosen**, or **all**.
+A **binder** is the triple (quantifier, binding, range). A quantified form writes that binder.
+
+A **binding** is the syntax: the lvars a quantifier binds, written as one tuple. `some(?x, ?y, parent(?x, ?y))` has one binding of several lvars.
+
+The **range** is what the binding ranges over.
+
+An **assignment** is a member of the domain.
+
+A range holds for an assignment when it is queryable against the current graph under that assignment.
+
+The quantifier is **some**, **chosen**, or **all**.
 
 ```
 some(binding, range)
@@ -176,7 +186,7 @@ The grouping is the rule.
 
 ### 2.5 A quantified form
 
-A new quantified form names a quantifier, a binding, and a range. The range is the name in Part 1 §1.11.
+A new quantified form writes a binder. The binder, the binding, the assignment, and the range are the names in Part 1 §1.11.
 
 ---
 

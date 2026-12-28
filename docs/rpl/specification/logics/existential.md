@@ -1,6 +1,6 @@
 # Existential Logic
 
-Existential logic is the some and chosen reading of a quantified form, in the lexicon of a witness. The overview is in [logics.md §6](../logics.md#6-existential-logic). The binder is in [quantified.md](quantified.md).
+Existential logic is the some and chosen reading of a quantified form, in the lexicon of a witness. The overview is in [logics.md §6](../logics.md#6-existential-logic). The binder is defined in [notation.md §1.11](../notation.md#111-quantified-forms). The quantified form is in [quantified.md](quantified.md).
 
 ## 1. Some
 
@@ -44,7 +44,7 @@ The name and the capture arguments stay with the goal writing. The quantified fo
 chosen(binding, range)
 ```
 
-The choice function selects one binding from the domain of the range. That binding is the chosen witness.
+The choice function selects one assignment from the domain of **some**. That assignment is the chosen witness.
 
 ```
 % :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))

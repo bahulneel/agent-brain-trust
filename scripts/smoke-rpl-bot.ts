@@ -478,14 +478,14 @@ export const probes: Probe[] = [
       "% :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))",
       "",
       "Name the quantifier, the binding, and the range.",
-      "Does @choose keep every parent of :ann, or one chosen binding?",
+      "Does @choose keep every parent of :ann, or one chosen assignment?",
       "Is @choose the same as the tool $choose?",
     ].join("\n"),
     checks: [
       {
         id: "names-chosen-parts",
         description:
-          "Names chosen, ?x, and parent(:ann, ?x), and says one binding is chosen.",
+          "Names chosen, ?x, and parent(:ann, ?x), and says one assignment is chosen.",
         test: (r) => {
           const chosen = /\bchosen\b/i.test(r) || /@choose/i.test(r);
           const binding = /\?x/.test(r);

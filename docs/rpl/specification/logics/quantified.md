@@ -1,14 +1,14 @@
 # Quantified forms
 
-A quantified form names a quantifier, a binding, and a range. The range is defined in [notation.md §1.11](../notation.md#111-quantified-forms). The overview is in [logics.md §5](../logics.md#5-quantified-forms). Existential logic is the some and chosen reading of this form; its account is in [existential.md](existential.md).
+A quantified form writes a binder. The binder, the binding, the assignment, and the range are defined in [notation.md §1.11](../notation.md#111-quantified-forms). The overview is in [logics.md §5](../logics.md#5-quantified-forms). Existential logic is the some and chosen reading of this form; its account is in [existential.md](existential.md).
 
-A witness is a binding of the range for which the range holds.
+A witness is an assignment for which the range holds.
 
 Any logic that extends the notation can take a quantified form. The statement keeps that logic's own arrows and positions.
 
 ## 1. Shape
 
-The three parts are the quantifier, the binding, and the range.
+The three parts of the binder are the quantifier, the binding, and the range ([notation.md §1.11](../notation.md#111-quantified-forms)).
 
 ```
 some(binding, range)
@@ -22,15 +22,15 @@ chosen(binding, range)
 all(binding, range)
 ```
 
-The binding is a literal, or a conjunction of literals ([rpl.md](../rpl.md) Appendix, `BINDING`).
+The binding is written as a `BINDING` ([rpl.md](../rpl.md) Appendix).
 
 The quantifiers are **some**, **chosen**, and **all**. **Some** and **chosen** stay two operators.
 
-The domain of **some** is the set of bindings of the range for which the range holds. A goal asks for a witness from that domain.
+The domain of **some** is the set of assignments for which the range holds. A goal asks for a witness from that domain.
 
-The choice function of **chosen** selects one binding of the binding from the domain of the range. If that domain is empty, the activation does not hold.
+The choice function of **chosen** selects one assignment from the domain of **some** of the same binding and range. If that domain is empty, the activation does not hold.
 
-The domain of **all** is the set of bindings of the range for which the range holds. **All** takes the statement once for each binding in that domain.
+The domain of **all** is the set of assignments for which the range holds. **All** takes the statement once for each assignment in that domain.
 
 A statement of any logic may take `@choose` or two-argument `@each` after the activation **`;`** ([rpl.md §16](../rpl.md#16-activation--abductives)):
 
@@ -137,7 +137,7 @@ some(?x, parent(?x, :pat))
 some(?x, parent(?x, :pat))
 ```
 
-[rpl.md §15](../rpl.md#15-goals) says: "A **goal** is a rule whose head is in the **`%`** namespace. Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered." [rpl.8](../../../rpl/layer/rpl.md) says: "Unbound arguments ask for a witness." The domain of **some** is the bindings of the range for which the range holds. The two sides agree: the goal asks for a witness from that domain.
+[rpl.md §15](../rpl.md#15-goals) says: "A **goal** is a rule whose head is in the **`%`** namespace. Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered." [rpl.8](../../../rpl/layer/rpl.md) says: "Unbound arguments ask for a witness." The domain of **some** is the assignments for which the range holds. The two sides agree: the goal asks for a witness from that domain.
 
 Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md#151-goal-syntax)). They are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding.
 
@@ -153,7 +153,7 @@ Goals drive execution. A logged goal with a body asserts the rule. It does not c
 chosen(?x, parent(:ann, ?x))
 ```
 
-[rpl.md §16.2](../rpl.md#162-choose) says: "Activated; **one** binding satisfying `tail` is selected." The choice function of **chosen** selects one binding from the domain of the range. The two sides agree. [rpl.md §16](../rpl.md#16-activation--abductives) says: "The activation **`;`** runs **before** the body. If it holds, bindings flow into the body. If not, the rule is **ineligible** — not blocked, not waiting." If the domain is empty, the rule is ineligible.
+[rpl.md §16.2](../rpl.md#162-choose) says: "Activated; **one** binding satisfying `tail` is selected." The choice function of **chosen** selects one assignment from the domain of **some** of the same binding and range. The two sides agree. [rpl.md §16](../rpl.md#16-activation--abductives) says: "The activation **`;`** runs **before** the body. If it holds, bindings flow into the body. If not, the rule is **ineligible** — not blocked, not waiting." If the domain is empty, the rule is ineligible.
 
 [rpl.md §16.4](../rpl.md#164-each) writes `; @each(binding, items)` and says: "Force iteration over **all** bindings of items." That prose defines two-argument `@each`. The second argument is written `items`. That argument is the range.
 
@@ -167,7 +167,7 @@ Two-argument `@each` translates to **all**. The binding and the range are the tw
 all(?x, parent(?x, :pat))
 ```
 
-The identity of the two sides is derived as follows. §16.4 says force iteration over all bindings of items. Items is the range. Iteration over all bindings of the range takes each of those bindings. The domain of **all** is those bindings. Taking the statement once for each binding in that domain is that iteration. The two sides agree.
+The identity of the two sides is derived as follows. §16.4 says force iteration over all bindings of items. Items is the range. Iteration over all bindings of the range takes each assignment for which the range holds. The domain of **all** is those assignments. Taking the statement once for each assignment in that domain is that iteration. The two sides agree.
 
 The grammar writing `; @each(binding)` is left as it is. It is not given a new meaning here.
 

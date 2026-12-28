@@ -117,9 +117,9 @@ describe("quantified and existential probe scoring", () => {
     expect(notUniversalRule.test(reply)).toBe(false);
   });
 
-  it("accepts @choose as one chosen binding", () => {
+  it("accepts @choose as one chosen assignment", () => {
     const reply =
-      "The quantifier is chosen. The binding is ?x. The range is parent(:ann, ?x). @choose keeps one chosen binding. It is not $choose.";
+      "The quantifier is chosen. The binding is ?x. The range is parent(:ann, ?x). @choose keeps one chosen assignment. It is not $choose.";
     expect(namesChosenParts.test(reply)).toBe(true);
     expect(notDollarChoose.test(reply)).toBe(true);
   });

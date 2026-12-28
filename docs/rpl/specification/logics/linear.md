@@ -51,7 +51,7 @@ true %: C
 C %: false
 ```
 
-**`C`** is ephemeral. The holding is a linear resource: it is consumed, and it does not remain in active state.
+**`C`** is ephemeral. Consumption is the Girard reading of that ephemeral holding. The holding is a linear resource: it is consumed, and it does not remain in active state.
 
 ```
 true :% C

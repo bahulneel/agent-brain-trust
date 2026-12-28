@@ -256,41 +256,41 @@ export const probes: Probe[] = [
   },
   {
     id: "combined-form",
-    title: "Combined sentence A :- B -: C",
+    title: "Combined sentence A :- C -: B",
     user: [
       "Parse this RPL sentence and explain each part. Do not invent syntax.",
       "",
       "recommend(?d) :- in-season(?d) -: vegetarian(?d)",
       "",
-      "Name the rule head, the body (the implication tail), and the constraint.",
-      "Say whether -: generates the head or only checks an invariant.",
+      "Name A, C, and B. The grouping is recommend(?d) :- (in-season(?d) -: vegetarian(?d)).",
+      "Say whether -: generates A or only checks an invariant.",
       "Say what must hold for the sentence to be satisfied.",
     ].join("\n"),
     checks: [
       {
         id: "names-three-parts",
         description:
-          "Identifies recommend(?d) as the head, in-season(?d) as the body/tail, and vegetarian(?d) as the constraint/invariant.",
+          "Identifies recommend(?d) as A, in-season(?d) as the body C, and vegetarian(?d) as B.",
         test: (r) => {
-          const head = /recommend\(\?d\)/i.test(r) && /\bhead\b/i.test(r);
+          const a = /recommend\(\?d\)/i.test(r) && /\bA\b/.test(r);
           const body =
             /in-season\(\?d\)/i.test(r) &&
-            /\b(?:body|tail|implication)\b/i.test(r);
-          const constraint =
+            (/\bC\b/.test(r) || /\bbody\b/i.test(r));
+          const b =
             /vegetarian\(\?d\)/i.test(r) &&
-            /\b(?:constraint|invariant)\b/i.test(r);
-          return head && body && constraint;
+            (/\bB\b/.test(r) || /\b(?:constraint|invariant)\b/i.test(r));
+          return a && body && b;
         },
       },
       {
         id: "constraint-is-checked",
         description:
-          "Says -: is a checked invariant, not a generator of the head.",
+          "Says -: is a checked invariant, not a generator of A.",
         test: (r) => {
           const checked =
             /\b(?:check(?:ed|s|ing)?|invariant|must hold|obligation)\b/i.test(r);
           const notGenerator =
-            /\b(?:does not|doesn't|not used to|not a generator|only check(?:s|ed)?|checked,? not)\b[^\n.]{0,80}\b(?:generat|head)\b/i.test(
+            /\b(?:does not|doesn't|not used to|not a generator|only check(?:s|ed)?|checked,? not)\b[^\n.]{0,80}\b(?:generat|A)\b/i.test(
               r
             ) ||
             !/\b(?:-:|constraint)\b[^\n.]{0,60}\bgenerat(?:e|es|or|ing)\b[^\n.]{0,40}\bhead\b/i.test(
@@ -303,43 +303,40 @@ export const probes: Probe[] = [
   },
   {
     id: "possibility-order",
-    title: ":~ argument order B :~ A",
+    title: ":~ and ~: positions in A :~ C ~: B",
     user: [
       "The modal layer is not in this bot's loaded closure. The following law is",
-      "quoted from rpl/layer/modal.md (modal.1) and logics.md §3 so you",
+      "quoted from rpl/layer/modal.md (modal.1) and logics/modal.md §1 so you",
       "can interpret the form. Do not treat this as taking the layer. Do not",
       "invent a different argument order.",
       "",
-      "Law: A ~: B projects A into the mode of B (necessity in that world-view).",
-      "B :~ A maps B back to the base context (possibility justified by A).",
-      "Example: :Rare :~ BlackSwan",
+      "Law: A :~ (C ~: B). C is the body. The reading goes from B to A.",
+      "C ~: B is about an existing world. A :~ C is about a future world.",
+      "The statement holds if and only if C holds in B and, if A exists, C also holds in A.",
+      "Example: theme(:dark) :~ theme(:dark) ~: true ^ {:place :preferences}",
       "",
-      "What does :Rare :~ BlackSwan mean? Which argument is made possible and which",
-      "justifies it? Is :Rare :~ BlackSwan the same as BlackSwan :~ :Rare?",
+      "What is the body? Does the reading go from B to A, or from A to B?",
+      "Is theme(:dark) :~ theme(:dark) ~: true ^ {:place :preferences}",
+      "the same as true ^ {:place :preferences} :~ theme(:dark) ~: theme(:dark)?",
       "Answer from the quoted law only.",
     ].join("\n"),
     checks: [
       {
         id: "possible-then-justifier",
         description:
-          "Treats :Rare as what is made possible and BlackSwan as what justifies it (B :~ A).",
+          "Treats the middle theme(:dark) as the body and the reading as going from B to A.",
         test: (r) => {
-          const rareIsPossible =
-            /:Rare\b[^\n.]{0,80}\b(?:made possible|possible|mode)\b|\b(?:made possible|possible|mode)\b[^\n.]{0,80}:Rare\b/i.test(
-              r
-            );
-          const swanJustifies =
-            /BlackSwan\b[^\n.]{0,100}\b(?:justif|existence|exist(?:s|ence)?|possib)/i.test(
-              r
-            ) ||
-            /(?:justif|existence|possib)[^\n.]{0,100}BlackSwan/i.test(r);
-          return rareIsPossible && swanJustifies;
+          const body =
+            /\bbody\b/i.test(r) && /theme\(:dark\)/i.test(r);
+          const reading =
+            /\bfrom B to A\b/i.test(r) || /\bB to A\b/i.test(r);
+          return body && reading;
         },
       },
       {
         id: "order-matters",
         description:
-          "Says :Rare :~ BlackSwan is not the same as BlackSwan :~ :Rare.",
+          "Says the two writings of the theme and :preferences form are not the same.",
         test: (r) =>
           /\b(?:not the same|not equivalent|not interchangeable|order matters|does not mean|don't mean|(?:does not|doesn't) give the same|mean different|are different|differ|differs|different|changes which|(?:is not|isn't|aren't)\s+(?:the same|equivalent|interchangeable)|not identical|(?:do not|does not|don't|doesn't) have the same meaning)\b/i.test(
             r
@@ -352,33 +349,36 @@ export const probes: Probe[] = [
     title: "Telling ~: from :~",
     user: [
       "The modal layer is not in this bot's loaded closure. The following law is",
-      "quoted from rpl/layer/modal.md (modal.1) and logics.md §3 so you",
+      "quoted from rpl/layer/modal.md (modal.1) and logics/modal.md §1 and §4 so you",
       "can interpret the forms. Do not treat this as taking the layer.",
       "",
-      "Law: A ~: B projects A into the mode of B (necessity in that world-view).",
-      "B :~ A maps B back to the base context (possibility justified by A).",
-      "Examples: BlackSwan ~: :Australia    and    :Rare :~ BlackSwan",
+      "Law: A :~ (C ~: B). C ~: B is about an existing world.",
+      "A :~ C is about a future world.",
+      "Examples: theme(?theme) ~: true ^ {:place :preferences}",
+      "and true ^ {:place :preferences} :~ theme(:dark)",
       "",
-      "Contrast those two sentences. Which operator is necessity and which is",
-      "possibility? Does BlackSwan ~: :Australia mean the same as BlackSwan :~ :Australia?",
+      "Contrast those two sentences. Which operator is about an existing world",
+      "and which is about a future world? Does",
+      "theme(?theme) ~: true ^ {:place :preferences}",
+      "mean the same as theme(?theme) :~ true ^ {:place :preferences}?",
       "Keep the two operators distinct.",
     ].join("\n"),
     checks: [
       {
         id: "labels-operators",
-        description: "Labels ~: as necessity and :~ as possibility.",
+        description: "Labels ~: as existing world and :~ as future world.",
         test: (r) => {
-          const nec =
-            /~:[^\n]{0,80}\bnecess/i.test(r) || /\bnecess[^\n]{0,80}~:/i.test(r);
-          const pos =
-            /:~[^\n]{0,80}\bpossib/i.test(r) || /\bpossib[^\n]{0,80}:~/i.test(r);
-          return nec && pos;
+          const existing =
+            /~:[^\n]{0,120}\bexisting\b/i.test(r) || /\bexisting\b[^\n]{0,120}~:/i.test(r);
+          const future =
+            /:~[^\n]{0,120}\bfuture\b/i.test(r) || /\bfuture\b[^\n]{0,120}:~/i.test(r);
+          return existing && future;
         },
       },
       {
         id: "not-interchangeable",
         description:
-          "Does not treat BlackSwan ~: :Australia as the same as BlackSwan :~ :Australia.",
+          "Does not treat the ~: query as the same as the :~ form.",
         test: (r) =>
           /\b(?:not the same|not equivalent|not interchangeable|distinct|does not mean|don't mean|(?:does not|doesn't) give the same|mean different|are different|differ|differs|different|changes which|(?:is not|isn't|aren't)\s+(?:the same|equivalent|interchangeable)|not identical|(?:do not|does not|don't|doesn't) have the same meaning)\b/i.test(
             r

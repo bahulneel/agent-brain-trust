@@ -90,7 +90,7 @@
 
 ### rpl.4 — Invariant implication
 
-**Law.** `LEFT -: RIGHT` is an invariant: under the left-hand conditions, the right-hand side must hold.
+**Law.** In `A :- (C -: B)`, `C` queries the current graph, `B` unifies against `C`, and `A` unifies against `B` and `C`. `LEFT -: RIGHT` is the grammar writing of the invariant.
 
 **FOL reading.** An obligation LEFT ⊨ RIGHT, checked, not used to generate heads.
 
@@ -129,7 +129,7 @@
 | --- | --- |
 | `names-workflow-phase("explore")` | `names-workflow-phase("explore")` |
 
-**Not.** Splitting existence from proof is [`existential`](existential.md), not this layer.
+**Not.** Splitting holds from persistence is [`linear`](linear.md), not this layer.
 
 ---
 
@@ -239,15 +239,15 @@
 
 ---
 
-### rpl.10a — Inference modes (default, goal, existential)
+### rpl.10a — Inference modes (default, goal, linear)
 
-**Law.** Inference is inductive by default; goals bias deductive reading; existential operators bias abductive branching. One expression may mix all three. The agent may evaluate in any order if the result matches the modelled inference. `:-` has no fixed head-to-tail direction.
+**Law.** Inference is inductive by default; goals bias deductive reading; linear operators: `A` and `B` query the current graph; `A` can only say versions of holds or not holds, and `B` says persistent or ephemeral. One expression may mix these readings. The agent may evaluate in any order if the result matches the modelled inference. `:-` has no fixed direction from one side to the other.
 
 **FOL reading.** *Comment.* Modes describe how authors read rules, not a mandated engine algorithm.
 
 **Surface.** `:-`, `:%`, `%:`, `%`.
 
-**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication) (Inference modes), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication) (Inference modes), [linear.md](../../docs/rpl/specification/logics/linear.md).
 
 **Example.**
 
@@ -347,19 +347,19 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ### rpl.14 — A delta is an SSA impulse; `++` yields the updated value
 
-**Law.** Prefix `d_` / `Δ` denotes a delta. The spelling of that prefix, including `d_p`, is [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas). A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false` ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
+**Law.** Prefix `d_` / `Δ` denotes a delta. The spelling of that prefix, including `d_p`, is [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas). A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% (F %: false)` ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% (F %: false)`, expanding to `true :% ($_d_width :% (F %: false))`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
 
-**FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
+**FOL reading.** *Comment.* The impulse is not Horn ([`linear`](linear.md)). Application is a function on terms.
 
-**Surface.** `d_width`, `Δwidth`, `$_d_width :% (d_width = 3) %: false`, `?box ++ $_d_width`, `<width, height> ++ <$_d_width, $_d_height>`, `<width, height> ++ d_width = 3`, `?box ⊕ $_d_width`.
+**Surface.** `d_width`, `Δwidth`, `$_d_width :% ((d_width = 3) %: false)`, `?box ++ $_d_width`, `<width, height> ++ <$_d_width, $_d_height>`, `<width, height> ++ d_width = 3`, `?box ⊕ $_d_width`.
 
-**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true), [linear.md](../../docs/rpl/specification/logics/linear.md).
 
 **Example.**
 
 | ASCII | Unicode |
 | --- | --- |
-| `measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1` | `measured(?box, ?next) ← ?box = ⟪width, height⟫, $_Δwidth :% (Δwidth = 1) %: false, ?next = ?box ⊕ $_Δwidth ⊨ ?next ~ ⟪?w, _⟫, ?w = 1` |
+| `measured(?box, ?next) :- ?box = <width, height>, $_d_width :% ((d_width = 1) %: false), ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1` | `measured(?box, ?next) ← ?box = ⟪width, height⟫, $_Δwidth :% ((Δwidth = 1) %: false), ?next = ?box ⊕ $_Δwidth ⊨ ?next ~ ⟪?w, _⟫, ?w = 1` |
 
 **Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
 
@@ -367,7 +367,7 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ### rpl.15 — Unknowns are values; `nil` is absence
 
-**Law.** `nil` means no value, or absent. It does not mean unknown. `?_` is an anonymous unknown and `?_name` is a named unknown. Both unify. `?_` is independent at each occurrence. `?_name` co-refers within its graph, outside a rubric or a warrant: the facts and rules held together in the current stratum store. Inside a rubric, in a memo or a warrant, `?_name` is local to that rubric. In a warrant's binding map, it is local to that warrant. Across those boundaries, only `^:given` makes two unknowns the same. That graph is not Markdown heading scope and not `:scope`. Unknowns are values in facts, heads, and partial knowledge. Rule bodies stay written with `_` or `?x`. A fact or inner rule containing `?_` can satisfy a body only when that slot is not projected into the derived or outer head. A fact containing `?_name` can propagate into a derived or outer head and keeps the co-reference. `^:given` records what the unknown depends on and is its global identity across graph merges and rule expansions. Conflicting `:given` values on the same unknown fail unification or merge; they do not union. A `?_name` with no `^:given` alpha-renames across a merge or an expansion. `:scope` is written scope tracking and is not used for that identity.
+**Law.** `nil` means no value, or absent. It does not mean unknown. `?_` is an anonymous unknown and `?_name` is a named unknown. Both unify. `?_` is independent at each occurrence. `?_name` co-refers within its graph, outside a rubric or a warrant. A graph is a value, and there are many of them. Inside a rubric, in a memo or a warrant, `?_name` is local to that rubric. In a warrant's binding map, it is local to that warrant. Across those boundaries, only `^:given` makes two unknowns the same. That graph is not Markdown heading scope and not `:scope`. Unknowns are values in facts, heads, and partial knowledge. Rule bodies stay written with `_` or `?x`. A fact or inner rule containing `?_` can satisfy a body only when that slot is not projected into the derived or outer head. A fact containing `?_name` can propagate into a derived or outer head and keeps the co-reference. `^:given` records what the unknown depends on and is its global identity across graph merges and rule expansions. Conflicting `:given` values on the same unknown fail unification or merge; they do not union. A `?_name` with no `^:given` alpha-renames across a merge or an expansion. `:scope` is written scope tracking and is not used for that identity.
 
 **FOL reading.** *Comment.* An unknown is an unbound value that may still unify. `^:given` is a dependence annotation, not a new connective.
 

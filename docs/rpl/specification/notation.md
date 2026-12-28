@@ -86,7 +86,7 @@ The rest of Markdown scope is [rpl.md §17.5](rpl.md#175-scope-and---).
 
 Assuming `true` when either side of a paired connective is omitted is a feature of the arrows. It only matters when reasoning in a logic, and exists so that what would otherwise be a gap has a definite meaning, avoiding three interpretations for every sentence.
 
-`:- expr -:` is a conceptual reading of `expr -: true`. `:% A` reads as `true :% A`. A bare impulse `F %: false` expands to `true :% F %: false`: the omitted side is immediately `true`, and the false side makes the impulse non-persistent.
+`:- expr -:` is a conceptual reading of `expr -: true`. `:% A` reads as `true :% A`. A bare ephemeral `F %: false` expands to `true :% F %: false`: the omitted side is immediately `true`, and the false side makes the ephemeral non-persistent.
 
 This reading is placed here as a writing rule of the current arrows. Whether it is instead a rule that any new paired arrow must follow is left open.
 
@@ -141,6 +141,20 @@ The side has not been chosen. This document does not pick one.
 ### 2.3 A new form
 
 A new arrow, glyph, identifier form, or other writing rule belongs in Part 1 once it is in use, and it must satisfy Part 2. A meaning of that form belongs in the logic that introduces it, not here.
+
+### 2.4 Right associativity
+
+Any logic that extends the notation is right-associative. A chain groups from the right.
+
+```
+A :~ (C ~: B)
+```
+
+```
+A :- (C -: B)
+```
+
+The grouping is the rule.
 
 ---
 

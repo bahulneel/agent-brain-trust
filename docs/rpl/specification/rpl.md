@@ -14,7 +14,7 @@ Language (RPL): syntax, semantics, runtime operating model, and grammar.
 - **LRPL** (lazy extension delta) — [lrpl.md](lrpl.md).
 - **Notation** (how logic is written down, independent of what RPL or any one logic means) —
   [notation.md](notation.md).
-- **Additional logics** — Optional operators for existential, modal, and interpretive readings are specified in [logics.md](logics.md). This
+- **Additional logics** — Optional operators for linear, modal, and interpretive readings are specified in [logics.md](logics.md), [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md). This
   document does not restate that syntax; core-conformant RPL is
   exactly what is specified here and in LRPL where you adopt it.
 
@@ -124,8 +124,8 @@ yet. It uses **`?`** because an unknown still unifies. **`nil`** does not
   co-refer.
 - **`?_name`** — named unknown. The name is for **local** unification. Every
   occurrence of the same **`?_name`** in the same **graph** co-refers, outside
-  a rubric or a warrant. A graph is the facts and rules of the current stratum
-  held together (§12.5).
+  a rubric or a warrant. A graph is a value, and there are many of them
+  (§12.5).
 
 Unknowns are written as values: in facts and assertions, in rule heads, and in
 partial knowledge. A rule body stays in ordinary form, with **`_`**, **`_name`**,
@@ -436,14 +436,14 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 **Paired connectives** — The arrows now in use, their colon spelling, the spaces around them, and the earlier arrows they replace, are [notation.md §1.4](notation.md#14-paired-arrows-in-use). Which side is called the head and which the tail is [notation.md §1.10](notation.md#110-head-and-tail). That every arrow has a dual is [notation.md §2.1](notation.md#21-mirroring).
 
 ```
-:-   rule implication (HEAD :- BODY)       §10
--:   constraint (… -: TAIL)                §12
-:%   Log (`true :% A`, `false :% A`)          logics.md §2
-%:   Impulse (`A %: false`), Consistency (`true %: A`), Eventually (`A %: true`)  logics.md §2
-:~   modal possibility                     logics.md §3
-~:   modal necessity                       logics.md §3
-:@   interpretive define (language)        logics.md §4
-@:   interpretive interpret (statement)    logics.md §4
+:-   rule implication (A :- C)             §10
+-:   constraint (C -: B)                   §12
+:%   holds / not holds (`true :% C`, `false :% C`)  logics/linear.md
+%:   persistent / ephemeral (`C %: true`, `C %: false`)  logics/linear.md
+:~   future world                          logics/modal.md
+~:   existing world                        logics/modal.md
+:@   interpretive define (language)        logics/interpretive.md
+@:   interpretive interpret (statement)    logics/interpretive.md
 ```
 
 Structural **matching** against patterns uses the `~ PATTERN` variable form (§6),
@@ -537,23 +537,25 @@ From highest to lowest:
 14. Logical              , (conjunction)
 15. Logical              | (disjunction)
 16. Metadata             ^  ^^
-17. Paired               :%  %:  :~  ~:  :@  @:
-18. Rule                 :-  -:
+17. Paired               :-  :%  %:  :~  ~:  :@  @:  -:
 ```
 
-**`^` vs `%:`** — Precedence ranks **`^`** above **`:%`** / **`%:`** / **`:~`** /
-**`~:`** / **`:@`** / **`@:`** above **`:-`** / **`-:`**, so **`op ^ meta :% sentence`**
-needs no extra parentheses around the metadata attachment. Parenthesize an impulse
-nucleus when metadata must attach to the impulse rather than to **`false`**:
+**`^` vs `%:`** — Precedence ranks **`^`** above **`:-`** / **`:%`** / **`%:`** / **`:~`** /
+**`~:`** / **`:@`** / **`@:`** / **`-:`**, so **`op ^ meta :% sentence`**
+needs no extra parentheses around the metadata attachment. Parenthesize an ephemeral
+holding when metadata must attach to that holding rather than to **`false`**:
 
 | ASCII | Unicode |
 | --- | --- |
 | `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- …` | `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl ← …` |
 
-**Left-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
-**`:~`/`~:`**, **`:@`/`@:`**) are **left-associative**, so **`A :- B -: C`**
-parses as **`(A :- B) -: C`** and **`true :% A %: true`** parses as
-**`(true :% A) %: true`**.
+**Right-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
+**`:~`/`~:`**, **`:@`/`@:`**) are **right-associative**
+([notation.md §2.4](notation.md#24-right-associativity)). **`A :- C -: B`**
+groups as **`A :- (C -: B)`**. **`true :% C %: true`** groups as
+**`true :% (C %: true)`**. A chain that mixes arrows groups to the right:
+**`A :% C -: B`** is **`A :% (C -: B)`**, and **`A :% C :- B`** is
+**`A :% (C :- B)`**.
 
 **`&`**, **`++`**, **`x`**, **`intersect`**, **`union`**, and **`difference`**
 are **left-associative** as well. **`A & B & C`** is **`(A & B) & C`**.
@@ -606,7 +608,7 @@ per binding (§3).
 Appendix): the string’s text is read as **RPL syntax** and stands for that
 **statement** at the occurrence. Building statements from generated or templated
 text uses this form; asserting them to permanent history uses **`:%`** on the
-unquoted form, e.g. **`:% #"…"`** ([logics.md §2](logics.md)).
+unquoted form, e.g. **`:% #"…"`** ([linear.md](logics/linear.md)).
 
 **Collection splice (`#&`)** — **`#&`** is the **splice** form (nonterminal
 `SPLICE` in the Appendix). It pairs **`#`** with the **`&`** **rest** marker used
@@ -659,9 +661,9 @@ stay **`label(?…)`** (§3, §9).
 
 ### 5.8 Deltas
 
-A **delta** is an **impulse**, not a trace. The prefix **`d_`**
-marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
-([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% F %: false`**. Forming a delta
+A **delta** is an **ephemeral holding**, not a trace. The prefix **`d_`**
+marks one. A bare ephemeral holding **`F %: false`** expands by implicit **`true`**
+([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% (F %: false)`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
 | Form | Unicode | ASCII |
@@ -670,10 +672,10 @@ binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
 | ASCII | Unicode |
 | --- | --- |
-| `$_d_width :% F %: false` | `$_Δwidth :% F %: false` |
+| `$_d_width :% (F %: false)` | `$_Δwidth :% (F %: false)` |
 
-which expands to **`true :% $_d_width :% F %: false`**. **`F`** is the delta
-fact, for example **`(d_width = 3)`**. The impulse is traced as an event and is
+which expands to **`true :% ($_d_width :% (F %: false))`**. **`F`** is the delta
+fact, for example **`(d_width = 3)`**. The ephemeral holding is traced as an event and is
 **non-persistent**: it evaporates from active state at quiescence. A delta is
 not Eventually (`F %: true`).
 
@@ -687,7 +689,7 @@ updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>counted(?n, ?next) :-<br>  ?n = 3,<br>  $_d_count :% (d_count = 4) %: false,<br>  ?next = ?n ++ $_d_count.</code> | <code>counted(?n, ?next) ←<br>  ?n = 3,<br>  $_Δcount :% (Δcount = 4) %: false,<br>  ?next = ?n ⊕ $_Δcount.</code> |
+| <code>counted(?n, ?next) :-<br>  ?n = 3,<br>  $_d_count :% ((d_count = 4) %: false),<br>  ?next = ?n ++ $_d_count.</code> | <code>counted(?n, ?next) ←<br>  ?n = 3,<br>  $_Δcount :% ((Δcount = 4) %: false),<br>  ?next = ?n ⊕ $_Δcount.</code> |
 
 The glyph form of the same application is **`?n ⊕ $_d_count`**. When the left
 operand is **not** an aggregate, the result is the update itself.
@@ -726,7 +728,7 @@ is the update value.
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>resized(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% (d_width = 3) %: false,<br>  $_d_height :% (d_height = 4) %: false,<br>  ?next = ?box ++ &lt;$_d_width, $_d_height&gt;.</code> | <code>resized(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% (Δwidth = 3) %: false,<br>  $_Δheight :% (Δheight = 4) %: false,<br>  ?next = ?box ⊕ ⟪$_Δwidth, $_Δheight⟫.</code> |
+| <code>resized(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% ((d_width = 3) %: false),<br>  $_d_height :% ((d_height = 4) %: false),<br>  ?next = ?box ++ &lt;$_d_width, $_d_height&gt;.</code> | <code>resized(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% ((Δwidth = 3) %: false),<br>  $_Δheight :% ((Δheight = 4) %: false),<br>  ?next = ?box ⊕ ⟪$_Δwidth, $_Δheight⟫.</code> |
 
 The positional form **`?box ++ <3, 4>`** is the same update with the values
 written in the aggregate.
@@ -760,19 +762,19 @@ A positional aggregate (`<?w, ?h>`, no labels) has nothing for a named delta
 to select; that application is **ill-formed**. Use a positional delta aggregate
 instead.
 
-**Sentence shape.** Head, body, and tail stay the sentence of §10. The
-application may sit in the body, and a match on the updated aggregate may sit
-in the tail:
+**Sentence shape.** **`A`**, **`C`**, and **`B`** stay the sentence of §10. The
+application may sit in **`C`**, and a match on the updated aggregate may sit
+in **`B`**:
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>measured(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% (d_width = 1) %: false,<br>  ?next = ?box ++ $_d_width -:<br>    ?next ~ &lt;?w, _&gt;, ?w = 1.</code> | <code>measured(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% (Δwidth = 1) %: false,<br>  ?next = ?box ⊕ $_Δwidth ⊨<br>    ?next ~ ⟪?w, _⟫, ?w = 1.</code> |
+| <code>measured(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% ((d_width = 1) %: false),<br>  ?next = ?box ++ $_d_width -:<br>    ?next ~ &lt;?w, _&gt;, ?w = 1.</code> | <code>measured(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% ((Δwidth = 1) %: false),<br>  ?next = ?box ⊕ $_Δwidth ⊨<br>    ?next ~ ⟪?w, _⟫, ?w = 1.</code> |
 
-`,` binds tighter than `:-` and `-:` (§5.6). The tail match collapses
+`,` binds tighter than `:-` and `-:` (§5.6). The match in **`B`** collapses
 **`?next`**. `?w` is the updated first slot.
 
-An unapplied delta stays the SSA impulse **`$_d_width :% F %: false`**. That
-impulse is traced and evaporates from active state at quiescence (§12.6).
+An unapplied delta stays the ephemeral SSA holding **`$_d_width :% (F %: false)`**. That
+ephemeral holding is traced and evaporates from active state at quiescence (§12.6).
 
 ### 5.9 Infix combinator
 
@@ -965,11 +967,13 @@ the predicate symbol.
 
 ## 10. Rules and Implication
 
-Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
+A base-logic statement is written with the positions **`A`**, **`C`**, and **`B`**. A **sentence** may be:
 
-- an expression (body only),
-- `HEAD :- BODY` (implication),
-- optionally followed by `;` **abductives** (§16) and/or `-:` **TAIL** (§12).
+- an expression (the body **`C`** only),
+- `A :- (C -: B)`,
+- optionally followed by `;` **abductives** (§16). A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
+
+Which written side is called the head and which the tail is left open ([notation.md §1.10](notation.md#110-head-and-tail)).
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |
@@ -978,18 +982,22 @@ Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 **Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §1.7](notation.md#17-multi-line-statements).
 
 ```
-RULE        = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+RULE        = LOGIC-EXPR [ ';' ABDUCTIVE ]?
+            | LOGIC-EXPR ';' ABDUCTIVE '-:' TAIL
 NESTED-RULE = HEAD ':-' '(' RULE ')'
 EXPR        = LOGIC-EXPR
-            | EXPR ':-' LOGIC-EXPR
 LOGIC-EXPR  = HEAD
-            | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
-            | LOGIC-EXPR ':%' HEAD
-            | LOGIC-EXPR '%:' HEAD
-            | LOGIC-EXPR ':~' HEAD
-            | LOGIC-EXPR '~:' HEAD
-            | LOGIC-EXPR ':@' HEAD
-            | LOGIC-EXPR '@:' HEAD
+            | '-:' LOGIC-EXPR
+            | HEAD '-:' LOGIC-EXPR
+            | ':-' LOGIC-EXPR
+            | HEAD ':-' LOGIC-EXPR
+            | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
+            | HEAD ':%' LOGIC-EXPR
+            | HEAD '%:' LOGIC-EXPR
+            | HEAD ':~' LOGIC-EXPR
+            | HEAD '~:' LOGIC-EXPR
+            | HEAD ':@' LOGIC-EXPR
+            | HEAD '@:' LOGIC-EXPR
 HEAD        = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 TAIL        = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
 BODY        = LITERAL | LITERAL ',' BODY | '(' BODY ')' [ METADATA-ATTACH ]?
@@ -997,19 +1005,37 @@ BODY        = LITERAL | LITERAL ',' BODY | '(' BODY ')' [ METADATA-ATTACH ]?
 -- Glued rel^label is part of ATOM, not METADATA-ATTACH (§11).
 ```
 
-**Head shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. An atom alone (`rel(?x)`)
-is a rule head; a bare lvar alone (`?x`) is a value with no standalone rule
+### Unification in the base logic
+
+The base logic is `:-` and `-:`. The statement is written with three positions. **`C`** is the body, in the middle.
+
+```
+A :- (C -: B)
+```
+
+**`C`** queries the current graph.
+
+**`B`** unifies against **`C`**.
+
+**`A`** unifies against **`B`** and **`C`**.
+
+That unification is the meaning of the base logic. **`HEAD`**, **`BODY`**, and **`TAIL`** are names in the grammar.
+
+The current graph is the one graph unification is working on. A graph is a value. The database of graphs is all graphs that have been talked about so far.
+
+**Position shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. An atom alone (`rel(?x)`)
+can stand in **`A`**; a bare lvar alone (`?x`) is a value with no standalone rule
 meaning until composed in a larger statement. Validity is determined by how the
-**whole** sentence is read, not by restricting heads to atom, goal, or tool
+**whole** sentence is queried, not by restricting **`A`** to atom, goal, or tool
 call forms.
 
-**Safety by default** — Variables that appear in the **head** should also appear
-in the **body**, so conclusions are tied to support in the same rule. The rule
-applies to variables the head **concludes**, not variables the head **binds**
-(e.g. in **`?reader = #"…" :- …`**, **`?reader`** is a head **binding**, so the
+**Safety by default** — Variables that appear in **`A`** should also appear
+in **`C`**, so conclusions are tied to support in the same rule. The rule
+applies to variables **`A`** **concludes**, not variables **`A`** **binds**
+(e.g. in **`?reader = #"…" :- …`**, **`?reader`** is a binding in **`A`**, so the
 safety rule does not apply to it; **`{?var}`** slots in that template are
-supported by the same body). When
-a concluding head variable cannot appear in the body, record **provenance** in
+supported by the same **`C`**). When
+a concluding variable in **`A`** cannot appear in **`C`**, record **provenance** in
 metadata (§11) instead of leaving unexplained gaps (e.g. `:file`, `:heading`,
 `:doc`).
 
@@ -1040,8 +1066,8 @@ hierarchical task networks, and planning stays agent-chosen (§18.3, §16.6).
 the **meaning** is metadata access on the grouped body (§11). Without the
 parentheses, the attachment stays on the preceding literal (§5.6).
 
-**Typical heads** — Heads are often **relations** (§9), **goals** (%…, §15), or
-**tool** calls (`$…`, §14), but any expression above may appear. Async vars `$x`
+**Typical `A`** — **`A`** is often a **relation** (§9), a **goal** (%…, §15), or
+a **tool** call (`$…`, §14), but any expression above may appear. Async vars `$x`
 without parentheses are values, not tool calls (§13).
 
 ### Inference modes
@@ -1053,15 +1079,15 @@ cases that could explain the body.
 
 By default, inference in a program is treated as **inductive**. A **goal** (`%…`,
 §15) shifts the surrounding work toward **deductive** reading (witness-seeking from
-stated heads). **Existential** operators (`:%`, `%:`, [logics.md §2](logics.md))
-introduce **abductive** branching (materialisation and alternative timelines). A
+a stated **`A`**). **Linear** operators (`:%`, `%:`, [linear.md](logics/linear.md)):
+**`A`** and **`B`** query the current graph; **`A`** can only say versions of holds or not holds, and **`B`** says persistent or ephemeral. A
 single expression may mix all three readings at once.
 
 The arrows in rules and additional logics can be read as modelling these modes, but
 that reading is **not** an execution order: the **agent** may evaluate in any order
 or strategy, provided the **result** matches what strict adherence to those models
 would yield. In particular, **`:-`** does **not** mandate a fixed direction from
-head to tail or from tail to head.
+**`A`** to **`B`** or from **`B`** to **`A`**.
 
 ---
 
@@ -1254,7 +1280,7 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 | `:bindings` | Ground or pattern capture map (this section) |
 | `:result` | Primary tool-result slot (`$tool ^:result ?r`, §14) |
 | `:pred` | Predicate **signpost** — long form only: `^:pred #"rel(?x,?y)"` (no `'` shorthand). Stores a real value but **no direct interpretation** as truth: `rel(?x,?y)` alone is never ground; what holds is that the **expression exists**, signposting that `rel` is a relation with those arguments. May be asserted again for other relations. On `true` (and similar assertion heads), `:pred` differs between worlds only **after** branching (abduction, modal, etc.); a `:pred` recorded mid-interpretation is **schema-scoped** to that branch. |
-| `:lang` | Language of an interpretation for this world ([logics.md §4](logics.md)); ties assertion to interpretive context. |
+| `:lang` | Language of an interpretation for this world ([interpretive.md](logics/interpretive.md)); ties assertion to interpretive context. |
 | `:can` | **Capabilities** the agent may exercise. **Never set by a program.** Queried in the body (`head :- body, ^:can :notify`) or as a constraint (`head :- body -: ^:can :notify`). Once the agent knows what `:can` means, it **infers** contents from usage; authors do not populate it. Distinct from any separate `can(...)` relation used under `-:`. |
 | `:given` | Dependence of an unknown (§3): what the unknown is conditioned on. The value is any scalar, including an aggregate that bundles several conditioning values. `?_z ^:given ?x`, `?_z ^:given <?x, ?y>`. Establishes global identity across graph merges and rule expansions. An anonymous `?_` gains that identity from the same annotation. |
 | `:scope` | Written scope tracking. Reserved for that use. Authors do not set `:scope` to give an unknown a global identity; that identity is `:given`. |
@@ -1273,8 +1299,8 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 
 ### 12.1 Constraint Syntax
 
-`-:` expresses an **invariant**: under the **left-hand** conditions, the
-**right-hand** side must hold (or the stated truth value).
+`-:` expresses an **invariant**. In `A :- (C -: B)`, **`B`** must hold.
+Unification of that statement is [§10](#unification-in-the-base-logic).
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |
@@ -1372,7 +1398,7 @@ provenance/metadata ([§11](#11-metadata)). **`sentence`** is any RPL sentence.
 Most additional-logic operators apply to sentences inside the logic rather than
 the log envelope, so a single canonical trace format keeps logs consistent
 regardless of which additional logics are in play
-([logics.md §2](logics.md#2-additional-logic-a-existential)).
+([linear.md](logics/linear.md)).
 
 The canonical entry is the trace format, for open and ground sentences alike.
 A trace maps to that entry:
@@ -1395,7 +1421,7 @@ Retract by asserting the same constraint with `-: false`:
 constant keys.
 
 `¬A` is sugar for `A -: false` (`¬A` ≡ `A -: false`). A change of location is
-an impulse; the previous location is retracted:
+an ephemeral holding; the previous location is retracted:
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |
@@ -1403,10 +1429,10 @@ an impulse; the previous location is retracted:
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>relocated(?who, ?to) :-<br>  at(?who, ?from),<br>  true :% move(?who, ?to) %: false,<br>  at(?who, ?from) -: false,<br>  at(?who, ?to).</code> | <code>relocated(?who, ?to) ←<br>  at(?who, ?from),<br>  true :% move(?who, ?to) %: false,<br>  at(?who, ?from) ⊨ false,<br>  at(?who, ?to).</code> |
+| <code>relocated(?who, ?to) :-<br>  at(?who, ?from),<br>  true :% (move(?who, ?to) %: false),<br>  at(?who, ?from) -: false,<br>  at(?who, ?to).</code> | <code>relocated(?who, ?to) ←<br>  at(?who, ?from),<br>  true :% (move(?who, ?to) %: false),<br>  at(?who, ?from) ⊨ false,<br>  at(?who, ?to).</code> |
 
-**`true :% move(?who, ?to) %: false`** is the impulse. It is traced as an
-event and evaporates from active state at quiescence. **`¬at(?who, ?from)`**
+**`true :% (move(?who, ?to) %: false)`** is the ephemeral holding. It is traced
+as an event and evaporates from active state at quiescence. **`¬at(?who, ?from)`**
 is the retraction.
 
 `¬` is explicit negation: a stated retraction, recorded in the trace log. `not`
@@ -1423,29 +1449,28 @@ memory: the aggregate of all traces so far. Those remembered statements remain
 relations the new stratum may extend or retract under the rules above
 ([vision.md](../vision.md#the-trace), [cognition.md](../cognition.md)).
 
-**Graph.** A **graph** is the co-reference domain of **`?_name`** outside a
-rubric or a warrant: the facts and rules held together in the current
-stratum’s store. The same **`?_name`** co-refers inside that graph, outside a
-rubric or a warrant (§3). A graph is not Markdown heading scope (§17.5), and
-it is not **`:scope`**.
+**Graph.** A **graph** is a value, and there are many of them. The database
+of graphs is all graphs that have been talked about so far. The current graph
+is the one graph unification is working on. The same **`?_name`** co-refers
+inside one graph, outside a rubric or a warrant (§3). A graph is not Markdown
+heading scope (§17.5), and it is not **`:scope`**.
 **`:scope`** is written scope tracking
 (§11). Heading scope decides which prose and rules belong to a section.
-**`:scope`** records a written scope value. Neither one is the co-reference
-domain of an unknown.
+**`:scope`** records a written scope value. Neither one is a graph.
 
 ### 12.6 Deltas and the trace
 
 A **log** is a store that contains only traces. The Log of §12.3 is that
 store. **To log** a sentence is to write its trace.
 
-A delta is an impulse, not a trace (§5.8, [logics.md §2](logics.md)). Forming
+A delta is an ephemeral holding, not a trace (§5.8, [logics.md §2](logics.md)). Forming
 the delta binds the lexical SSA variable to the delta fact **`F`** in
-**`$_d_width :% F %: false`**, which expands to
-**`true :% $_d_width :% F %: false`**. That impulse is logged as an event and
+**`$_d_width :% (F %: false)`**, which expands to
+**`true :% ($_d_width :% (F %: false))`**. That ephemeral holding is logged as an event and
 evaporates from active state at quiescence. **`++`** consumes that bound SSA
 delta variable and yields the updated value. A constraint on that value is a
 trace from the moment it is introduced, whether or not it is ground. When it
-grounds, it is settled. An unapplied delta stays that SSA impulse.
+grounds, it is settled. An unapplied delta stays that ephemeral SSA holding.
 
 ---
 
@@ -2245,18 +2270,22 @@ SENTENCE        = RULE | EXPR | NESTED-RULE
 -- That closing '.' is notation.md §1.7. It is not the cons '.' inside LIST, SET, or MAP (§8),
 -- and not the '.' inside NUMBER (§2).
 
-RULE            = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+RULE            = LOGIC-EXPR [ ';' ABDUCTIVE ]?
+                | LOGIC-EXPR ';' ABDUCTIVE '-:' TAIL
 NESTED-RULE     = HEAD ':-' '(' RULE ')'
 EXPR            = LOGIC-EXPR
-                | EXPR ':-' LOGIC-EXPR
 LOGIC-EXPR      = HEAD
-                | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
-                | LOGIC-EXPR ':%' HEAD
-                | LOGIC-EXPR '%:' HEAD
-                | LOGIC-EXPR ':~' HEAD
-                | LOGIC-EXPR '~:' HEAD
-                | LOGIC-EXPR ':@' HEAD
-                | LOGIC-EXPR '@:' HEAD
+                | '-:' LOGIC-EXPR
+                | HEAD '-:' LOGIC-EXPR
+                | ':-' LOGIC-EXPR
+                | HEAD ':-' LOGIC-EXPR
+                | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
+                | HEAD ':%' LOGIC-EXPR
+                | HEAD '%:' LOGIC-EXPR
+                | HEAD ':~' LOGIC-EXPR
+                | HEAD '~:' LOGIC-EXPR
+                | HEAD ':@' LOGIC-EXPR
+                | HEAD '@:' LOGIC-EXPR
 
 ABDUCTIVE       = WHEN-ACT
                 | CHOOSE-ACT
@@ -2449,10 +2478,13 @@ when it is a surface atom, a bare lvar (value reading), **`#?x`**, or
 **`#&`** at a collection splice site (syntax reading, §3; precedence §5.7).
 
 **Paired logic arrows** — **`:-`/`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and
-**`:@`/`@:`** are **left-associative** ([§5.6](#56-operator-precedence)).
-**`A :- B -: C`** parses as **`(A :- B) -: C`**; **`true :% A %: true`** parses
-as **`(true :% A) %: true`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
-left-recursive **`LOGIC-EXPR`** alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
+**`:@`/`@:`** are **right-associative** ([§5.6](#56-operator-precedence),
+[notation.md §2.4](notation.md#24-right-associativity)).
+**`A :- C -: B`** groups as **`A :- (C -: B)`**; **`true :% C %: true`** groups
+as **`true :% (C %: true)`**; **`A :% C -: B`** groups as **`A :% (C -: B)`**; **`A :% C :- B`** groups as
+**`A :% (C :- B)`**.
+**`:-`**, **`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
+right-recursive **`LOGIC-EXPR`** alternatives above ([linear.md](logics/linear.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
 call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.
@@ -2466,7 +2498,7 @@ form is `%fail(?reason, ?explanation)` (§15.7).
 form of §4.1. **`++`** (glyph `⊕`) consumes a bound `SSA-VAR`, or in the
 convenience form a `DELTA-NAME`, `DELTA-NAME '=' OPERAND`, or an aggregate of
 updates (§5.8), and yields the updated value. A delta binds the SSA variable
-**`$_`** DELTA-NAME to the delta fact **`F`** in **`$_d_width :% F %: false`**. In
+**`$_`** DELTA-NAME to the delta fact **`F`** in **`$_d_width :% (F %: false)`**. In
 **`A ++ DELTA-NAME = OPERAND`** the **`=`** belongs to that
 right operand. **`&`** between operands is the infix combinator (glyph `·`,
 §5.9), not `SPLICE` and not rest **`& VAR`** inside `LIST-EXPR`, `SET-EXPR`, or

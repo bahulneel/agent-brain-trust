@@ -1,6 +1,6 @@
 # Lazy Relational Prompt Language (LRPL)
 
-LRPL defines a lazy evaluation model for RPL. It says what lazy evaluation means so that constraint propagation can also be defined. Constraints are carried forward, and an expression is evaluated only when a value is needed, so formal evaluation is delayed as long as possible. LRPL builds only on base RPL. It needs no modal, existential, or other additional logic.
+LRPL defines a lazy evaluation model for RPL. It says what lazy evaluation means so that constraint propagation can also be defined. Constraints are carried forward, and an expression is evaluated only when a value is needed, so formal evaluation is delayed as long as possible. LRPL builds only on base RPL. It needs no modal, linear, or other additional logic.
 
 A warrant is the constraint on which worlds a trace applies in. The memo constrains possible solutions.
 

@@ -6,7 +6,7 @@ LRPL inherits the **declarative reading** of surface syntax (see [motivation.md]
 below add **meaning** for lazy evaluation, memos, and warrants, not a mandatory
 execution recipe.
 
-LRPL builds only on base RPL. It needs no modal, existential, or other
+LRPL builds only on base RPL. It needs no modal, linear, or other
 additional logic.
 
 ---
@@ -510,7 +510,7 @@ Maps an external source to an atom's argument positions.
 **Location** — string path, URL, or atom.
 
 **Projection hint** — string, not unifiable. Omit when mapping is self-evident.
-When the string names an **interpretive language** (see [logics.md](logics.md) §4.1),
+When the string names an **interpretive language** (see [interpretive.md §1](logics/interpretive.md#1-syntax-and-semantics)),
 hosts apply the projection / reading rules associated with that label; otherwise
 the string is an opaque host-defined hint.
 

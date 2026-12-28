@@ -73,7 +73,7 @@ true :% C %: true
 true :% C %: false
 ```
 
-**`C`** holds and is ephemeral. A bare **`C %: false`** expands to this form by implicit **`true`** ([notation.md §1.9](../notation.md#19-implicit-true)).
+**`C`** holds and is ephemeral. A bare **`C %: false`** expands to this form by implicit **`true`** ([notation.md §1.9](../notation.md#19-implicit-true)). That section is a writing rule. The meaning of the false side is the ephemeral holding in this document.
 
 ```
 false :% C %: true

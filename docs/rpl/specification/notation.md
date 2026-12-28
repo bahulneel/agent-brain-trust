@@ -104,17 +104,17 @@ The grammar in [rpl.md §10](rpl.md#10-rules-and-implication) and in the [Append
 
 ```
 LOGIC-EXPR  = HEAD
-            | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
-            | LOGIC-EXPR ':%' HEAD
-            | LOGIC-EXPR '%:' HEAD
-            | LOGIC-EXPR ':~' HEAD
-            | LOGIC-EXPR '~:' HEAD
-            | LOGIC-EXPR ':@' HEAD
-            | LOGIC-EXPR '@:' HEAD
+            | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
+            | HEAD ':%' LOGIC-EXPR
+            | HEAD '%:' LOGIC-EXPR
+            | HEAD ':~' LOGIC-EXPR
+            | HEAD '~:' LOGIC-EXPR
+            | HEAD ':@' LOGIC-EXPR
+            | HEAD '@:' LOGIC-EXPR
 HEAD        = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 ```
 
-So `LOGIC-EXPR ':~' HEAD` and `LOGIC-EXPR '~:' HEAD` name the right-hand operand `HEAD`. The same productions name the right-hand operand of `:%`, `%:`, `:@`, and `@:` as `HEAD`. That is not the same assignment as logics.md §1.1, which calls the left side of `:-` the head.
+So `HEAD ':~' LOGIC-EXPR` and `HEAD '~:' LOGIC-EXPR` name the right-hand operand as a further `LOGIC-EXPR`. The same productions name the right-hand operand of `:%`, `%:`, `:@`, and `@:` that way. That is not the same assignment as logics.md §1.1, which calls the left side of `:-` the head.
 
 This naming is placed here as a reading of the current arrows. Whether it is instead a rule for extending the notation is left open.
 
@@ -141,6 +141,20 @@ The side has not been chosen. This document does not pick one.
 ### 2.3 A new form
 
 A new arrow, glyph, identifier form, or other writing rule belongs in Part 1 once it is in use, and it must satisfy Part 2. A meaning of that form belongs in the logic that introduces it, not here.
+
+### 2.4 Right associativity
+
+Any logic that extends the notation is right-associative. A chain groups from the right.
+
+```
+A :~ (C ~: B)
+```
+
+```
+A :- (C -: B)
+```
+
+The grouping is the rule.
 
 ---
 

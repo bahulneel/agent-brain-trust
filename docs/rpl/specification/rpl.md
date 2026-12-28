@@ -550,10 +550,11 @@ nucleus when metadata must attach to the impulse rather than to **`false`**:
 | --- | --- |
 | `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- …` | `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl ← …` |
 
-**Left-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
-**`:~`/`~:`**, **`:@`/`@:`**) are **left-associative**, so **`A :- B -: C`**
-parses as **`(A :- B) -: C`** and **`true :% A %: true`** parses as
-**`(true :% A) %: true`**.
+**Right-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
+**`:~`/`~:`**, **`:@`/`@:`**) are **right-associative**
+([notation.md §2.4](notation.md#24-right-associativity)). **`A :- C -: B`**
+groups as **`A :- (C -: B)`**. **`true :% A %: true`** groups as
+**`true :% (A %: true)`**.
 
 **`&`**, **`++`**, **`x`**, **`intersect`**, **`union`**, and **`difference`**
 are **left-associative** as well. **`A & B & C`** is **`(A & B) & C`**.
@@ -978,18 +979,19 @@ Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 **Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §1.7](notation.md#17-multi-line-statements).
 
 ```
-RULE        = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+RULE        = LOGIC-EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+            | LOGIC-EXPR ':-' RULE
 NESTED-RULE = HEAD ':-' '(' RULE ')'
 EXPR        = LOGIC-EXPR
-            | EXPR ':-' LOGIC-EXPR
+            | LOGIC-EXPR ':-' RULE
 LOGIC-EXPR  = HEAD
-            | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
-            | LOGIC-EXPR ':%' HEAD
-            | LOGIC-EXPR '%:' HEAD
-            | LOGIC-EXPR ':~' HEAD
-            | LOGIC-EXPR '~:' HEAD
-            | LOGIC-EXPR ':@' HEAD
-            | LOGIC-EXPR '@:' HEAD
+            | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
+            | HEAD ':%' LOGIC-EXPR
+            | HEAD '%:' LOGIC-EXPR
+            | HEAD ':~' LOGIC-EXPR
+            | HEAD '~:' LOGIC-EXPR
+            | HEAD ':@' LOGIC-EXPR
+            | HEAD '@:' LOGIC-EXPR
 HEAD        = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 TAIL        = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
 BODY        = LITERAL | LITERAL ',' BODY | '(' BODY ')' [ METADATA-ATTACH ]?
@@ -2262,18 +2264,19 @@ SENTENCE        = RULE | EXPR | NESTED-RULE
 -- That closing '.' is notation.md §1.7. It is not the cons '.' inside LIST, SET, or MAP (§8),
 -- and not the '.' inside NUMBER (§2).
 
-RULE            = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+RULE            = LOGIC-EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+                | LOGIC-EXPR ':-' RULE
 NESTED-RULE     = HEAD ':-' '(' RULE ')'
 EXPR            = LOGIC-EXPR
-                | EXPR ':-' LOGIC-EXPR
+                | LOGIC-EXPR ':-' RULE
 LOGIC-EXPR      = HEAD
-                | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
-                | LOGIC-EXPR ':%' HEAD
-                | LOGIC-EXPR '%:' HEAD
-                | LOGIC-EXPR ':~' HEAD
-                | LOGIC-EXPR '~:' HEAD
-                | LOGIC-EXPR ':@' HEAD
-                | LOGIC-EXPR '@:' HEAD
+                | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
+                | HEAD ':%' LOGIC-EXPR
+                | HEAD '%:' LOGIC-EXPR
+                | HEAD ':~' LOGIC-EXPR
+                | HEAD '~:' LOGIC-EXPR
+                | HEAD ':@' LOGIC-EXPR
+                | HEAD '@:' LOGIC-EXPR
 
 ABDUCTIVE       = WHEN-ACT
                 | CHOOSE-ACT
@@ -2466,10 +2469,11 @@ when it is a surface atom, a bare lvar (value reading), **`#?x`**, or
 **`#&`** at a collection splice site (syntax reading, §3; precedence §5.7).
 
 **Paired logic arrows** — **`:-`/`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and
-**`:@`/`@:`** are **left-associative** ([§5.6](#56-operator-precedence)).
-**`A :- B -: C`** parses as **`(A :- B) -: C`**; **`true :% A %: true`** parses
-as **`(true :% A) %: true`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
-left-recursive **`LOGIC-EXPR`** alternatives above ([existential.md](logics/existential.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
+**`:@`/`@:`** are **right-associative** ([§5.6](#56-operator-precedence),
+[notation.md §2.4](notation.md#24-right-associativity)).
+**`A :- C -: B`** groups as **`A :- (C -: B)`**; **`true :% A %: true`** groups
+as **`true :% (A %: true)`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
+right-recursive **`LOGIC-EXPR`** alternatives above ([existential.md](logics/existential.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
 call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.

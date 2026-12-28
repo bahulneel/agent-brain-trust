@@ -143,7 +143,7 @@ Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md
 
 Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered ([rpl.md §15](../rpl.md#15-goals)). Several `%` rules disjoin ([rpl.md §15.2](../rpl.md#152-root-goal)). The selection among named goals when no root `%` is present stays in [rpl.md §15.3](../rpl.md#153-named-goals-and-agent-choice). Those meanings have no counterpart in **some**. They stay with the old form.
 
-`@choose` translates to **chosen**. The binding and the range are the two arguments.
+`@choose` translates to **chosen**. The binding and the range are the two arguments. In [rpl.md §16.2](../rpl.md#162-choose) the second argument is written `tail`. That argument is the range.
 
 ```
 ; @choose(?x, parent(:ann, ?x))

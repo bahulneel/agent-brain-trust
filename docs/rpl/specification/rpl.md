@@ -1957,14 +1957,10 @@ Activated; **one** binding satisfying `tail` is selected.
 ### 16.4 @each
 
 ```
-; @each(binding)
-```
-
-```
 ; @each(binding, items)
 ```
 
-Force iteration over **all** bindings of items. When `items` is omitted, the binding ranges over the bindings already in hand.
+Force iteration over **all** bindings of items.
 
 ### 16.5 @for
 
@@ -2308,7 +2304,6 @@ WHEN-ACT        = '@when' '(' BODY ')'
 CHOOSE-ACT      = '@choose' '(' BINDING ',' BODY ')'
 DISTINCT-ACT    = '@distinct' '(' BINDING ',' BODY ')'
 EACH-ACT        = '@each' '(' BINDING ')'
-                | '@each' '(' BINDING ',' BODY ')'
 FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
 -- CHOOSE-ACT and EACH-ACT are quantified forms (logics/quantified.md).
 -- WHEN-ACT, DISTINCT-ACT, and FOR-ACT compose with a quantified form.

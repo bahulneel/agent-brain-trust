@@ -183,7 +183,7 @@ all(binding, range)
 | --- | --- |
 | `% :- parent(:ann, ?x)` | `% ← parent(:ann, ?x)` |
 | `chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `chosen-parent(?x) ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
-| `each-child(?x) :- parent(?x, :pat) ; @each(?x)` | `each-child(?x) ← parent(?x, :pat) ; @each(?x)` |
+| `each-child(?x) :- parent(?x, :pat) ; @each(?x, parent(?x, :pat))` | `each-child(?x) ← parent(?x, :pat) ; @each(?x, parent(?x, :pat))` |
 
 ---
 

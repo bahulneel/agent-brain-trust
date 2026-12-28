@@ -141,7 +141,6 @@ The writings now in use are:
 %name :- range
 %name(?a, ?b) :- range
 ; @choose(binding, range)
-; @each(binding)
 ; @each(binding, range)
 ```
 
@@ -189,7 +188,7 @@ The grouping is the rule.
 
 ### 2.5 A quantified form
 
-A new quantified form names a quantifier, a binding, and a range. The range is the name in Part 1 §1.11. A writing that omits the binding, or omits the range, says so in the logic that introduces it. Attachment of a quantified form to a statement of any logic uses `;`, as in Part 1 §1.11.
+A new quantified form names a quantifier, a binding, and a range. The range is the name in Part 1 §1.11. Attachment of a quantified form to a statement of any logic uses `;`, as in Part 1 §1.11.
 
 ---
 

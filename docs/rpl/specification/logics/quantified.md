@@ -82,19 +82,11 @@ The binding is the unbound arguments of the range, together with any capture arg
 ; @choose(binding, range)
 ```
 
-**All** is `@each` ([rpl.md §16.4](../rpl.md#164-each)). The grammar writing names the binding:
-
-```
-; @each(binding)
-```
-
-§16.4 also names the range:
+**All** is two-argument `@each` ([rpl.md §16.4](../rpl.md#164-each)):
 
 ```
 ; @each(binding, range)
 ```
-
-When the range is omitted, the binding ranges over the bindings already in hand for that rule.
 
 `@when`, `@distinct`, and `@for` are abductives. They compose with a quantified form. Their meanings stay as [rpl.md §16](../rpl.md#16-activation--abductives) gives them.
 
@@ -102,7 +94,7 @@ When the range is omitted, the binding ranges over the bindings already in hand 
 | --- | --- |
 | `% :- parent(:ann, ?x)` | `% ← parent(:ann, ?x)` |
 | `chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `chosen-parent(?x) ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
-| `each-child(?x) :- parent(?x, :pat) ; @each(?x)` | `each-child(?x) ← parent(?x, :pat) ; @each(?x)` |
+| `each-child(?x) :- parent(?x, :pat) ; @each(?x, parent(?x, :pat))` | `each-child(?x) ← parent(?x, :pat) ; @each(?x, parent(?x, :pat))` |
 | `ready-child(?x) :- parent(?x, :pat) ; @when(ready(?x))` | `ready-child(?x) ← parent(?x, :pat) ; @when(ready(?x))` |
 | `walk(?n) :- true ; @for(?n, start(?n), next(?n, ?m))` | `walk(?n) ← true ; @for(?n, start(?n), next(?n, ?m))` |
 
@@ -188,7 +180,7 @@ all(?x, parent(?x, :pat))
 
 [rpl.md §16.4](../rpl.md#164-each) says force iteration over all bindings of the range. The domain of **all** is those bindings, and the statement is taken once for each. The two sides agree.
 
-`; @each(binding)` stays as the grammar writing. Its mapping is not this translation.
+The grammar writing `; @each(binding)` is left as it is. It is not given a new meaning here.
 
 `@when`, `@distinct`, and `@for` keep the meanings in [rpl.md §16](../rpl.md#16-activation--abductives). They compose with a quantified form. They are not quantifiers.
 

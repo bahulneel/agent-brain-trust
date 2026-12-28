@@ -966,11 +966,13 @@ the predicate symbol.
 
 ## 10. Rules and Implication
 
-Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
+A base-logic statement is written with the positions **`A`**, **`C`**, and **`B`**. A **sentence** may be:
 
-- an expression (body only),
-- `HEAD :- BODY` (implication),
-- optionally followed by `;` **abductives** (§16) and/or `-:` **TAIL** (§12).
+- an expression (the body **`C`** only),
+- `A :- (C -: B)`,
+- optionally followed by `;` **abductives** (§16). A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
+
+Which written side is called the head and which the tail is left open ([notation.md §1.10](notation.md#110-head-and-tail)).
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |

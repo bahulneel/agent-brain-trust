@@ -76,7 +76,7 @@ In the base logic, these two are balanced. Three composable additional logics su
 
 ## 2. Additional Logic A: Linear
 
-This logic says whether a formula holds in the current graph, and whether that holding is persistent or ephemeral. **`C`** is the body and does not participate in unification. **`A`** and **`B`** query the current graph. **`A`** says holds or not holds. **`B`** says persistent or ephemeral. A persistent holding remains available. An ephemeral holding is a linear resource and is consumed. A delta is an ephemeral holding with an SSA variable in the left position. The full account is in [linear.md](logics/linear.md).
+This logic says whether a formula holds in the current graph, and whether that holding is persistent or ephemeral. **`C`** is the body and does not participate in unification. **`A`** and **`B`** query the current graph. A persistent holding remains available. An ephemeral holding is a linear resource and is consumed. The full account is in [linear.md](logics/linear.md).
 
 The arrows are **`:%`** and **`%:`**. Empty operands read as **`true`** ([notation.md §1.9](notation.md#19-implicit-true)).
 

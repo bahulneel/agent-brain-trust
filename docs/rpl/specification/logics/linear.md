@@ -25,13 +25,15 @@ A :% (C %: B)
 
 The current graph is the one graph unification is working on. A graph is a value. The database of graphs is all graphs that have been talked about so far.
 
-Because **`A`** and **`B`** query only the current graph, **`A`** says whether **`C`** holds or does not hold, and **`B`** says whether that holding is persistent or ephemeral.
+**`A`** says whether **`C`** holds or does not hold.
+
+**`B`** says whether that holding is persistent or ephemeral.
 
 ## 2. Linear resources and persistent resources
 
 Linear logic, in Girard's sense, distinguishes a resource that is consumed by use from a resource that remains available. A linear resource is used once. A persistent resource, written `!` in that logic, may be used without being consumed. Consumption is the using up of a linear resource.
 
-The notation here has no `!`, and no separate mark for consumption. Persistence and ephemerality are said by **`B`**. Consumption is the reading of **`B`** as **`false`**.
+The notation here has no `!`, and no separate mark for consumption.
 
 ```
 C %: true
@@ -73,7 +75,7 @@ true :% C %: true
 true :% C %: false
 ```
 
-**`C`** holds and is ephemeral. A bare **`C %: false`** expands to this form by implicit **`true`** ([notation.md §1.9](../notation.md#19-implicit-true)). That section is a writing rule. The meaning of the false side is the ephemeral holding in this document.
+**`C`** holds and is ephemeral. A bare **`C %: false`** expands to this form by implicit **`true`** ([notation.md §1.9](../notation.md#19-implicit-true)).
 
 ```
 false :% C %: true
@@ -89,7 +91,7 @@ A [canonical trace entry](../rpl.md#123-trace-format) (`op SEP meta SEP sentence
 true ^ meta :% F
 ```
 
-**`F`** holds. With **`B`** omitted as **`true`**, the holding is persistent.
+**`F`** holds.
 
 ```
 false ^ meta :% F
@@ -117,8 +119,8 @@ The SSA variable **`$_d_width`** is bound to the delta fact **`(d_width = 3)`**.
 true :% $_d_width :% (d_width = 3) %: false
 ```
 
-**`++`** consumes that bound SSA variable and yields the updated value. The delta fact is a linear resource: **`++`** uses it once.
+**`++`** consumes that bound SSA variable and yields the updated value.
 
 ## 5. What this logic is for
 
-Use this logic when a formula must be said to hold or not hold in the current graph, and when that holding must be kept or consumed. A persistent holding stays available. An ephemeral holding is used and does not remain.
+Use this logic when a formula must be said to hold or not hold in the current graph, and when that holding must be kept or consumed.

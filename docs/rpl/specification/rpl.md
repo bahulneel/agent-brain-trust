@@ -676,8 +676,7 @@ binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
 which expands to **`true :% $_d_width :% F %: false`**. **`F`** is the delta
 fact, for example **`(d_width = 3)`**. The holding is ephemeral: it is a linear
-resource, traced, and consumed rather than kept. A delta is not the persistent
-form **`F %: true`**.
+resource, traced, and consumed rather than kept.
 
 **`++`** (glyph **`⊕`**) consumes that bound SSA delta variable and yields the
 updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of

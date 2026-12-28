@@ -661,7 +661,7 @@ stay **`label(?…)`** (§3, §9).
 
 ### 5.8 Deltas
 
-A **delta** is an **impulse**, not a trace. The prefix **`d_`**
+A **delta** is an **ephemeral holding**, not a trace. The prefix **`d_`**
 marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
 ([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% (F %: false)`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:

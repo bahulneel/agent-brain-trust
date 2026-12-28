@@ -152,7 +152,7 @@ A :@ (C @: B)
 ```
 
 - **`A`.** Unifies against **`B`** and **`C`**. **`:@`** defines a Language from a Specification.
-- **`C`.** The body. It queries the current graph. The body is the Statement to be read.
+- **`C`.** The body. It is the Statement. It queries the current graph.
 - **`B`.** Unifies against **`C`**. **`@:`** requests the Interpretation of a Statement in a named Language.
 
 | ASCII | Unicode |

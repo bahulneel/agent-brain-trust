@@ -119,6 +119,8 @@ $_d_width :% ((d_width = 3) %: false)
 true :% ($_d_width :% ((d_width = 3) %: false))
 ```
 
+The inner statement is a linear statement. It holds by the same three positions: its **`C`** does not unify, and its **`A`** and **`B`** query the current graph.
+
 **`++`** consumes that bound SSA variable and yields the updated value.
 
 ## 5. What this logic is for

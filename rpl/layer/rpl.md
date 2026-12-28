@@ -345,11 +345,11 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ---
 
-### rpl.14 — A delta is an SSA ephemeral holding; `++` yields the updated value
+### rpl.14 — A delta is an SSA impulse; `++` yields the updated value
 
-**Law.** Prefix `d_` / `Δ` denotes a delta. The spelling of that prefix, including `d_p`, is [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas). A delta is an ephemeral holding, not a trace. Bare `F %: false` expands to `true :% F %: false` ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% (F %: false)`, expanding to `true :% ($_d_width :% (F %: false))`. The holding is traced and consumed rather than kept. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
+**Law.** Prefix `d_` / `Δ` denotes a delta. The spelling of that prefix, including `d_p`, is [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas). A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% (F %: false)` ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% (F %: false)`, expanding to `true :% ($_d_width :% (F %: false))`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
 
-**FOL reading.** *Comment.* The ephemeral holding is not Horn ([`linear`](linear.md)). Application is a function on terms.
+**FOL reading.** *Comment.* The impulse is not Horn ([`linear`](linear.md)). Application is a function on terms.
 
 **Surface.** `d_width`, `Δwidth`, `$_d_width :% (d_width = 3) %: false`, `?box ++ $_d_width`, `<width, height> ++ <$_d_width, $_d_height>`, `<width, height> ++ d_width = 3`, `?box ⊕ $_d_width`.
 

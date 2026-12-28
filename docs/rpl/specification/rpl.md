@@ -661,9 +661,9 @@ stay **`label(?…)`** (§3, §9).
 
 ### 5.8 Deltas
 
-A **delta** is an **ephemeral holding**, not a trace. The prefix **`d_`**
-marks one. A bare ephemeral form **`F %: false`** expands by implicit **`true`**
-([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% F %: false`**. Forming a delta
+A **delta** is an **impulse**, not a trace. The prefix **`d_`**
+marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
+([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% (F %: false)`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
 | Form | Unicode | ASCII |
@@ -675,8 +675,9 @@ binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 | `$_d_width :% (F %: false)` | `$_Δwidth :% (F %: false)` |
 
 which expands to **`true :% ($_d_width :% (F %: false))`**. **`F`** is the delta
-fact, for example **`(d_width = 3)`**. The holding is ephemeral: it is a linear
-resource, traced, and consumed rather than kept.
+fact, for example **`(d_width = 3)`**. The impulse is traced as an event and is
+**non-persistent**: it evaporates from active state at quiescence. A delta is
+not Eventually (`F %: true`).
 
 **`++`** (glyph **`⊕`**) consumes that bound SSA delta variable and yields the
 updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of
@@ -688,7 +689,7 @@ updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>counted(?n, ?next) :-<br>  ?n = 3,<br>  $_d_count :% (d_count = 4) %: false,<br>  ?next = ?n ++ $_d_count.</code> | <code>counted(?n, ?next) ←<br>  ?n = 3,<br>  $_Δcount :% (Δcount = 4) %: false,<br>  ?next = ?n ⊕ $_Δcount.</code> |
+| <code>counted(?n, ?next) :-<br>  ?n = 3,<br>  $_d_count :% ((d_count = 4) %: false),<br>  ?next = ?n ++ $_d_count.</code> | <code>counted(?n, ?next) ←<br>  ?n = 3,<br>  $_Δcount :% ((Δcount = 4) %: false),<br>  ?next = ?n ⊕ $_Δcount.</code> |
 
 The glyph form of the same application is **`?n ⊕ $_d_count`**. When the left
 operand is **not** an aggregate, the result is the update itself.
@@ -767,13 +768,13 @@ in the tail:
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>measured(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% (d_width = 1) %: false,<br>  ?next = ?box ++ $_d_width -:<br>    ?next ~ &lt;?w, _&gt;, ?w = 1.</code> | <code>measured(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% (Δwidth = 1) %: false,<br>  ?next = ?box ⊕ $_Δwidth ⊨<br>    ?next ~ ⟪?w, _⟫, ?w = 1.</code> |
+| <code>measured(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% ((d_width = 1) %: false),<br>  ?next = ?box ++ $_d_width -:<br>    ?next ~ &lt;?w, _&gt;, ?w = 1.</code> | <code>measured(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% ((Δwidth = 1) %: false),<br>  ?next = ?box ⊕ $_Δwidth ⊨<br>    ?next ~ ⟪?w, _⟫, ?w = 1.</code> |
 
 `,` binds tighter than `:-` and `-:` (§5.6). The tail match collapses
 **`?next`**. `?w` is the updated first slot.
 
-An unapplied delta stays the SSA ephemeral holding **`$_d_width :% F %: false`**. That
-holding is traced and consumed rather than kept (§12.6).
+An unapplied delta stays the SSA impulse **`$_d_width :% (F %: false)`**. That
+impulse is traced and evaporates from active state at quiescence (§12.6).
 
 ### 5.9 Infix combinator
 
@@ -1428,10 +1429,10 @@ an ephemeral holding; the previous location is retracted:
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>relocated(?who, ?to) :-<br>  at(?who, ?from),<br>  true :% move(?who, ?to) %: false,<br>  at(?who, ?from) -: false,<br>  at(?who, ?to).</code> | <code>relocated(?who, ?to) ←<br>  at(?who, ?from),<br>  true :% move(?who, ?to) %: false,<br>  at(?who, ?from) ⊨ false,<br>  at(?who, ?to).</code> |
+| <code>relocated(?who, ?to) :-<br>  at(?who, ?from),<br>  true :% (move(?who, ?to) %: false),<br>  at(?who, ?from) -: false,<br>  at(?who, ?to).</code> | <code>relocated(?who, ?to) ←<br>  at(?who, ?from),<br>  true :% (move(?who, ?to) %: false),<br>  at(?who, ?from) ⊨ false,<br>  at(?who, ?to).</code> |
 
-**`true :% move(?who, ?to) %: false`** is the ephemeral holding. It is traced
-and consumed rather than kept. **`¬at(?who, ?from)`**
+**`true :% (move(?who, ?to) %: false)`** is the ephemeral holding. It is traced
+and kept until quiescence. **`¬at(?who, ?from)`**
 is the retraction.
 
 `¬` is explicit negation: a stated retraction, recorded in the trace log. `not`
@@ -1462,14 +1463,14 @@ heading scope (§17.5), and it is not **`:scope`**.
 A **log** is a store that contains only traces. The Log of §12.3 is that
 store. **To log** a sentence is to write its trace.
 
-A delta is an ephemeral holding, not a trace (§5.8, [linear.md](logics/linear.md)). Forming
+A delta is an impulse, not a trace (§5.8, [logics.md §2](logics.md)). Forming
 the delta binds the lexical SSA variable to the delta fact **`F`** in
 **`$_d_width :% (F %: false)`**, which expands to
-**`true :% ($_d_width :% (F %: false))`**. That holding is traced and is consumed
-rather than kept as a persistent resource. **`++`** consumes that bound SSA
+**`true :% ($_d_width :% (F %: false))`**. That impulse is logged as an event and
+evaporates from active state at quiescence. **`++`** consumes that bound SSA
 delta variable and yields the updated value. A constraint on that value is a
 trace from the moment it is introduced, whether or not it is ground. When it
-grounds, it is settled. An unapplied delta stays that SSA ephemeral holding.
+grounds, it is settled. An unapplied delta stays that SSA impulse.
 
 ---
 
@@ -2496,7 +2497,7 @@ form is `%fail(?reason, ?explanation)` (§15.7).
 form of §4.1. **`++`** (glyph `⊕`) consumes a bound `SSA-VAR`, or in the
 convenience form a `DELTA-NAME`, `DELTA-NAME '=' OPERAND`, or an aggregate of
 updates (§5.8), and yields the updated value. A delta binds the SSA variable
-**`$_`** DELTA-NAME to the delta fact **`F`** in **`$_d_width :% F %: false`**. In
+**`$_`** DELTA-NAME to the delta fact **`F`** in **`$_d_width :% (F %: false)`**. In
 **`A ++ DELTA-NAME = OPERAND`** the **`=`** belongs to that
 right operand. **`&`** between operands is the infix combinator (glyph `·`,
 §5.9), not `SPLICE` and not rest **`& VAR`** inside `LIST-EXPR`, `SET-EXPR`, or

@@ -120,7 +120,7 @@ Reading this form in order:
 - **`#&[& ?reader]`** **splices** that gathered collection in at the assertion
   site ([rpl.md §5.7](../rpl.md#57-expansion-and-collection-splice)).
 
-- **`:%`** says the spliced readers hold, and with the omitted side read as **`true`** that holding is persistent ([linear.md §3](linear.md#3-trace-entries)).
+- **`:%`** says the spliced readers hold, and with the omitted side read as **`true`** that holding is persistent ([linear.md §1](linear.md#1-shape-and-unification)).
 
 The relation **`rel(?a, ?b)`** is neutral illustration only; any relation
 that can stand in **`A`** would serve the same structural role.

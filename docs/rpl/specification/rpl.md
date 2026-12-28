@@ -1016,6 +1016,8 @@ A :- (C -: B)
 
 **`A`** unifies against **`B`** and **`C`**.
 
+That unification is the meaning of the base logic. **`HEAD`**, **`BODY`**, and **`TAIL`** are names in the grammar.
+
 The current graph is the one graph unification is working on. When the database of graphs holds many graphs, unification still works on that one current graph. A graph is a value. The database of graphs is all graphs that have been talked about so far.
 
 **Head shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. An atom alone (`rel(?x)`)

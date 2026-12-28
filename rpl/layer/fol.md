@@ -113,7 +113,7 @@ The fragment is first-order logic, restricted. It does not take arbitrary quanti
 
 ### fol.6 — Horn implication
 
-**Law.** `HEAD :- BODY` means the head holds when the body holds. In `A :- (C -: B)`, `C` queries the current graph, `B` unifies against `C`, and `A` unifies against `B` and `C`.
+**Law.** In `A :- (C -: B)`, `C` queries the current graph, `B` unifies against `C`, and `A` unifies against `B` and `C`. `HEAD :- BODY` is the grammar writing of that form.
 
 **FOL reading.** ∀x⃗ (BODY(x⃗) → HEAD(x⃗)).
 

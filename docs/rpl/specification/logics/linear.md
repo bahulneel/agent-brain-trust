@@ -31,7 +31,7 @@ Because **`A`** and **`B`** query only the current graph, **`A`** says whether *
 
 Linear logic, in Girard's sense, distinguishes a resource that is consumed by use from a resource that remains available. A linear resource is used once. A persistent resource, written `!` in that logic, may be used without being consumed. Consumption is the using up of a linear resource.
 
-The notation here has no `!`. Persistence and ephemerality are said by **`B`**.
+The notation here has no `!`, and no separate mark for consumption. Persistence and ephemerality are said by **`B`**. Consumption is the reading of **`B`** as **`false`**.
 
 ```
 C %: true
@@ -43,7 +43,7 @@ C %: true
 true %: C
 ```
 
-This writing puts **`C`** on the right of **`%:`**. That right position is **`B`**, and **`B`** says persistent or ephemeral. The formula is the body **`C`**, in the middle. The persistent holding of a formula is **`C %: true`**, not **`true %: C`**.
+The right of **`%:`** is **`B`**. **`B`** says persistent or ephemeral. The formula is the body, in the middle. The persistent holding of a formula is the form above, with **`true`** on the right.
 
 ```
 C %: false

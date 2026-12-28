@@ -167,7 +167,7 @@ A :@ (C @: B)
 
 These logics can be used separately or combined. The linear, modal, and interpretive readings are in [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md).
 
-A composed statement keeps each logic's positions. Linear logic says whether a formula holds, and whether that holding is persistent or ephemeral. Modal logic says that a body holds in an existing world and, if the future world exists, in that future world. Interpretive logic defines a language or requests an interpretation, with the same unification as the base logic.
+A composed statement keeps each logic's positions. Linear logic can only say versions of holds or not holds, and persistent or ephemeral. Modal logic says that a body holds in an existing world and, if the future world exists, in that future world. Interpretive logic defines a language or requests an interpretation, with the same unification as the base logic.
 
 ---
 

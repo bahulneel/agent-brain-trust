@@ -32,7 +32,7 @@ The choice function of **chosen** takes the domain of **some** of the same bindi
 
 The domain of **all** is the set of assignments for which the range holds. **All** holds on an empty domain. **All** takes the body once for each assignment in that domain.
 
-Nested quantifiers read right-associatively: the inner one is evaluated under each assignment of the outer one. A goal that carries **some**, followed by **chosen**, is **some** whose range is evaluated under the assignment that **chosen** returns.
+Nested quantifiers read right-associatively: the inner one is evaluated under each assignment of the outer one. In `% :- range ; @choose(...)` the goal's **some** is the outer quantifier and **chosen** is the inner one. **Chosen** is evaluated under each assignment of **some**. [rpl.md §16](../rpl.md#16-activation--abductives) says: "The activation **`;`** runs **before** the body."
 
 A statement of any logic may take `@choose` or two-argument `@each` after the activation **`;`** ([rpl.md §16](../rpl.md#16-activation--abductives)):
 

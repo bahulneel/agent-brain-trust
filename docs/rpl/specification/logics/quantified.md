@@ -128,18 +128,67 @@ A goal already carries **some**. A further quantified form may follow it:
 % :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))
 ```
 
-## 4. Mapping of the current forms
+## 4. Translation of the current forms
 
 The forms in [rpl.md §15](../rpl.md#15-goals) and [rpl.md §16](../rpl.md#16-activation--abductives) keep their present writings and their present meanings.
 
-| Current form | Quantifier | Binding | Range |
-| --- | --- | --- | --- |
-| `% :- range` | some | unbound arguments of the range | range |
-| `%name :- range` | some | unbound arguments of the range | range |
-| `%name(?a, ?b) :- range` | some | capture arguments and unbound arguments of the range | range |
-| `; @choose(binding, range)` | chosen | `binding` | `range` |
-| `; @each(binding)` | all | `binding` | bindings already in hand |
-| `; @each(binding, range)` | all | `binding` | `range` |
+A goal translates to **some**. The range is the body. The binding is the unbound arguments of that range, written as a `BINDING`.
+
+```
+% :- parent(:ann, ?x)
+```
+
+```
+some(?x, parent(:ann, ?x))
+```
+
+```
+%child :- parent(?x, :pat)
+```
+
+```
+some(?x, parent(?x, :pat))
+```
+
+```
+%child(?x) :- parent(?x, :pat)
+```
+
+```
+some(?x, parent(?x, :pat))
+```
+
+[rpl.md §15](../rpl.md#15-goals) and [rpl.8](../../../rpl/layer/rpl.md) say unbound arguments ask for a witness. The domain of **some** is the bindings of the range for which the range holds. The two sides agree: the goal asks for a witness from that domain.
+
+Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md#151-goal-syntax)). They are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding.
+
+Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered ([rpl.md §15](../rpl.md#15-goals)). Several `%` rules disjoin ([rpl.md §15.2](../rpl.md#152-root-goal)). Named-goal choice when no root `%` is present stays in [rpl.md §15.3](../rpl.md#153-named-goals-and-agent-choice). Those meanings have no counterpart in **some**. They stay with the old form.
+
+`@choose` translates to **chosen**. The binding and the range are the two arguments.
+
+```
+; @choose(?x, parent(:ann, ?x))
+```
+
+```
+chosen(?x, parent(:ann, ?x))
+```
+
+[rpl.md §16.2](../rpl.md#162-choose) says one binding satisfying the range is selected. The choice function of **chosen** selects one binding from the domain of the range. The two sides agree. Activation still runs before the body ([rpl.md §16](../rpl.md#16-activation--abductives)). If the domain is empty, the rule is ineligible.
+
+Two-argument `@each` translates to **all**. The binding and the range are the two arguments. In [rpl.md §16.4](../rpl.md#164-each) the second argument is written `items`. That argument is the range.
+
+```
+; @each(?x, parent(?x, :pat))
+```
+
+```
+all(?x, parent(?x, :pat))
+```
+
+[rpl.md §16.4](../rpl.md#164-each) says force iteration over all bindings of the range. The domain of **all** is those bindings, and the statement is taken once for each. The two sides agree.
+
+`; @each(binding)` stays as the grammar writing. Its mapping is not this translation.
 
 `@when`, `@distinct`, and `@for` keep the meanings in [rpl.md §16](../rpl.md#16-activation--abductives). They compose with a quantified form. They are not quantifiers.
 

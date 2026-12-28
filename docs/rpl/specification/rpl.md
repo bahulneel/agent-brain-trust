@@ -728,7 +728,7 @@ is the update value.
 
 | ASCII | Unicode |
 | --- | --- |
-| <code>resized(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% (d_width = 3) %: false,<br>  $_d_height :% (d_height = 4) %: false,<br>  ?next = ?box ++ &lt;$_d_width, $_d_height&gt;.</code> | <code>resized(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% (Δwidth = 3) %: false,<br>  $_Δheight :% (Δheight = 4) %: false,<br>  ?next = ?box ⊕ ⟪$_Δwidth, $_Δheight⟫.</code> |
+| <code>resized(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% ((d_width = 3) %: false),<br>  $_d_height :% ((d_height = 4) %: false),<br>  ?next = ?box ++ &lt;$_d_width, $_d_height&gt;.</code> | <code>resized(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% ((Δwidth = 3) %: false),<br>  $_Δheight :% ((Δheight = 4) %: false),<br>  ?next = ?box ⊕ ⟪$_Δwidth, $_Δheight⟫.</code> |
 
 The positional form **`?box ++ <3, 4>`** is the same update with the values
 written in the aggregate.

@@ -90,7 +90,7 @@
 
 ### rpl.4 — Invariant implication
 
-**Law.** `LEFT -: RIGHT` is an invariant: under the left-hand conditions, the right-hand side must hold.
+**Law.** `LEFT -: RIGHT` is an invariant: under the left-hand conditions, the right-hand side must hold. In `A :- (C -: B)`, `C` queries the current graph, `B` unifies against `C`, and `A` unifies against `B` and `C`.
 
 **FOL reading.** An obligation LEFT ⊨ RIGHT, checked, not used to generate heads.
 

@@ -997,6 +997,22 @@ BODY        = LITERAL | LITERAL ',' BODY | '(' BODY ')' [ METADATA-ATTACH ]?
 -- Glued rel^label is part of ATOM, not METADATA-ATTACH (§11).
 ```
 
+### Unification in the base logic
+
+The base logic is `:-` and `-:`. The statement is written with three positions. **`C`** is the body, in the middle.
+
+```
+A :- (C -: B)
+```
+
+**`C`** queries the current graph.
+
+**`B`** unifies against **`C`**.
+
+**`A`** unifies against **`B`** and **`C`**.
+
+The current graph is the one graph unification is working on. A graph is a value. The database of graphs is all graphs that have been talked about so far.
+
 **Head shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. An atom alone (`rel(?x)`)
 is a rule head; a bare lvar alone (`?x`) is a value with no standalone rule
 meaning until composed in a larger statement. Validity is determined by how the
@@ -1274,7 +1290,8 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 ### 12.1 Constraint Syntax
 
 `-:` expresses an **invariant**: under the **left-hand** conditions, the
-**right-hand** side must hold (or the stated truth value).
+**right-hand** side must hold (or the stated truth value). Unification of
+`A :- (C -: B)` is [§10](#unification-in-the-base-logic).
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |

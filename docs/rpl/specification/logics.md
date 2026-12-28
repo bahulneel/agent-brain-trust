@@ -36,6 +36,14 @@ The names head and tail for those two writings are [notation.md §1.10](notation
 
 The base logic ensures that fact and proof are inseparable for any standard expression.
 
+The base logic is `:-` and `-:`. **`C`** is the body, in the middle.
+
+```
+A :- (C -: B)
+```
+
+**`C`** queries the current graph. **`B`** unifies against **`C`**. **`A`** unifies against **`B`** and **`C`**. The full account is in [rpl.md §10](rpl.md#unification-in-the-base-logic).
+
 ### 1.3 Relations vs. Goals
 
 A critical distinction is made between a **Relation** and a **Goal**:

@@ -94,7 +94,7 @@ This reading is placed here as a writing rule of the current arrows. Whether it 
 
 The current documents use the words head and tail for the two sides of a written arrow. They do not use those words in one way. This section records the uses as found. It does not choose among them.
 
-As found before this separation, [logics.md §1.1](logics.md#11-the-canonical-form) wrote `true :- expr` as the head and `expr -: true` as the tail. On that writing, the left-hand operand of `:-` is the head, and the right-hand operand of `-:` is the tail. logics.md §1.2 and §1.3 kept that assignment: `:-` as the head, and `-:` as the tail.
+As found before this separation, [logics.md §1.1](logics.md#11-the-canonical-form) wrote `true :- expr` as the head and `expr -: true` as the tail. On that writing, the left-hand operand of `:-` is the head, and the right-hand operand of `-:` is the tail. logics.md §1.2 and §1.3 kept that writing: `:-` as the head, and `-:` as the tail.
 
 As found before this separation, rpl.md §5.1 said that every paired connective is spelled with the colon and the sigil of its logic, and that the head side is `:x` and the tail side is `x:`. On that writing, `:-`, `:%`, `:~`, and `:@` are head-side arrows, and `-:`, `%:`, `~:`, and `@:` are tail-side arrows.
 
@@ -127,6 +127,8 @@ A **binding** is the syntax: the lvars a quantifier binds, written as one tuple.
 The **range** is what the binding ranges over.
 
 An **assignment** is a member of the domain.
+
+The **domain** of a binder is the set of assignments of its binding under which its range holds against the current graph.
 
 A range holds for an assignment when it is queryable against the current graph under that assignment.
 

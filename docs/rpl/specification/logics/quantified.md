@@ -156,9 +156,7 @@ some(?x, parent(?x, :pat))
 | `%goal ^ true     -- trace: goal satisfied` | `%goal ^ true     -- trace: goal satisfied` |
 | `%goal ^ false    -- trace: goal not satisfied` | `%goal ^ false    -- trace: goal not satisfied` |
 
-The agreement of a goal and **some** is derived as follows. A goal is a rule whose head is in the `%` namespace. Unbound arguments ask for a witness. A witness is an assignment for which the range holds. The domain of **some** is those assignments. **Some** fails on an empty domain. The traces `%goal ^ true` and `%goal ^ false` are the satisfied and not-satisfied traces of that ask. The two sides agree on that ask.
-
-This row is a translation of the ask. Driver, logged assertion, disjunction, and the agent choosing among named goals when no root `%` is present stay as [rpl.md §15](../rpl.md#15-goals) writes them.
+This row is a translation of the ask. Driver, logged assertion, disjunction, the traces `%goal ^ true` and `%goal ^ false`, and the agent choosing among named goals when no root `%` is present stay as [rpl.md §15](../rpl.md#15-goals) writes them.
 
 Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md#151-goal-syntax)). They are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding. A capture argument outside the range stays with the old form.
 
@@ -180,9 +178,7 @@ chosen(?x, parent(:ann, ?x))
 
 [rpl.md §16.2](../rpl.md#162-choose) says: "Activated; **one** binding satisfying `tail` is selected." [rpl.md §16](../rpl.md#16-activation--abductives) says: "The activation **`;`** runs **before** the body. If it holds, bindings flow into the body. If not, the rule is **ineligible** — not blocked, not waiting."
 
-The agreement of `@choose` and **chosen** is derived as follows. Tail is the range. One binding satisfying `tail` is one assignment for which the range holds. The domain of **some** of the same binding and range is those assignments. The choice function returns a member of that domain. Bindings flow into the body. The chosen assignment binds the body's lvars. The two sides agree.
-
-When the domain is empty, the membership law has no member to return. That is what the membership law gives. This row adds no §16.2 clause for an empty domain.
+This row is a translation. The §16.2 wording "Activated; **one** binding satisfying `tail` is selected." stays with the old form. The §16 wording "If it holds, bindings flow into the body. If not, the rule is **ineligible** — not blocked, not waiting." stays with the old form.
 
 [rpl.md §16.4](../rpl.md#164-each) writes `; @each(binding, items)` and says: "Force iteration over **all** bindings of items." That prose defines two-argument `@each`. The second argument is written `items`. That argument is the range.
 
@@ -196,7 +192,7 @@ Two-argument `@each` translates to **all**. The binding and the range are the tw
 all(?x, parent(?x, :pat))
 ```
 
-The identity of the two sides is derived as follows. §16.4 says: "Force iteration over **all** bindings of items." Items is the range. That iteration takes each assignment for which the range holds. The domain of **all** is those assignments. **All** holds on an empty domain. Taking the body once for each assignment in that domain is that iteration. The two sides agree.
+This row is a translation. The §16.4 wording "Force iteration over **all** bindings of items." stays with the old form.
 
 The grammar writing `; @each(binding)` is left as it is. It is not given a new meaning here.
 

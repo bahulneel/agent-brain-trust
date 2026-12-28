@@ -8,7 +8,7 @@ Any logic that extends the notation can take a quantified form. The statement ke
 
 ## 1. Shape
 
-The three parts of the binder are the quantifier, the binding, and the range ([notation.md §1.11](../notation.md#111-quantified-forms)).
+The binder is defined in [notation.md §1.11](../notation.md#111-quantified-forms).
 
 ```
 some(binding, range)
@@ -158,7 +158,7 @@ some(?x, parent(?x, :pat))
 
 This row is a translation of the ask. Driver, logged assertion, disjunction, the traces `%goal ^ true` and `%goal ^ false`, and the agent choosing among named goals when no root `%` is present stay as [rpl.md §15](../rpl.md#15-goals) writes them.
 
-Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md#151-goal-syntax)). They are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding. A capture argument outside the range stays with the old form.
+[rpl.md §15.1](../rpl.md#151-goal-syntax) says: "Capture args attach **bindings** on the grouped body (§11): **bare** argument names as keys, **lvars** as values." Those capture arguments are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding. A capture argument outside the range stays with the old form.
 
 ```
 %note(?tag) :- parent(?x, :pat)

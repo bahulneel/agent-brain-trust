@@ -44,7 +44,7 @@ The name and the capture arguments stay with the goal writing. The quantified fo
 chosen(binding, range)
 ```
 
-The choice function returns a member of the domain of **some** ([quantified.md §1](quantified.md#1-shape)). That assignment is the chosen witness. The chosen assignment binds the body's lvars. Nested quantifiers read right-associatively: the inner one is evaluated under each assignment of the outer one.
+The choice function returns a member of the domain of **some** ([quantified.md §1](quantified.md#1-shape)). That assignment is the chosen witness. The chosen assignment binds the body's lvars. Nested quantifiers are in [quantified.md §1](quantified.md#1-shape).
 
 ```
 % :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))

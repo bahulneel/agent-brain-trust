@@ -58,7 +58,7 @@ Spaces are required around all of these operators, because `:identifier` is a ke
 
 Structural matching against patterns uses the plain `~` of `~ PATTERN`, not a colon-style arrow, and not bare `=`.
 
-What each arrow means is stated in the document for that logic: `:-` and `-:` in [rpl.md](rpl.md), and the further pairs in [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md).
+What each arrow means is stated in the document for that logic: `:-` and `-:` in [rpl.md](rpl.md), and the further pairs in [logics.md](logics.md).
 
 ### 1.6 Metadata access
 
@@ -86,7 +86,7 @@ The rest of Markdown scope is [rpl.md §17.5](rpl.md#175-scope-and---).
 
 Assuming `true` when either side of a paired connective is omitted is a feature of the arrows. It only matters when reasoning in a logic, and exists so that what would otherwise be a gap has a definite meaning, avoiding three interpretations for every sentence.
 
-`:- expr -:` is a conceptual reading of `expr -: true`. `:% A` reads as `true :% A`. A bare ephemeral reading of B `F %: false` expands to `true :% F %: false`: the omitted side is immediately `true`, and the false side makes the ephemeral reading of B non-persistent.
+`:- expr -:` is a conceptual reading of `expr -: true`. `:% A` reads as `true :% A`. A bare ephemeral `F %: false` expands to `true :% F %: false`: the omitted side is immediately `true`, and the false side makes the ephemeral non-persistent.
 
 This reading is placed here as a writing rule of the current arrows. Whether it is instead a rule that any new paired arrow must follow is left open.
 
@@ -94,7 +94,7 @@ This reading is placed here as a writing rule of the current arrows. Whether it 
 
 The current documents use the words head and tail for the two sides of a written arrow. They do not use those words in one way. This section records the uses as found. It does not choose among them.
 
-As found before this separation, [logics.md §1.1](logics.md#11-the-canonical-form) wrote `true :- expr` as the head and `expr -: true` as the tail. On that writing, the left-hand operand of `:-` is the head, and the right-hand operand of `-:` is the tail. Current logics.md §1 leaves the names head and tail open.
+As found before this separation, [logics.md §1.1](logics.md#11-the-canonical-form) wrote `true :- expr` as the head and `expr -: true` as the tail. On that writing, the left-hand operand of `:-` is the head, and the right-hand operand of `-:` is the tail. logics.md §1.2 and §1.3 kept that assignment: `:-` as the head, and `-:` as the tail.
 
 As found before this separation, rpl.md §5.1 said that every paired connective is spelled with the colon and the sigil of its logic, and that the head side is `:x` and the tail side is `x:`. On that writing, `:-`, `:%`, `:~`, and `:@` are head-side arrows, and `-:`, `%:`, `~:`, and `@:` are tail-side arrows.
 
@@ -104,19 +104,17 @@ The grammar in [rpl.md §10](rpl.md#10-rules-and-implication) and in the [Append
 
 ```
 LOGIC-EXPR  = HEAD
-            | '-:' LOGIC-EXPR
-            | HEAD '-:' LOGIC-EXPR
-            | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
-            | HEAD ':%' LOGIC-EXPR
-            | HEAD '%:' LOGIC-EXPR
-            | HEAD ':~' LOGIC-EXPR
-            | HEAD '~:' LOGIC-EXPR
-            | HEAD ':@' LOGIC-EXPR
-            | HEAD '@:' LOGIC-EXPR
+            | ':%' HEAD | '%:' HEAD | ':~' HEAD | '~:' HEAD | ':@' HEAD | '@:' HEAD
+            | LOGIC-EXPR ':%' HEAD
+            | LOGIC-EXPR '%:' HEAD
+            | LOGIC-EXPR ':~' HEAD
+            | LOGIC-EXPR '~:' HEAD
+            | LOGIC-EXPR ':@' HEAD
+            | LOGIC-EXPR '@:' HEAD
 HEAD        = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 ```
 
-So `HEAD ':~' LOGIC-EXPR` and `HEAD '~:' LOGIC-EXPR` name the right-hand operand as a further `LOGIC-EXPR`. The same productions name the right-hand operand of `:%`, `%:`, `:@`, `@:`, and `-:` that way. That is not the same assignment as logics.md §1.1, which calls the left side of `:-` the head.
+So `LOGIC-EXPR ':~' HEAD` and `LOGIC-EXPR '~:' HEAD` name the right-hand operand `HEAD`. The same productions name the right-hand operand of `:%`, `%:`, `:@`, and `@:` as `HEAD`. That is not the same assignment as logics.md §1.1, which calls the left side of `:-` the head.
 
 This naming is placed here as a reading of the current arrows. Whether it is instead a rule for extending the notation is left open.
 
@@ -178,9 +176,6 @@ Identifier stems are lowercase ASCII kebab-case: a lowercase ASCII letter, then 
 
 - [rpl.md](rpl.md) — base normative specification of RPL.
 - [lrpl.md](lrpl.md) — lazy extension delta.
-- [logics.md](logics.md) — overview and quick reference for the additional logics.
-- [logics/linear.md](logics/linear.md) — linear logic.
-- [logics/modal.md](logics/modal.md) — modal logic.
-- [logics/interpretive.md](logics/interpretive.md) — interpretive logic.
+- [logics.md](logics.md) — existential, modal, and interpretive logics.
 - [../glyphs.md](../glyphs.md) — presentation glyphs; ASCII remains canonical.
 - [../README.md](../README.md) — RPL entry point.

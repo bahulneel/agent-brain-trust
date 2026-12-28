@@ -221,7 +221,7 @@
 
 ### rpl.10 — Abductives activate; they do not generate
 
-**Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule. Each is a quantified form: a quantifier, a binding, and a range. Any logic's statement may take that form. `@when` is conditional. `@choose` is chosen. `@distinct` is distinct. `@each` is all. `@for` is stepped.
+**Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule. `@choose` is chosen. `@each` is all. `@when` is a condition, `@distinct` is a constraint across groups, and `@for` is stepped iteration. Those three compose with a quantified form.
 
 **FOL reading.** *Comment.* Formal, not Horn generators ([theory.md](../../docs/rpl/theory.md#layers-formal-and-mck)).
 

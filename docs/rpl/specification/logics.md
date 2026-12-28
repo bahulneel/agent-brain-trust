@@ -165,7 +165,7 @@ A :@ (C @: B)
 
 ## 5. Quantified logics
 
-A quantified logic names a binding, names what that binding ranges over, and names a quantifier. The quantifiers are some, chosen, all, distinct, conditional, and stepped. Any logic can take a quantified form: the statement keeps that logic's arrows, and the quantified form attaches after `;`. The writings already in use are `%` goals and the abductives `@when`, `@choose`, `@distinct`, `@each`, and `@for`. Those writings keep their present forms. The full account is in [quantified.md](logics/quantified.md).
+A quantified logic names a binding, names what that binding ranges over, and names a quantifier. The quantifiers are some, chosen, and all. Any logic can take a quantified form: the statement keeps that logic's arrows, and the quantified form attaches after `;`. The writings already in use are `%` goals, `@choose`, and `@each`. `@when` is a condition, `@distinct` is a constraint across groups, and `@for` is stepped iteration. Those three compose with a quantified form. Their meanings stay as [rpl.md §16](rpl.md#16-activation--abductives) gives them. The writings keep their present forms. The full account is in [quantified.md](logics/quantified.md).
 
 ```
 % :- OVER
@@ -176,10 +176,6 @@ A quantified logic names a binding, names what that binding ranges over, and nam
 ```
 
 ```
-; @distinct(BINDING, OVER)
-```
-
-```
 ; @each(BINDING)
 ```
 
@@ -187,20 +183,11 @@ A quantified logic names a binding, names what that binding ranges over, and nam
 ; @each(BINDING, OVER)
 ```
 
-```
-; @when(OVER)
-```
-
-```
-; @for(BINDING, OVER, STEP)
-```
-
 | ASCII | Unicode |
 | --- | --- |
 | `% :- parent(:ann, ?x)` | `% ← parent(:ann, ?x)` |
 | `chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `chosen-parent(?x) ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
 | `each-child(?x) :- parent(?x, :pat) ; @each(?x)` | `each-child(?x) ← parent(?x, :pat) ; @each(?x)` |
-| `ready-child(?x) :- parent(?x, :pat) ; @when(ready(?x))` | `ready-child(?x) ← parent(?x, :pat) ; @when(ready(?x))` |
 
 ---
 

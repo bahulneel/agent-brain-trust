@@ -126,12 +126,9 @@ A quantified form names a quantifier, a binding, and what that binding ranges ov
 % :- OVER
 %name :- OVER
 %name(?a, ?b) :- OVER
-; @when(OVER)
 ; @choose(BINDING, OVER)
-; @distinct(BINDING, OVER)
 ; @each(BINDING)
 ; @each(BINDING, OVER)
-; @for(BINDING, OVER, STEP)
 ```
 
 `;` attaches a quantified form to a statement. Several quantified forms on one statement are joined by `,`.

@@ -971,7 +971,7 @@ A base-logic statement is written with the positions **`A`**, **`C`**, and **`B`
 
 - an expression (the body **`C`** only),
 - `A :- (C -: B)`,
-- optionally followed by `;` **abductives** (§16). Those abductives are quantified forms ([quantified.md](logics/quantified.md)). A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
+- optionally followed by `;` **abductives** (§16). `@choose` and `@each` are quantified forms ([quantified.md](logics/quantified.md)). `@when`, `@distinct`, and `@for` compose with a quantified form. A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
 
 Which written side is called the head and which the tail is left open ([notation.md §1.10](notation.md#110-head-and-tail)).
 
@@ -1912,7 +1912,7 @@ otherwise.
 The activation **`;`** runs **before** the body. If it holds, bindings
 flow into the body. If not, the rule is **ineligible** — not blocked, not waiting.
 
-Each abductive is a quantified form: a quantifier, a binding, and a range ([quantified.md](logics/quantified.md)). The writings in this section keep their present forms.
+`@choose` and `@each` are quantified forms ([quantified.md](logics/quantified.md)). `@when` is a condition, `@distinct` is a constraint across groups, and `@for` is stepped iteration. Those three compose with a quantified form. The writings in this section keep their present forms.
 
 ```
 rule:
@@ -1990,7 +1990,7 @@ Example of what the surface language allows:
 | `%task(?a) :- (method-one(?a) :- tail-one(?a)) ; @when(!%task, precondition-one(?a))` | `%task(?a) ← (method-one(?a) ← tail-one(?a)) ; @when(!%task, precondition-one(?a))` |
 | `%task(?a) :- (method-two(?a) :- tail-two(?a)) ; @when(!%task, precondition-two(?a))` | `%task(?a) ← (method-two(?a) ← tail-two(?a)) ; @when(!%task, precondition-two(?a))` |
 
-The shared goal head is **some**. Each `@when` is **conditional** ([quantified.md §4](logics/quantified.md#4-mapping-of-the-current-forms)).
+The shared goal head is **some**. Each `@when` is a condition that composes with that form ([quantified.md](logics/quantified.md)).
 
 ---
 
@@ -2310,8 +2310,8 @@ DISTINCT-ACT    = '@distinct' '(' BINDING ',' BODY ')'
 EACH-ACT        = '@each' '(' BINDING ')'
                 | '@each' '(' BINDING ',' BODY ')'
 FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
--- Each ABDUCTIVE is a quantified form: quantifier, binding, and range
--- (logics/quantified.md). WHEN-ACT omits BINDING. EACH-ACT may omit the range.
+-- CHOOSE-ACT and EACH-ACT are quantified forms (logics/quantified.md).
+-- WHEN-ACT, DISTINCT-ACT, and FOR-ACT compose with a quantified form.
 
 TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'
 HEAD            = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*

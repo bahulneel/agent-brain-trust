@@ -16,7 +16,7 @@ QUANTIFIER ( BINDING , OVER )
 
 **`BINDING`** is the binding the quantifier talks about. It is a literal, or a conjunction of literals ([rpl.md](../rpl.md) Appendix, `BINDING`).
 
-The quantifiers are **some**, **chosen**, **all**, **distinct**, **conditional**, and **stepped**.
+The quantifiers are **some**, **chosen**, and **all**.
 
 A statement of any logic may take a quantified form after **`;`**:
 
@@ -70,12 +70,6 @@ The binding is the unbound arguments of **`OVER`**, together with any capture ar
 ; @choose(BINDING, OVER)
 ```
 
-**Distinct** is `@distinct` ([rpl.md §16.3](../rpl.md#163-distinct)):
-
-```
-; @distinct(BINDING, OVER)
-```
-
 **All** is `@each` ([rpl.md §16.4](../rpl.md#164-each)). The grammar writing names the binding:
 
 ```
@@ -90,21 +84,25 @@ The binding is the unbound arguments of **`OVER`**, together with any capture ar
 
 When **`OVER`** is omitted, the binding ranges over the bindings already in hand for that rule.
 
-**Conditional** is `@when` ([rpl.md §16.1](../rpl.md#161-when)):
+`@when`, `@distinct`, and `@for` are abductives. They compose with a quantified form. Their meanings stay as [rpl.md §16](../rpl.md#16-activation--abductives) gives them.
+
+`@when` is a condition ([rpl.md §16.1](../rpl.md#161-when)):
 
 ```
 ; @when(OVER)
 ```
 
-The binding is the bindings of the statement. Activation holds when **`OVER`** holds.
+`@distinct` is a constraint across groups ([rpl.md §16.3](../rpl.md#163-distinct)):
 
-**Stepped** is `@for` ([rpl.md §16.5](../rpl.md#165-for)):
+```
+; @distinct(BINDING, OVER)
+```
+
+`@for` is stepped iteration ([rpl.md §16.5](../rpl.md#165-for)):
 
 ```
 ; @for(BINDING, OVER, STEP)
 ```
-
-**`STEP`** is the step relation, written as a literal or a conjunction of literals.
 
 | ASCII | Unicode |
 | --- | --- |
@@ -147,13 +145,12 @@ The forms in [rpl.md §15](../rpl.md#15-goals) and [rpl.md §16](../rpl.md#16-ac
 | `%name :- OVER` | some | unbound arguments of `OVER` | `OVER` |
 | `%name(?a, ?b) :- OVER` | some | capture arguments and unbound arguments of `OVER` | `OVER` |
 | `; @choose(BINDING, OVER)` | chosen | `BINDING` | `OVER` |
-| `; @distinct(BINDING, OVER)` | distinct | `BINDING` | `OVER` |
 | `; @each(BINDING)` | all | `BINDING` | bindings already in hand |
 | `; @each(BINDING, OVER)` | all | `BINDING` | `OVER` |
-| `; @when(OVER)` | conditional | bindings of the statement | `OVER` |
-| `; @for(BINDING, OVER, STEP)` | stepped | `BINDING` | `OVER`, advanced by `STEP` |
 
-Decomposition in [rpl.md §16.6](../rpl.md#166-decomposition-patterns-htn-shaped-expressivity) is several rules that share a goal head, each with **conditional**. The goal is **some**. Each `@when` is **conditional** on that method's range.
+`@when`, `@distinct`, and `@for` keep the meanings in [rpl.md §16](../rpl.md#16-activation--abductives). They compose with a quantified form. They are not quantifiers.
+
+Decomposition in [rpl.md §16.6](../rpl.md#166-decomposition-patterns-htn-shaped-expressivity) is several rules that share a goal head, each with `@when`. The goal is **some**. Each `@when` is a condition on that method.
 
 ```
 %task(?a) :- (method-one(?a) :- tail-one(?a)) ; @when(!%task, precondition-one(?a))
@@ -170,3 +167,5 @@ The universal reading of a rule in [fol.6](../../../rpl/layer/fol.md) is the bas
 An unknown `?_name` ([lrpl.md](../lrpl.md), [rpl.md §3](../rpl.md#3-variables)) is a value. It is not a binding of these quantifiers.
 
 `$choose` ([rpl.md §14.2](../rpl.md#142-built-in-tools)) is a tool. `@choose` is the chosen quantifier.
+
+`@when`, `@distinct`, and `@for` are not quantifiers of this notation.

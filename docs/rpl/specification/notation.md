@@ -130,7 +130,7 @@ An **assignment** is a member of the domain.
 
 The **domain** of a binder is the set of assignments of its binding under which its range holds against the current graph.
 
-A range holds for an assignment when it is queryable against the current graph under that assignment.
+A range holds under an assignment when the current graph answers the range's query under that assignment.
 
 The quantifier is **some**, **chosen**, or **all**.
 

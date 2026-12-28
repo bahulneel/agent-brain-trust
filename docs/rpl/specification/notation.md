@@ -86,7 +86,7 @@ The rest of Markdown scope is [rpl.md §17.5](rpl.md#175-scope-and---).
 
 Assuming `true` when either side of a paired connective is omitted is a feature of the arrows. It only matters when reasoning in a logic, and exists so that what would otherwise be a gap has a definite meaning, avoiding three interpretations for every sentence.
 
-`:- expr -:` is a conceptual reading of `expr -: true`. `:% A` reads as `true :% A`. A bare impulse `F %: false` expands to `true :% F %: false`: the omitted side is immediately `true`, and the false side makes the impulse non-persistent.
+`:- expr -:` is a conceptual reading of `expr -: true`. `:% A` reads as `true :% A`. A bare ephemeral reading of B `F %: false` expands to `true :% F %: false`: the omitted side is immediately `true`, and the false side makes the ephemeral reading of B non-persistent.
 
 This reading is placed here as a writing rule of the current arrows. Whether it is instead a rule that any new paired arrow must follow is left open.
 

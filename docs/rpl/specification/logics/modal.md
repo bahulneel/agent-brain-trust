@@ -59,7 +59,7 @@ A :~ (C ~: B)
 
 ## 2. Worlds, graphs, true and false
 
-Where statements go is a graph. A graph is a value, and there are many of them. The database of graphs is all graphs that have been talked about so far. A graph may represent a place, a world, a time step or another graph. The known worlds are the world graphs in that database.
+Where statements go is a graph. A graph is a value, and there are many of them. The database of graphs is all graphs that have been talked about so far. A graph may represent a place, a world, a time step or another graph. A known world is a graph that represents a world.
 
 Worlds are containers, not statements of truth. A world is a graph.
 
@@ -77,7 +77,7 @@ false
 
 Writing out the implicit **`true`** does not change the meaning ([notation.md §1.9](../notation.md#19-implicit-true)).
 
-The current graph is the one graph unification is working on. When the database of graphs holds many graphs, the current graph is still that one graph. The modal arrows range over graphs. That ranging is like map and reduce over graphs, and it is not literally map and reduce.
+The current graph is the one graph unification is working on. The modal arrows range over graphs. That ranging is like map and reduce over graphs, and it is not literally map and reduce.
 
 ## 3. Places
 
@@ -144,7 +144,7 @@ This is the hint. It means **`A`** may be true at some point; I'm warning you no
 A :~ C ~: B
 ```
 
-**`B`** unifies against the contents and warrants of all known worlds, taken together. Those known worlds are the world graphs in the database of graphs.
+**`B`** unifies against the contents and warrants of all known worlds, taken together.
 
 **`C`** unifies only against the contents of the worlds **`B`** matched.
 

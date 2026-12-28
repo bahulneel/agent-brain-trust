@@ -12,10 +12,11 @@ RPL, LRPL, and the additional logics refer here for the writing rules. Their own
 
 ### 1.1 Identifiers
 
-An identifier stem is a default identifier of [Unicode UAX #31](https://www.unicode.org/reports/tr31/), Unicode Identifiers and Syntax: `XID_Start` followed by zero or more `XID_Continue`. The profile used here adds hyphen-minus `-` to the continue set. `_` is in `XID_Continue`. It is not allowed in an identifier stem.
+An identifier stem is a default identifier of [Unicode UAX #31](https://www.unicode.org/reports/tr31/), Unicode Identifiers and Syntax: `XID_Start` followed by zero or more `XID_Continue`. The profile used here adds hyphen-minus `-` to the continue set. `_` is in `XID_Continue`. It is not allowed in an identifier stem. An identifier stem must not end in `-`.
 
 ```
-IDENTIFIER-STEM = XID_Start ( ( XID_Continue - '_' ) | '-' )*
+IDENTIFIER-STEM = XID_Start
+                | XID_Start ( ( XID_Continue - '_' ) | '-' )* ( XID_Continue - '_' - '-' )
 ```
 
 A predicate symbol is a label. An atom is that predicate symbol applied to terms, written `parent(?x, ?y)`.
@@ -24,22 +25,83 @@ Keywords are written with a leading colon, for example `:tel`.
 
 In Markdown source, an emphasised span marks a variable site and is normalised to kebab-case: `__first name__` becomes `?first-name`.
 
-### 1.2 Primes
+### 1.2 Glyphs
 
-An identifier written `x'`, `x''` in mathematics is spelled `x_p`, `x_pp`, and so on, one `p` per prime. The optional prime suffix is `_` followed by one or more `p`:
+`_` is the glyph signifier. It is not used on its own for a subscript or a superscript.
+
+A glyph is a key followed by `_`. The key is one or more lowercase ASCII letters. A longer key is used when a one-letter key would collide.
 
 ```
-PRIME      = '_' 'p'+
-IDENTIFIER = IDENTIFIER-STEM PRIME?
+GLYPH-KEY = [a-z]+
+GLYPH     = GLYPH-KEY '_'
 ```
 
-The suffix is an identifier convention only. `?x` and `?x_p` are two different variables. The suffix has no further built-in meaning. There is no prime glyph, because `'` already delimits strings.
+A glyph may stand at the head of an identifier. An identifier may carry at most one head glyph.
 
-`?x_p` is one lvar. It is never `?x` followed by the named wildcard `_p`. `?_p` stays the unknown named `p`, and `_p` stays the wildcard named `p`. A form such as `?__` is ill-formed: `_` is not an `IDENTIFIER`.
+`p_name`
 
-### 1.3 Prefix
+`d_width`
 
-An identifier may carry a prefix written as one lowercase ASCII letter followed by `_`. The ASCII prefix form is `[a-z]_`. The prefix is matched before a prime suffix. Underscore is allowed only in a prime suffix or such a prefix.
+A glyph may also stand in a name slot ([§1.3](#13-name-slots)).
+
+An identifier written `x'` in mathematics is the glyph `p_`. In the top-right slot it is written `name-_p_`. A double prime is `name-_p_p_`. The same glyph may stand at the head: `p_name`.
+
+`?x` and `?x-_p_` are two different variables. The glyph has no further built-in meaning.
+
+`?_p` stays the unknown named `p`, and `_p` stays the wildcard named `p`. A form such as `?__` is ill-formed: `_` is not an identifier stem.
+
+### 1.3 Name slots
+
+An identifier has six name slots, in clockwise order starting from the top right:
+
+- `TR` — top right (superscript)
+- `BR` — bottom right (subscript)
+- `BTM` — directly below
+- `BL` — bottom left
+- `TL` — top left
+- `TOP` — directly above
+
+Two separators introduce a slot. They may be mixed.
+
+The positional separator `-_` advances one step clockwise. If no slot has been given yet, `-_` sets `TR`. Otherwise it sets the next slot after the last slot named or advanced to. Empty slots are allowed. A positional separator after `TOP` is ill-formed.
+
+The named separator `-LOC_` jumps to the named slot. `LOC` is `TR`, `BR`, `BTM`, `BL`, `TL`, or `TOP`. A named separator may jump to any slot that is not already filled.
+
+A slot may be filled at most once.
+
+Because an identifier stem cannot end in `-`, and a slot location is uppercase, `-_` and `-LOC_` are unambiguous.
+
+Slot content is a sequence of glyphs and of lowercase ASCII letters and digits. A hyphen is not slot content. An empty slot has empty content.
+
+```
+SLOT-LOC         = 'TR' | 'BR' | 'BTM' | 'BL' | 'TL' | 'TOP'
+SLOT-ATOM        = [a-z0-9]+
+SLOT-PIECE       = GLYPH | SLOT-ATOM
+SLOT-CONTENT     = SLOT-PIECE*
+POSITIONAL-SLOT  = '-' '_' SLOT-CONTENT
+NAMED-SLOT       = '-' SLOT-LOC '_' SLOT-CONTENT
+IDENTIFIER       = GLYPH? IDENTIFIER-STEM ( POSITIONAL-SLOT | NAMED-SLOT )*
+```
+
+`name-_n` — `n` in `TR`
+
+`name-_-_0` — `0` in `BR`
+
+`name-_n-_0` — `n` in `TR`, `0` in `BR`
+
+`name-_p_` — prime glyph `p_` in `TR`
+
+`name-_p_p_-BR_0` — double prime in `TR`, `0` in `BR`
+
+`name-_n-TL_b` — `n` in `TR`, `b` in `TL`
+
+`name-BL_a-_b` — `a` in `BL`, then `-_` advances to `b` in `TL`
+
+`name-TOP_hat_` — glyph `hat_` in `TOP`
+
+`p_name` — head glyph `p_` on `name`
+
+`?x-_p_` is one lvar. It is never `?x` followed by a named wildcard.
 
 ### 1.4 Paired arrows in use
 
@@ -148,13 +210,13 @@ A new arrow, glyph, identifier form, or other writing rule belongs in Part 1 onc
 
 The notation is written in Unicode. The Unicode/ASCII compatibility conventions in this section narrow the notation so that an ASCII transliteration of any form is always possible. A form that breaks a compatibility convention in Part 3 still parses under Part 1. Breaking a compatibility convention only means an ASCII transliteration of that form may not be possible.
 
-Each non-ASCII form transliterates to exactly one ASCII spelling. A prefix glyph transliterates to a single lowercase ASCII letter followed by `_`: the ASCII prefix form is `[a-z]_`. The defining section's notation card sets that form's Unicode and ASCII forms. A notation card is a Markdown table with exactly the columns Form, Unicode, and ASCII, and one row per form. A card normally follows immediately after the block that first mentions its form. A block is a Markdown block: a paragraph, code block, list, table, or similar. When several forms are introduced concurrently, one card with a row per form is placed after the last concurrent block that introduces something new. Examples are shown as a two-column table, ASCII on the left and Unicode on the right, with one row per statement. The Unicode cell shows the Unicode form of the statement in the ASCII cell. A reference table may collect them: [glyphs.md](../glyphs.md).
+Each non-ASCII form transliterates to exactly one ASCII spelling. A glyph transliterates to one or more lowercase ASCII letters followed by `_`: the ASCII glyph form is `[a-z]+_`. The defining section's notation card sets that form's Unicode and ASCII forms. A notation card is a Markdown table with exactly the columns Form, Unicode, and ASCII, and one row per form. A card normally follows immediately after the block that first mentions its form. A block is a Markdown block: a paragraph, code block, list, table, or similar. When several forms are introduced concurrently, one card with a row per form is placed after the last concurrent block that introduces something new. Examples are shown as a two-column table, ASCII on the left and Unicode on the right, with one row per statement. The Unicode cell shows the Unicode form of the statement in the ASCII cell. A reference table may collect them: [glyphs.md](../glyphs.md).
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |
 | form | glyph | ascii |
 
-Identifier stems are lowercase ASCII kebab-case: a lowercase ASCII letter, then lowercase ASCII letters, digits, and hyphens.
+Identifier stems are lowercase ASCII kebab-case: a lowercase ASCII letter, then lowercase ASCII letters, digits, and hyphens. An identifier stem must not end in `-`.
 
 ---
 

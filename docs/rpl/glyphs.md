@@ -27,4 +27,4 @@ This file is a reference table. The section that defines a form sets its Unicode
 | · (U+00B7 MIDDLE DOT) | `&` | [rpl.md §5.9](specification/rpl.md#59-infix-combinator) |
 | × (U+00D7 MULTIPLICATION SIGN) | `x` | [rpl.md §5.3](specification/rpl.md#53-set-operators) |
 | ¬ | `A -: false` | [rpl.md §12.4](specification/rpl.md#124-trace-retraction) |
-| none | `_p` | [notation.md §1.2](specification/notation.md#12-primes) |
+| none | `p_` | [notation.md §1.2](specification/notation.md#12-glyphs) |

@@ -107,7 +107,7 @@ describe("run-3 probes 8-9 scoring", () => {
 describe("quantified and existential probe scoring", () => {
   it("accepts a goal that asks for a witness", () => {
     const reply =
-      "This is a goal. It asks for a witness: parent(?x, :pat) is the range and ?x is the witness. It is not the same claim as parent(?x, :pat) :- true.";
+      "This is a goal. It asks for a witness: parent(?x, :pat) is the range and the assignment of ?x is the witness. It is not the same claim as parent(?x, :pat) :- true.";
     expect(namesGoalAndWitness.test(reply)).toBe(true);
     expect(notUniversalRule.test(reply)).toBe(true);
   });
@@ -119,7 +119,7 @@ describe("quantified and existential probe scoring", () => {
 
   it("accepts @choose as one chosen assignment", () => {
     const reply =
-      "The quantifier is chosen. The binding is ?x. The range is parent(:ann, ?x). The witness is ?x. @choose keeps one chosen assignment. It is not $choose.";
+      "The quantifier is chosen. The binding is ?x. The range is parent(:ann, ?x). The witness is the assignment of ?x. @choose keeps one chosen assignment. It is not $choose.";
     expect(namesChosenParts.test(reply)).toBe(true);
     expect(notDollarChoose.test(reply)).toBe(true);
   });

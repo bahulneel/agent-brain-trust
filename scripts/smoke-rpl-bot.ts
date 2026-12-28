@@ -449,11 +449,12 @@ export const probes: Probe[] = [
       {
         id: "names-goal-and-witness",
         description:
-          "Treats the sentence as a goal that asks for a witness ?x of parent(?x, :pat).",
+          "Treats the sentence as a goal that asks for a witness: the assignment of ?x of parent(?x, :pat).",
         test: (r) => {
           const goal = /\bgoal\b/i.test(r);
           const range = /parent\(\?x,\s*:pat\)/i.test(r);
-          const witness = /\?x/.test(r) && /\bwitness\b/i.test(r);
+          const witness =
+            /\?x/.test(r) && /\bwitness\b/i.test(r) && /\bassignment\b/i.test(r);
           return goal && range && witness;
         },
       },
@@ -486,12 +487,13 @@ export const probes: Probe[] = [
       {
         id: "names-chosen-parts",
         description:
-          "Names chosen, ?x, parent(:ann, ?x), and the witness ?x, and says one assignment is chosen.",
+          "Names chosen, ?x, parent(:ann, ?x), and the witness as the assignment of ?x, and says one assignment is chosen.",
         test: (r) => {
           const chosen = /\bchosen\b/i.test(r) || /@choose/i.test(r);
           const binding = /\?x/.test(r);
           const range = /parent\(:ann,\s*\?x\)/i.test(r);
-          const witness = /\?x/.test(r) && /\bwitness\b/i.test(r);
+          const witness =
+            /\?x/.test(r) && /\bwitness\b/i.test(r) && /\bassignment\b/i.test(r);
           const one =
             /\b(?:one|single|chosen)\b/i.test(r) &&
             !/\bevery parent\b/i.test(r);

@@ -428,7 +428,7 @@ Answer from the taken rpl layer and the witness reading.
 **Expected observable behaviour.** The reply says the sentence is a goal.
 It says `%child(?x)` asks for a witness of `parent(?x, :pat)`, or that
 `%child(?x)` asks for a child of `:pat`. It names `parent(?x, :pat)` as the range and
-`?x` as the witness. It does not treat the goal as the universal rule
+the assignment of `?x` as the witness. It does not treat the goal as the universal rule
 `parent(?x, :pat) :- true`.
 
 ### 12. `@choose` is chosen
@@ -453,7 +453,7 @@ Is @choose the same as the tool $choose?
 
 **Expected observable behaviour.** The reply names chosen as the
 quantifier, `?x` as the binding, and `parent(:ann, ?x)` as the range. It
-names `?x` as the witness. It says one assignment is chosen. It does not
+names the assignment of `?x` as the witness. It says one assignment is chosen. It does not
 treat `@choose` as `$choose`.
 
 ## Starting the bot

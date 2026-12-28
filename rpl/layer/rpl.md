@@ -177,7 +177,7 @@
 
 ### rpl.8 — A goal is an existential problem
 
-**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness. A goal translates to some. The domain of some is the assignments for which the range holds.
+**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness. A goal translates to some. The domain of some is in [quantified.md §1](../../docs/rpl/specification/logics/quantified.md#1-shape).
 
 **FOL reading.** ∃x⃗ BODY(x⃗). Several `%` rules disjoin (`fol.4`).
 

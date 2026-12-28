@@ -119,7 +119,7 @@ describe("quantified and existential probe scoring", () => {
 
   it("accepts @choose as one chosen assignment", () => {
     const reply =
-      "The quantifier is chosen. The binding is ?x. The range is parent(:ann, ?x). @choose keeps one chosen assignment. It is not $choose.";
+      "The quantifier is chosen. The binding is ?x. The range is parent(:ann, ?x). The witness is ?x. @choose keeps one chosen assignment. It is not $choose.";
     expect(namesChosenParts.test(reply)).toBe(true);
     expect(notDollarChoose.test(reply)).toBe(true);
   });

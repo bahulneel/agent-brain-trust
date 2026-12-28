@@ -158,7 +158,7 @@ some(?x, parent(?x, :pat))
 
 The agreement of a goal and **some** is derived as follows. A goal is a rule whose head is in the `%` namespace. Unbound arguments ask for a witness. A witness is an assignment for which the range holds. The domain of **some** is those assignments. **Some** fails on an empty domain. The traces `%goal ^ true` and `%goal ^ false` are the satisfied and not-satisfied traces of that ask. The two sides agree on that ask.
 
-This row is a translation of the ask. Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered ([rpl.md §15](../rpl.md#15-goals)). Several `%` rules disjoin ([rpl.md §15.2](../rpl.md#152-root-goal)). The selection among named goals when no root `%` is present stays in [rpl.md §15.3](../rpl.md#153-named-goals-and-agent-choice). Those meanings stay with the old form.
+This row is a translation of the ask. Driver, logged assertion, disjunction, and the agent choosing among named goals when no root `%` is present stay as [rpl.md §15](../rpl.md#15-goals) writes them.
 
 Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md#151-goal-syntax)). They are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding. A capture argument outside the range stays with the old form.
 
@@ -196,7 +196,7 @@ Two-argument `@each` translates to **all**. The binding and the range are the tw
 all(?x, parent(?x, :pat))
 ```
 
-The identity of the two sides is derived as follows. §16.4 says force iteration over all bindings of items. Items is the range. Iteration over all bindings of the range takes each assignment for which the range holds. The domain of **all** is those assignments. **All** holds on an empty domain. Taking the body once for each assignment in that domain is that iteration. The two sides agree.
+The identity of the two sides is derived as follows. §16.4 says: "Force iteration over **all** bindings of items." Items is the range. That iteration takes each assignment for which the range holds. The domain of **all** is those assignments. **All** holds on an empty domain. Taking the body once for each assignment in that domain is that iteration. The two sides agree.
 
 The grammar writing `; @each(binding)` is left as it is. It is not given a new meaning here.
 

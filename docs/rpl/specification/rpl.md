@@ -440,8 +440,8 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 -:   constraint (… -: TAIL)                §12
 :%   holds / not holds (`true :% C`, `false :% C`)  logics/linear.md
 %:   persistent / ephemeral (`C %: true`, `C %: false`)  logics/linear.md
-:~   modal possibility                     logics/modal.md
-~:   modal necessity                       logics/modal.md
+:~   future world                          logics/modal.md
+~:   existing world                        logics/modal.md
 :@   interpretive define (language)        logics/interpretive.md
 @:   interpretive interpret (statement)    logics/interpretive.md
 ```

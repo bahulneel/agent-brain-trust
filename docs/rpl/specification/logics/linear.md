@@ -40,6 +40,12 @@ C %: true
 **`C`** is persistent. The holding remains available. This is the persistent resource.
 
 ```
+true %: C
+```
+
+This writing puts **`C`** on the right of **`%:`**. That right position is **`B`**, and **`B`** says persistent or ephemeral. The formula is the body **`C`**, in the middle. The persistent holding of a formula is **`C %: true`**, not **`true %: C`**.
+
+```
 C %: false
 ```
 

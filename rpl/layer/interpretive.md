@@ -10,7 +10,7 @@
 
 ### interpretive.1 — Define and interpret
 
-**Law.** `:@` defines a language from a specification (assertion side). `@:` requests the interpretation of a statement in a named language (goal side). A statement holds when its interpretation unifies with the expected RPL reading.
+**Law.** `:@` defines a language from a specification. `@:` requests the interpretation of a statement in a named language. In `A :@ (C @: B)`, `C` queries the current graph, `B` unifies against `C`, and `A` unifies against `B` and `C`. A statement holds when its interpretation unifies with the expected RPL reading.
 
 **FOL reading.** *Comment.* A translation into the `rpl` theory, not a FOL quantifier.
 

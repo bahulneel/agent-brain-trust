@@ -4,10 +4,26 @@ This logic governs **interpretation under named languages**. The overview and qu
 
 This logic introduces:
 
-- **`:@`** — on the assertion side, to **define** a Language from a Specification.
-- **`@:`** — on the goal side, to request the **Interpretation** of a Statement in a named Language.
+- **`:@`** — to **define** a Language from a Specification.
+- **`@:`** — to request the **Interpretation** of a Statement in a named Language.
 
 ## 1. Syntax and Semantics
+
+The statement is written with three positions. **`C`** is the body, in the middle.
+
+```
+A :@ (C @: B)
+```
+
+Unification is the same as the base logic.
+
+**`C`** queries the current graph.
+
+**`B`** unifies against **`C`**.
+
+**`A`** unifies against **`B`** and **`C`**.
+
+The current graph is the one graph unification is working on.
 
 Four concepts organise this logic:
 
@@ -29,7 +45,7 @@ The operator `@:` places an interpretive request in goal position: `Statement @:
 | `'SELECT * FROM foo' @: sql(_)           # holds if the statement is valid sql` | `'SELECT * FROM foo' @: sql(_)           # holds if the statement is valid sql` |
 | `'SELECT * FROM foo' @: sql(~ foo(_))    # holds if it reads as foo(...)` | `'SELECT * FROM foo' @: sql(~ foo(_))    # holds if it reads as foo(...)` |
 
-Definitions use `:@` at head-compatible sites, supplying a Specification from which the agent derives the Language:
+Definitions use `:@`, supplying a Specification from which the agent derives the Language:
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |

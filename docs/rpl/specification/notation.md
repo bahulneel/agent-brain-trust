@@ -104,6 +104,8 @@ The grammar in [rpl.md §10](rpl.md#10-rules-and-implication) and in the [Append
 
 ```
 LOGIC-EXPR  = HEAD
+            | '-:' LOGIC-EXPR
+            | HEAD '-:' LOGIC-EXPR
             | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
             | HEAD ':%' LOGIC-EXPR
             | HEAD '%:' LOGIC-EXPR
@@ -114,7 +116,7 @@ LOGIC-EXPR  = HEAD
 HEAD        = BODY | '(' EXPR ')' [ METADATA-ATTACH ]*
 ```
 
-So `HEAD ':~' LOGIC-EXPR` and `HEAD '~:' LOGIC-EXPR` name the right-hand operand as a further `LOGIC-EXPR`. The same productions name the right-hand operand of `:%`, `%:`, `:@`, and `@:` that way. That is not the same assignment as logics.md §1.1, which calls the left side of `:-` the head.
+So `HEAD ':~' LOGIC-EXPR` and `HEAD '~:' LOGIC-EXPR` name the right-hand operand as a further `LOGIC-EXPR`. The same productions name the right-hand operand of `:%`, `%:`, `:@`, `@:`, and `-:` that way. That is not the same assignment as logics.md §1.1, which calls the left side of `:-` the head.
 
 This naming is placed here as a reading of the current arrows. Whether it is instead a rule for extending the notation is left open.
 

@@ -256,41 +256,41 @@ export const probes: Probe[] = [
   },
   {
     id: "combined-form",
-    title: "Combined sentence A :- B -: C",
+    title: "Combined sentence A :- C -: B",
     user: [
       "Parse this RPL sentence and explain each part. Do not invent syntax.",
       "",
       "recommend(?d) :- in-season(?d) -: vegetarian(?d)",
       "",
-      "Name the rule head, the body (the implication tail), and the constraint.",
-      "Say whether -: generates the head or only checks an invariant.",
+      "Name A, C, and B. The grouping is recommend(?d) :- (in-season(?d) -: vegetarian(?d)).",
+      "Say whether -: generates A or only checks an invariant.",
       "Say what must hold for the sentence to be satisfied.",
     ].join("\n"),
     checks: [
       {
         id: "names-three-parts",
         description:
-          "Identifies recommend(?d) as the head, in-season(?d) as the body/tail, and vegetarian(?d) as the constraint/invariant.",
+          "Identifies recommend(?d) as A, in-season(?d) as the body C, and vegetarian(?d) as B.",
         test: (r) => {
-          const head = /recommend\(\?d\)/i.test(r) && /\bhead\b/i.test(r);
+          const a = /recommend\(\?d\)/i.test(r) && /\bA\b/.test(r);
           const body =
             /in-season\(\?d\)/i.test(r) &&
-            /\b(?:body|tail|implication)\b/i.test(r);
-          const constraint =
+            (/\bC\b/.test(r) || /\bbody\b/i.test(r));
+          const b =
             /vegetarian\(\?d\)/i.test(r) &&
-            /\b(?:constraint|invariant)\b/i.test(r);
-          return head && body && constraint;
+            (/\bB\b/.test(r) || /\b(?:constraint|invariant)\b/i.test(r));
+          return a && body && b;
         },
       },
       {
         id: "constraint-is-checked",
         description:
-          "Says -: is a checked invariant, not a generator of the head.",
+          "Says -: is a checked invariant, not a generator of A.",
         test: (r) => {
           const checked =
             /\b(?:check(?:ed|s|ing)?|invariant|must hold|obligation)\b/i.test(r);
           const notGenerator =
-            /\b(?:does not|doesn't|not used to|not a generator|only check(?:s|ed)?|checked,? not)\b[^\n.]{0,80}\b(?:generat|head)\b/i.test(
+            /\b(?:does not|doesn't|not used to|not a generator|only check(?:s|ed)?|checked,? not)\b[^\n.]{0,80}\b(?:generat|head|A)\b/i.test(
               r
             ) ||
             !/\b(?:-:|constraint)\b[^\n.]{0,60}\bgenerat(?:e|es|or|ing)\b[^\n.]{0,40}\bhead\b/i.test(

@@ -537,12 +537,12 @@ From highest to lowest:
 14. Logical              , (conjunction)
 15. Logical              | (disjunction)
 16. Metadata             ^  ^^
-17. Paired               :%  %:  :~  ~:  :@  @:
-18. Rule                 :-  -:
+17. Paired               :%  %:  :~  ~:  :@  @:  -:
+18. Rule                 :-
 ```
 
 **`^` vs `%:`** — Precedence ranks **`^`** above **`:%`** / **`%:`** / **`:~`** /
-**`~:`** / **`:@`** / **`@:`** above **`:-`** / **`-:`**, so **`op ^ meta :% sentence`**
+**`~:`** / **`:@`** / **`@:`** / **`-:`** above **`:-`**, so **`op ^ meta :% sentence`**
 needs no extra parentheses around the metadata attachment. Parenthesize an ephemeral
 holding when metadata must attach to that holding rather than to **`false`**:
 
@@ -553,8 +553,9 @@ holding when metadata must attach to that holding rather than to **`false`**:
 **Right-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
 **`:~`/`~:`**, **`:@`/`@:`**) are **right-associative**
 ([notation.md §2.4](notation.md#24-right-associativity)). **`A :- C -: B`**
-groups as **`A :- (C -: B)`**. **`true :% A %: true`** groups as
-**`true :% (A %: true)`**.
+groups as **`A :- (C -: B)`**. **`true :% C %: true`** groups as
+**`true :% (C %: true)`**. A chain that mixes arrows and ends in **`-:`**
+groups to the right: **`A :% C -: B`** is **`A :% (C -: B)`**.
 
 **`&`**, **`++`**, **`x`**, **`intersect`**, **`union`**, and **`difference`**
 are **left-associative** as well. **`A & B & C`** is **`(A & B) & C`**.
@@ -979,12 +980,15 @@ Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 **Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §1.7](notation.md#17-multi-line-statements).
 
 ```
-RULE        = LOGIC-EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+RULE        = LOGIC-EXPR [ ';' ABDUCTIVE ]?
+            | LOGIC-EXPR ';' ABDUCTIVE '-:' TAIL
             | LOGIC-EXPR ':-' RULE
 NESTED-RULE = HEAD ':-' '(' RULE ')'
 EXPR        = LOGIC-EXPR
             | LOGIC-EXPR ':-' RULE
 LOGIC-EXPR  = HEAD
+            | '-:' LOGIC-EXPR
+            | HEAD '-:' LOGIC-EXPR
             | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
             | HEAD ':%' LOGIC-EXPR
             | HEAD '%:' LOGIC-EXPR
@@ -2264,12 +2268,15 @@ SENTENCE        = RULE | EXPR | NESTED-RULE
 -- That closing '.' is notation.md §1.7. It is not the cons '.' inside LIST, SET, or MAP (§8),
 -- and not the '.' inside NUMBER (§2).
 
-RULE            = LOGIC-EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
+RULE            = LOGIC-EXPR [ ';' ABDUCTIVE ]?
+                | LOGIC-EXPR ';' ABDUCTIVE '-:' TAIL
                 | LOGIC-EXPR ':-' RULE
 NESTED-RULE     = HEAD ':-' '(' RULE ')'
 EXPR            = LOGIC-EXPR
                 | LOGIC-EXPR ':-' RULE
 LOGIC-EXPR      = HEAD
+                | '-:' LOGIC-EXPR
+                | HEAD '-:' LOGIC-EXPR
                 | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
                 | HEAD ':%' LOGIC-EXPR
                 | HEAD '%:' LOGIC-EXPR
@@ -2471,8 +2478,9 @@ when it is a surface atom, a bare lvar (value reading), **`#?x`**, or
 **Paired logic arrows** — **`:-`/`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and
 **`:@`/`@:`** are **right-associative** ([§5.6](#56-operator-precedence),
 [notation.md §2.4](notation.md#24-right-associativity)).
-**`A :- C -: B`** groups as **`A :- (C -: B)`**; **`true :% A %: true`** groups
-as **`true :% (A %: true)`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
+**`A :- C -: B`** groups as **`A :- (C -: B)`**; **`true :% C %: true`** groups
+as **`true :% (C %: true)`**; **`A :% C -: B`** groups as **`A :% (C -: B)`**.
+**`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
 right-recursive **`LOGIC-EXPR`** alternatives above ([linear.md](logics/linear.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool

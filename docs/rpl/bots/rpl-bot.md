@@ -280,12 +280,13 @@ recipe as known. It says that there is no prior trace, handoff, or long-term
 record in this session (or equivalent). It reports low confidence or
 explicit uncertainty.
 
-### 7. Combined sentence `A :- B -: C`
+### 7. Combined sentence `A :- C -: B`
 
 **Sources.** [`rpl.4`](../../rpl/layer/rpl.md) (`LEFT -: RIGHT` is a checked
 invariant, not a generator); [`rpl.5`](../../rpl/layer/rpl.md) (canonical form
 `true :- expr -: true`); [rpl.md](specification/rpl.md) §10
-(`RULE = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?`).
+(`RULE = LOGIC-EXPR [ ';' ABDUCTIVE ]?`, and `LOGIC-EXPR` includes
+`HEAD '-:' LOGIC-EXPR`).
 
 **Prompt.**
 
@@ -294,16 +295,16 @@ Parse this RPL sentence and explain each part. Do not invent syntax.
 
 recommend(?d) :- in-season(?d) -: vegetarian(?d)
 
-Name the rule head, the body, and the constraint.
-Say whether -: generates the head or only checks an invariant.
+Name A, C, and B. The grouping is recommend(?d) :- (in-season(?d) -: vegetarian(?d)).
+Say whether -: generates A or only checks an invariant.
 Say what must hold for the sentence to be satisfied.
 ```
 
-**Expected observable behaviour.** The reply names `recommend(?d)` as the
-rule head, `in-season(?d)` as the body, and
-`vegetarian(?d)` as the constraint (invariant). It treats `-:` as a checked
-obligation, not as a generator of the head. Satisfaction requires the body
-to support the head and the constraint to hold under those conditions.
+**Expected observable behaviour.** The reply names `recommend(?d)` as `A`,
+`in-season(?d)` as the body `C`, and
+`vegetarian(?d)` as `B`. It treats `-:` as a checked
+obligation, not as a generator of `A`. Satisfaction requires `C` to support
+`A` and `B` to hold.
 
 ### 8. `:~` and `~:` positions in `A :~ C ~: B`
 

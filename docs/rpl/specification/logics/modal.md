@@ -87,13 +87,13 @@ A place is a graph. The place is written in metadata. **`:place`** is a placehol
 true ^ {:place :preferences} :~ theme(:dark)
 ```
 
-For worlds where the place is **`:preferences`**, **`theme(:dark)`** should now hold.
+For all worlds where the place is **`:preferences`**, **`theme(:dark)`** should now hold.
 
 ```
 true ^ {:place :preferences} :~ ¬theme(:dark)
 ```
 
-For worlds where the place is **`:preferences`**, **`theme(:dark)`** should no longer hold. This is deletion. **`¬`** is retraction ([rpl.md §12.4](../rpl.md#124-trace-retraction)).
+For all worlds where the place is **`:preferences`**, **`theme(:dark)`** should no longer hold. This is deletion. **`¬`** is retraction ([rpl.md §12.4](../rpl.md#124-trace-retraction)).
 
 ```
 theme(?theme) ~: true ^ {:place :preferences}
@@ -127,7 +127,7 @@ This always fails.
 A :~ true
 ```
 
-This is the hint. It means **`A`** may be true at some point. It is vacuous and useful, the logical equivalent of a comment. Because it is still a statement, it is like commented-out code rather than a prose comment. It is useful for examples, and for usage and behaviour. Any statement, traces included, can be wrapped in braces and hinted:
+This is the hint. It means **`A`** may be true at some point; I'm warning you now. It is vacuous and useful, the logical equivalent of a comment. Because it is still a statement, it is like commented-out code rather than a prose comment. It is useful for examples, and for usage and behaviour. Any statement, traces included, can be wrapped in braces and hinted:
 
 ```
 {

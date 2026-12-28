@@ -662,7 +662,7 @@ stay **`label(?…)`** (§3, §9).
 ### 5.8 Deltas
 
 A **delta** is an **ephemeral holding**, not a trace. The prefix **`d_`**
-marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
+marks one. A bare ephemeral holding **`F %: false`** expands by implicit **`true`**
 ([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% (F %: false)`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
@@ -1463,7 +1463,7 @@ heading scope (§17.5), and it is not **`:scope`**.
 A **log** is a store that contains only traces. The Log of §12.3 is that
 store. **To log** a sentence is to write its trace.
 
-A delta is an impulse, not a trace (§5.8, [logics.md §2](logics.md)). Forming
+A delta is an ephemeral holding, not a trace (§5.8, [logics.md §2](logics.md)). Forming
 the delta binds the lexical SSA variable to the delta fact **`F`** in
 **`$_d_width :% (F %: false)`**, which expands to
 **`true :% ($_d_width :% (F %: false))`**. That impulse is logged as an event and

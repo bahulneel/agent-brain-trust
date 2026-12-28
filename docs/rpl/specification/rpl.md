@@ -2493,7 +2493,6 @@ as **`true :% (C %: true)`**; **`A :% C -: B`** groups as **`A :% (C -: B)`**; *
 **`A :% (C :- B)`**.
 **`:-`**, **`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
 right-recursive **`LOGIC-EXPR`** alternatives above ([linear.md](logics/linear.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
-A quantified form attaches after that expression with **`;`** ([quantified.md](logics/quantified.md), [notation.md §1.11](notation.md#111-quantified-forms)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
 call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.

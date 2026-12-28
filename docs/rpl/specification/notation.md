@@ -134,19 +134,7 @@ chosen(binding, range)
 all(binding, range)
 ```
 
-The writings now in use are:
-
-```
-% :- range
-%name :- range
-%name(?a, ?b) :- range
-; @choose(binding, range)
-; @each(binding, range)
-```
-
-`;` attaches a quantified form to a statement. Several quantified forms on one statement are joined by `,`.
-
-What each writing means is stated in [quantified.md](logics/quantified.md) and, for existence, in [existential.md](logics/existential.md). The current RPL meanings of goals and abductives stay in [rpl.md §15](rpl.md#15-goals) and [rpl.md §16](rpl.md#16-activation--abductives).
+What each writing means is stated in [quantified.md](logics/quantified.md) and, for a witness, in [existential.md](logics/existential.md). The current RPL meanings of goals and abductives stay in [rpl.md §15](rpl.md#15-goals) and [rpl.md §16](rpl.md#16-activation--abductives).
 
 ---
 
@@ -188,7 +176,7 @@ The grouping is the rule.
 
 ### 2.5 A quantified form
 
-A new quantified form names a quantifier, a binding, and a range. The range is the name in Part 1 §1.11. Attachment of a quantified form to a statement of any logic uses `;`, as in Part 1 §1.11.
+A new quantified form names a quantifier, a binding, and a range. The range is the name in Part 1 §1.11.
 
 ---
 

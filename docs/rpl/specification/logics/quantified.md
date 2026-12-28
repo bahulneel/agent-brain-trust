@@ -30,31 +30,25 @@ The choice function of **chosen** selects one binding of the binding from the do
 
 The domain of **all** is the set of bindings of the range for which the range holds. **All** takes the statement once for each binding in that domain.
 
-A statement of any logic may take a quantified form after **`;`**:
+A statement of any logic may take `@choose` or `@each` after the activation **`;`** ([rpl.md §16](../rpl.md#16-activation--abductives)):
 
 ```
-A :- (C -: B) ; chosen(binding, range)
-```
-
-```
-A :% (C %: B) ; all(binding, range)
+A :- (C -: B) ; @choose(binding, range)
 ```
 
 ```
-A :~ (C ~: B) ; chosen(binding, range)
+A :% (C %: B) ; @each(binding, range)
 ```
 
 ```
-A :@ (C @: B) ; all(binding, range)
+A :~ (C ~: B) ; @choose(binding, range)
 ```
 
-The arrows stay right-associative ([notation.md §2.4](../notation.md#24-right-associativity)). The quantified form attaches to the whole statement.
-
-Several quantified forms on one statement are joined by `,`:
-
 ```
-A :- C ; chosen(binding, range) , all(binding, range)
+A :@ (C @: B) ; @each(binding, range)
 ```
+
+A constraint **`-:`** after an abductive is written as [rpl.md §10](../rpl.md#10-rules-and-implication) already says: after an abductive it is written `-:` **TAIL**.
 
 ## 2. The writings in use
 
@@ -98,9 +92,9 @@ The binding is the unbound arguments of the range, together with any capture arg
 | `ready-child(?x) :- parent(?x, :pat) ; @when(ready(?x))` | `ready-child(?x) ← parent(?x, :pat) ; @when(ready(?x))` |
 | `walk(?n) :- true ; @for(?n, start(?n), next(?n, ?m))` | `walk(?n) ← true ; @for(?n, start(?n), next(?n, ?m))` |
 
-## 3. Attachment to a logic
+## 3. Activation on a logic
 
-The current writings attach with **`;`** after a rule ([rpl.md §16](../rpl.md#16-activation--abductives)). The same attachment works on a statement of linear, modal, or interpretive logic, because a rule is a `LOGIC-EXPR` followed by an optional abductive ([rpl.md](../rpl.md) Appendix).
+The current writings follow the activation **`;`** after a rule ([rpl.md §16](../rpl.md#16-activation--abductives)). The same activation works on a statement of linear, modal, or interpretive logic, because a rule is a `LOGIC-EXPR` followed by an optional abductive ([rpl.md](../rpl.md) Appendix).
 
 ```
 true :% parent(?x, :pat) ; @each(?x)

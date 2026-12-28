@@ -165,7 +165,7 @@ A :@ (C @: B)
 
 ## 5. Quantified logics
 
-A quantified logic names a binding, names what that binding ranges over, and names a quantifier. The quantifiers are some, chosen, and all. Any logic can take a quantified form: the statement keeps that logic's arrows, and the quantified form attaches after `;`. The writings already in use are `%` goals, `@choose`, and `@each`. `@when` is a condition, `@distinct` is a constraint across groups, and `@for` is stepped iteration. Those three compose with a quantified form. Their meanings stay as [rpl.md §16](rpl.md#16-activation--abductives) gives them. The writings keep their present forms. The full account is in [quantified.md](logics/quantified.md).
+A quantified logic names a binding, names what that binding ranges over, and names a quantifier. The quantifiers are some, chosen, and all. Any logic can take a quantified form: the statement keeps that logic's arrows, and `@choose` or `@each` follows the activation `;`. The writings already in use are `%` goals, `@choose`, and `@each`. `@when` is a condition, `@distinct` is a constraint across groups, and `@for` is stepped iteration. Those three compose with a quantified form. Their meanings stay as [rpl.md §16](rpl.md#16-activation--abductives) gives them. The writings keep their present forms. The full account is in [quantified.md](logics/quantified.md).
 
 ```
 some(binding, range)
@@ -230,7 +230,7 @@ The base logic and the additional logics compose:
 - **Quantified logics** ([quantified.md](logics/quantified.md))
 - **Existential logic** ([existential.md](logics/existential.md))
 
-Each logic keeps its own unification. The base logic and the interpretive logic query **`C`** against the current graph, unify **`B`** against **`C`**, and unify **`A`** against **`B`** and **`C`**. Linear logic does not unify **`C`**. Modal logic unifies **`B`** against all known worlds, **`C`** against the worlds **`B`** matched, and **`A`** against what **`B`** and **`C`** matched together with what **`C`** produces. Existential logic asks for a witness of the range. A quantified form attaches to a statement of any of these logics.
+Each logic keeps its own unification. The base logic and the interpretive logic query **`C`** against the current graph, unify **`B`** against **`C`**, and unify **`A`** against **`B`** and **`C`**. Linear logic does not unify **`C`**. Modal logic unifies **`B`** against all known worlds, **`C`** against the worlds **`B`** matched, and **`A`** against what **`B`** and **`C`** matched together with what **`C`** produces. Existential logic asks for a witness of the range. A quantified form may follow the activation `;` on a statement of any of these logics.
 
 ---
 

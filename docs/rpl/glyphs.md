@@ -10,8 +10,8 @@ This file is a reference table. The section that defines a form sets its Unicode
 | ⊨ (U+22A8 TRUE) | `-:` | [rpl.md §12.1](specification/rpl.md#121-constraint-syntax) |
 | `:%` | `:%` | [existential.md §1](specification/logics/existential.md#1-the-four-operational-modes) |
 | `%:` | `%:` | [existential.md §1](specification/logics/existential.md#1-the-four-operational-modes) |
-| □ (U+25A1 WHITE SQUARE) | `~:` | [modal.md §1](specification/logics/modal.md#1-syntax-and-semantics) |
-| ◇ (U+25C7 WHITE DIAMOND) | `:~` | [modal.md §1](specification/logics/modal.md#1-syntax-and-semantics) |
+| □ (U+25A1 WHITE SQUARE) | `~:` | [modal.md](specification/logics/modal.md) |
+| ◇ (U+25C7 WHITE DIAMOND) | `:~` | [modal.md](specification/logics/modal.md) |
 | `:@` | `:@` | [interpretive.md §1](specification/logics/interpretive.md#1-syntax-and-semantics) |
 | `@:` | `@:` | [interpretive.md §1](specification/logics/interpretive.md#1-syntax-and-semantics) |
 | none | `~` | [rpl.md §6](specification/rpl.md#6-in-place-matching) |

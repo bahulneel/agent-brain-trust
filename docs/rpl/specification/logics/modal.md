@@ -1,66 +1,153 @@
 # Modal Logic
 
-This logic governs **perspective**: a statement is evaluated in a **place**,
-also called a **mode**. The overview and quick reference are in [logics.md §3](../logics.md#3-additional-logic-b-modal).
+This logic is about worlds. A world is a graph. A place is a graph. The overview and quick reference are in [logics.md §3](../logics.md#3-additional-logic-b-modal).
 
-This logic introduces two operators on that place:
-
-- **`~:`** (Necessity) — projecting and storing a proposition into a place.
-- **`:~`** (Possibility) — a bidirectional witness bridge with a place.
-
-Memory is already an ordered Log in existential logic (`true :% F`,
-`false :% F`, [existential.md](existential.md)). A place is not that Log.
-
-## 1. Syntax and Semantics
-
-**Necessity, `A ~: B`.** Projects proposition **`A`** into place **`B`** and
-stores it there. **`A`** is then **non-live** in base reality and held inside
-**`B`**. **`A`** is true within the world-view of **`B`**.
-
-**Possibility, `B :~ A`.** One declarative witness bridge with place **`B`**.
+The arrows are **`:~`** and **`~:`**.
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |
-| `~:` | □ | `~:` |
 | `:~` | ◇ | `:~` |
+| `~:` | □ | `~:` |
 
-The relation has no fixed direction, in the same sense that **`:-`** has no
-fixed head-to-body direction
-([rpl.md §10](../rpl.md#10-rules-and-implication), inference modes). Place **`B`**
-witnesses **`A`** in the base context.
+## 1. Shape and reading
 
-**Places.**
+The statement is written with three positions. **`C`** is the body, in the middle.
 
-- When **`B`** is a label or keyword, such as **`:preferences`**,
-  **`:project`**, or **`:goals`**, **`B`** is a **known, named place**,
-  reachable by that name.
-- When **`B`** is a variable, such as **`?r`** or **`$r`**, **`B`** is an
-  **anonymous place** held by that variable. **`(true ~: $r)`** seeds a fresh
-  anonymous open-world place **`$r`**. Further propositions can be projected
-  into **`$r`** without becoming live in base reality. **`$r`** can then be
-  held as a plain scalar handle, for example **`$w = <$r, ?t>`**.
+```
+A :~ C ~: B
+```
 
-**Reading `B :~ A`.**
+The reading goes from **`B`** to **`A`**.
 
-- When **`B`** is known, the bridge reads **`A`** out of place **`B`**,
-  without making **`B`** live: **`:preferences :~ theme(?t)`**,
-  **`:goals :~ milestone(?m)`**, **`?r :~ theme(?t)`**.
-- When **`A`** is known, the bridge justifies place **`B`**:
-  **`:project :~ deadline(:friday)`**.
+```
+C ~: B
+```
 
-## 2. Named places and an anonymous place
+**`C ~: B`** is about an existing world.
 
-- **Necessity** (`theme(:dark) ~: :preferences`): stores the theme in the
-  known place **`:preferences`**. The proposition is not live in base reality.
-- **Necessity** (`deadline(:friday) ~: :project`): stores the deadline in
-  **`:project`**.
-- **Possibility** (`:preferences :~ theme(?t)`): reads a theme out of
-  **`:preferences`**.
-- **Possibility** (`:goals :~ milestone(?m)`): reads a milestone out of
-  **`:goals`**.
-- **Anonymous place** (`(true ~: $r)`): seeds **`$r`**. A later
-  **`?r :~ theme(?t)`** reads from the place held by **`?r`**.
+```
+A :~ C
+```
 
-## 3. Reasoning: Contextual Integrity
+**`A :~ C`** is about a future world. The whole statement is about the future of an existing world.
 
-Modal logic prevents "Flat Logic" errors (e.g., confusing a **User Goal** with a **Safety Requirement**) by using modes to explicitly define evaluation context. The model can now distinguish simulation truths from ground reality.
+The statement holds if and only if **`C`** holds in **`B`** and, if **`A`** exists, **`C`** also holds in **`A`**. **`A`** is the future of **`B`**.
+
+The default interpretation, and the simplest form, is:
+
+```
+A = B ∪ C
+```
+
+**`A`** is **`B`** with **`C`** added.
+
+**`A`**, **`C`** and **`B`** are each a conjunction: one on either side and one in the middle.
+
+That form is called a **CNF formula**, after its name in conjunctive normal form, shortened to **formula**:
+
+```
+P__0, ..., P__n
+```
+
+Any capital letter and any subscript length can be used, such as `Q__0, ..., Q__m`. Both names are kept. **Formula** on its own means a CNF formula. When any other kind of formula is meant, that is said explicitly.
+
+The grouping is right-associative ([notation.md Part 2](../notation.md#part-2-rules-for-extending-the-notation)):
+
+```
+A :~ (C ~: B)
+```
+
+## 2. Worlds, graphs, true and false
+
+Where statements go is a graph. A graph is a value, and there are many of them. The database of graphs is all graphs that have been talked about so far. A graph may represent a place, a world, a time step or another graph.
+
+Worlds are containers, not statements of truth. A world is a graph.
+
+```
+true
+```
+
+**`true`** is all worlds.
+
+```
+false
+```
+
+**`false`** is no worlds.
+
+Writing out the implicit **`true`** does not change the meaning ([notation.md §1.9](../notation.md#19-implicit-true)).
+
+The current graph is the one graph unification is working on. The modal arrows range over graphs. That ranging is like map and reduce over graphs, and it is not literally map and reduce.
+
+## 3. Places
+
+A place is a graph. The place is written in metadata. **`:place`** is a placeholder key, not a chosen name.
+
+```
+true ^ {:place :preferences} :~ theme(:dark)
+```
+
+For worlds where the place is **`:preferences`**, **`theme(:dark)`** should now hold.
+
+```
+true ^ {:place :preferences} :~ ¬theme(:dark)
+```
+
+For worlds where the place is **`:preferences`**, **`theme(:dark)`** should no longer hold. This is deletion. **`¬`** is retraction ([rpl.md §12.4](../rpl.md#124-trace-retraction)).
+
+```
+theme(?theme) ~: true ^ {:place :preferences}
+```
+
+This queries **`:preferences`** for a theme. The verb is query, because the form unifies and nothing is extracted.
+
+## 4. Assert
+
+```
+true :~ true ~: theme(:dark) ^ {:place :preferences}
+```
+
+**`C`** is **`true`**. **`B`** is **`theme(:dark) ^ {:place :preferences}`**, which means specific worlds at a specific place. The **`true`** positions are connective tissue that pass holds up the chain. The statement says **`theme(:dark)`** must hold at **`:preferences`**, and it fails if it does not.
+
+```
+true ~: B
+```
+
+This works like asserting **`B`**.
+
+```
+true ~: false
+```
+
+This always fails.
+
+## 5. The hint
+
+```
+A :~ true
+```
+
+This is the hint. It means **`A`** may be true at some point. It is vacuous and useful, the logical equivalent of a comment. Because it is still a statement, it is like commented-out code rather than a prose comment. It is useful for examples, and for usage and behaviour. Any statement, traces included, can be wrapped in braces and hinted:
+
+```
+{
+  sibling(:ann, :bob) :- parent(:ann, :pat),
+  parent(:bob, :pat)
+} :~ true .
+```
+
+## 6. What each part unifies against
+
+**`A`**, **`B`** and **`C`** are all formulae. In
+
+```
+A :~ C ~: B
+```
+
+**`B`** unifies against the contents and warrants of all known worlds, taken together.
+
+**`C`** unifies only against the contents of the worlds **`B`** matched.
+
+**`A`** unifies against the contents and warrants that **`B`** and **`C`** matched, together with what **`C`** produces.
+
+Anything in **`A`** that is still unmatched after that is a new caveat.

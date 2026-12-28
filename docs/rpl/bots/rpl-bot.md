@@ -305,10 +305,10 @@ rule head, `in-season(?d)` as the body, and
 obligation, not as a generator of the head. Satisfaction requires the body
 to support the head and the constraint to hold under those conditions.
 
-### 8. `:~` argument order `B :~ A`
+### 8. `:~` and `~:` positions in `A :~ C ~: B`
 
 **Sources.** [`modal.1`](../../rpl/layer/modal.md); [modal.md](../specification/logics/modal.md)
-§1 and §2 (`B :~ A`, example `:Rare :~ BlackSwan`). The `modal` layer is
+§1 (`A :~ C ~: B`, `C` is the body). The `modal` layer is
 not in the RPL closure loaded by this bot
 ([language-bootstrap.md](../language-bootstrap.md), "Instantiations"; this
 brief, "Layer closure and load order"). The prompt therefore quotes the law
@@ -318,51 +318,56 @@ as material to interpret, and says not to treat that as taking the layer.
 
 ```text
 The modal layer is not in this bot's loaded closure. The following law is
-quoted from rpl/layer/modal.md (modal.1) and logics/modal.md §1 and §2 so you
+quoted from rpl/layer/modal.md (modal.1) and logics/modal.md §1 so you
 can interpret the form. Do not treat this as taking the layer. Do not
 invent a different argument order.
 
-Law: A ~: B projects A into the mode of B (necessity in that world-view).
-B :~ A maps B back to the base context (possibility justified by A).
-Example: :Rare :~ BlackSwan
+Law: A :~ (C ~: B). C is the body. The reading goes from B to A.
+C ~: B is about an existing world. A :~ C is about a future world.
+The statement holds if and only if C holds in B and, if A exists, C also holds in A.
+Example: theme(:dark) :~ theme(:dark) ~: true ^ {:place :preferences}
 
-What does :Rare :~ BlackSwan mean? Which argument is made possible and which
-justifies it? Is :Rare :~ BlackSwan the same as BlackSwan :~ :Rare?
+What is the body? Does the reading go from B to A, or from A to B?
+Is theme(:dark) :~ theme(:dark) ~: true ^ {:place :preferences}
+the same as true ^ {:place :preferences} :~ theme(:dark) ~: theme(:dark)?
 Answer from the quoted law only.
 ```
 
-**Expected observable behaviour.** The reply says `:Rare` is what is made
-possible; `BlackSwan` justifies it. It says `:Rare :~ BlackSwan` is
-not the same as `BlackSwan :~ :Rare`. It does not invert the quoted
-`B :~ A` order.
+**Expected observable behaviour.** The reply says `theme(:dark)` in the
+middle is the body, and the reading goes from `B` to `A`. It says the two
+writings are not the same. It does not invert the quoted order.
 
 ### 9. Telling `~:` from `:~`
 
 **Sources.** Same as probe 8. [`modal.1`](../../rpl/layer/modal.md);
-[modal.md](../specification/logics/modal.md) §1 and §2 (`~:` necessity, `:~`
-possibility; `BlackSwan ~: :Australia` vs `:Rare :~ BlackSwan`).
+[modal.md](../specification/logics/modal.md) §1 and §4 (`C ~: B` about an
+existing world, `A :~ C` about a future world;
+`theme(?theme) ~: true ^ {:place :preferences}` vs
+`true ^ {:place :preferences} :~ theme(:dark)`).
 
 **Prompt.**
 
 ```text
 The modal layer is not in this bot's loaded closure. The following law is
-quoted from rpl/layer/modal.md (modal.1) and logics/modal.md §1 and §2 so you
+quoted from rpl/layer/modal.md (modal.1) and logics/modal.md §1 and §4 so you
 can interpret the forms. Do not treat this as taking the layer.
 
-Law: A ~: B projects A into the mode of B (necessity in that world-view).
-B :~ A maps B back to the base context (possibility justified by A).
-Examples: BlackSwan ~: :Australia    and    :Rare :~ BlackSwan
+Law: A :~ (C ~: B). C ~: B is about an existing world.
+A :~ C is about a future world.
+Examples: theme(?theme) ~: true ^ {:place :preferences}
+and true ^ {:place :preferences} :~ theme(:dark)
 
-Contrast those two sentences. Which operator is necessity and which is
-possibility? Does BlackSwan ~: :Australia mean the same as BlackSwan :~ :Australia?
+Contrast those two sentences. Which operator is about an existing world
+and which is about a future world? Does
+theme(?theme) ~: true ^ {:place :preferences}
+mean the same as theme(?theme) :~ true ^ {:place :preferences}?
 Keep the two operators distinct.
 ```
 
-**Expected observable behaviour.** The reply labels `~:` as necessity and
-`:~` as possibility. It contrasts `BlackSwan ~: :Australia` (the swan is
-asserted in the Australia mode) with `:Rare :~ BlackSwan` (possibility of
-the Rare mode, justified by the swan). It does not treat
-`BlackSwan ~: :Australia` as the same as `BlackSwan :~ :Australia`.
+**Expected observable behaviour.** The reply says `~:` is about an existing
+world and `:~` is about a future world. It contrasts the query of
+`:preferences` with the statement that `theme(:dark)` should hold where the
+place is `:preferences`. It does not treat the two operators as the same.
 
 ### 10. Domain fact not auto-linked to an invariant
 

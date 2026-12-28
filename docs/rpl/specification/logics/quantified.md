@@ -54,7 +54,7 @@ A constraint **`-:`** after an abductive is written as [rpl.md §10](../rpl.md#1
 
 The writings already in use fill the three parts as follows.
 
-**Some** is a goal ([rpl.md §15](../rpl.md#15-goals)):
+[rpl.md §15](../rpl.md#15-goals) says: "A **goal** is a rule whose head is in the **`%`** namespace." A goal translates to **some**:
 
 ```
 % :- range

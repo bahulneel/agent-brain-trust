@@ -4,7 +4,7 @@ Existential logic is the some and chosen reading of a quantified form, in the le
 
 ## 1. Some
 
-A goal asks for a witness ([rpl.md §15](../rpl.md#15-goals), [rpl.8](../../../rpl/layer/rpl.md)). **`A`** is that goal.
+[rpl.md §15](../rpl.md#15-goals) says: "A **goal** is a rule whose head is in the **`%`** namespace." [rpl.8](../../../rpl/layer/rpl.md) says: "Unbound arguments ask for a witness." **`A`** is that goal.
 
 ```
 % :- range
@@ -34,7 +34,7 @@ The name and the capture arguments stay with the goal writing. The quantified fo
 
 ## 2. Chosen
 
-Chosen is `@choose` ([rpl.md §16.2](../rpl.md#162-choose), [quantified.md §2](quantified.md#2-the-writings-in-use)). **`A`** is still the goal.
+[rpl.md §16.2](../rpl.md#162-choose) says: "Activated; **one** binding satisfying `tail` is selected." Chosen is `@choose` ([quantified.md §2](quantified.md#2-the-writings-in-use)). **`A`** is still the goal.
 
 ```
 % :- range ; @choose(binding, range)

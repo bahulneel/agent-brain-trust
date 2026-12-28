@@ -137,7 +137,7 @@ some(?x, parent(?x, :pat))
 some(?x, parent(?x, :pat))
 ```
 
-[rpl.md §15](../rpl.md#15-goals) and [rpl.8](../../../rpl/layer/rpl.md) say unbound arguments ask for a witness. The domain of **some** is the bindings of the range for which the range holds. The two sides agree: the goal asks for a witness from that domain.
+[rpl.md §15](../rpl.md#15-goals) says: "A **goal** is a rule whose head is in the **`%`** namespace. Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered." [rpl.8](../../../rpl/layer/rpl.md) says: "Unbound arguments ask for a witness." The domain of **some** is the bindings of the range for which the range holds. The two sides agree: the goal asks for a witness from that domain.
 
 Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md#151-goal-syntax)). They are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding.
 
@@ -153,7 +153,7 @@ Goals drive execution. A logged goal with a body asserts the rule. It does not c
 chosen(?x, parent(:ann, ?x))
 ```
 
-[rpl.md §16.2](../rpl.md#162-choose) says one binding satisfying the range is selected. The choice function of **chosen** selects one binding from the domain of the range. The two sides agree. Activation still runs before the body ([rpl.md §16](../rpl.md#16-activation--abductives)). If the domain is empty, the rule is ineligible.
+[rpl.md §16.2](../rpl.md#162-choose) says: "Activated; **one** binding satisfying `tail` is selected." The choice function of **chosen** selects one binding from the domain of the range. The two sides agree. [rpl.md §16](../rpl.md#16-activation--abductives) says: "The activation **`;`** runs **before** the body. If it holds, bindings flow into the body. If not, the rule is **ineligible** — not blocked, not waiting." If the domain is empty, the rule is ineligible.
 
 Two-argument `@each` translates to **all**. The binding and the range are the two arguments. In [rpl.md §16.4](../rpl.md#164-each) the second argument is written `items`. That argument is the range.
 
@@ -165,7 +165,7 @@ Two-argument `@each` translates to **all**. The binding and the range are the tw
 all(?x, parent(?x, :pat))
 ```
 
-[rpl.md §16.4](../rpl.md#164-each) says force iteration over all bindings of the range. The domain of **all** is those bindings, and the statement is taken once for each. The two sides agree.
+[rpl.md §16.4](../rpl.md#164-each) says: "Force iteration over **all** bindings of items." The domain of **all** is those bindings, and the statement is taken once for each. The two sides agree.
 
 The grammar writing `; @each(binding)` is left as it is. It is not given a new meaning here.
 

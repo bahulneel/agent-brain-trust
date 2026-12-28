@@ -1,6 +1,6 @@
 # Notation
 
-This document defines a notation for writing logic down. It comes before any language that uses the notation. It does not say what any one language means.
+This document defines a notation for writing logic down.
 
 ## 1. Motivation
 

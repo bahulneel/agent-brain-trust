@@ -675,7 +675,7 @@ binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 | `$_d_width :% (F %: false)` | `$_Δwidth :% (F %: false)` |
 
 which expands to **`true :% ($_d_width :% (F %: false))`**. **`F`** is the delta
-fact, for example **`(d_width = 3)`**. The impulse is traced as an event and is
+fact, for example **`(d_width = 3)`**. The ephemeral holding is traced as an event and is
 **non-persistent**: it evaporates from active state at quiescence. A delta is
 not Eventually (`F %: true`).
 
@@ -773,8 +773,8 @@ in **`B`**:
 `,` binds tighter than `:-` and `-:` (§5.6). The match in **`B`** collapses
 **`?next`**. `?w` is the updated first slot.
 
-An unapplied delta stays the SSA impulse **`$_d_width :% (F %: false)`**. That
-impulse is traced and evaporates from active state at quiescence (§12.6).
+An unapplied delta stays the ephemeral SSA holding **`$_d_width :% (F %: false)`**. That
+ephemeral holding is traced and evaporates from active state at quiescence (§12.6).
 
 ### 5.9 Infix combinator
 
@@ -1466,11 +1466,11 @@ store. **To log** a sentence is to write its trace.
 A delta is an ephemeral holding, not a trace (§5.8, [logics.md §2](logics.md)). Forming
 the delta binds the lexical SSA variable to the delta fact **`F`** in
 **`$_d_width :% (F %: false)`**, which expands to
-**`true :% ($_d_width :% (F %: false))`**. That impulse is logged as an event and
+**`true :% ($_d_width :% (F %: false))`**. That ephemeral holding is logged as an event and
 evaporates from active state at quiescence. **`++`** consumes that bound SSA
 delta variable and yields the updated value. A constraint on that value is a
 trace from the moment it is introduced, whether or not it is ground. When it
-grounds, it is settled. An unapplied delta stays that SSA impulse.
+grounds, it is settled. An unapplied delta stays that ephemeral SSA holding.
 
 ---
 

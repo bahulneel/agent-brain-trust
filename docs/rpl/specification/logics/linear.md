@@ -107,16 +107,16 @@ true :% sibling(:ann, :bob) %: false
 
 **`sibling(:ann, :bob)`** holds and is ephemeral. The holding is traced, and it is consumed rather than kept as a persistent resource.
 
-A delta is that ephemeral holding with the left position redirected to a lexical SSA variable ([rpl.md §5.8](../rpl.md#58-deltas)).
+A delta is that ephemeral holding with **`A`** written as a lexical SSA variable ([rpl.md §5.8](../rpl.md#58-deltas)).
 
 ```
-$_d_width :% (d_width = 3) %: false
+$_d_width :% ((d_width = 3) %: false)
 ```
 
-The SSA variable **`$_d_width`** is bound to the delta fact **`(d_width = 3)`**. The form expands to:
+**`A`** is **`$_d_width`**. **`C`** is **`(d_width = 3)`**. **`B`** is **`false`**. The SSA variable is bound to that delta fact. The form expands to:
 
 ```
-true :% $_d_width :% (d_width = 3) %: false
+true :% ($_d_width :% ((d_width = 3) %: false))
 ```
 
 **`++`** consumes that bound SSA variable and yields the updated value.

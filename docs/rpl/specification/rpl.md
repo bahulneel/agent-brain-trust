@@ -672,9 +672,9 @@ binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
 | ASCII | Unicode |
 | --- | --- |
-| `$_d_width :% F %: false` | `$_Δwidth :% F %: false` |
+| `$_d_width :% (F %: false)` | `$_Δwidth :% (F %: false)` |
 
-which expands to **`true :% $_d_width :% F %: false`**. **`F`** is the delta
+which expands to **`true :% ($_d_width :% (F %: false))`**. **`F`** is the delta
 fact, for example **`(d_width = 3)`**. The holding is ephemeral: it is a linear
 resource, traced, and consumed rather than kept.
 
@@ -1460,8 +1460,8 @@ store. **To log** a sentence is to write its trace.
 
 A delta is an ephemeral holding, not a trace (§5.8, [linear.md](logics/linear.md)). Forming
 the delta binds the lexical SSA variable to the delta fact **`F`** in
-**`$_d_width :% F %: false`**, which expands to
-**`true :% $_d_width :% F %: false`**. That holding is traced and is consumed
+**`$_d_width :% (F %: false)`**, which expands to
+**`true :% ($_d_width :% (F %: false))`**. That holding is traced and is consumed
 rather than kept as a persistent resource. **`++`** consumes that bound SSA
 delta variable and yields the updated value. A constraint on that value is a
 trace from the moment it is introduced, whether or not it is ground. When it

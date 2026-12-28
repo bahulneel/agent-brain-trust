@@ -45,8 +45,6 @@ false :% C
 C %: true
 ```
 
-The holding is persistent.
-
 ```
 C %: false
 ```

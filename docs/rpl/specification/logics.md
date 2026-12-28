@@ -91,7 +91,6 @@ The positions are **`A`**, **`C`**, and **`B`**.
 A :% (C %: B)
 ```
 
-- **`A`.** Queries the current graph. **`true`** says **`C`** holds. **`false`** says **`C`** does not hold.
 - **`C`.** The body. It must not participate in unification.
 - **`B`.** Queries the current graph. **`true`** says the holding is persistent. **`false`** says the holding is ephemeral.
 

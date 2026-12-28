@@ -24,6 +24,12 @@ The binding is a literal, or a conjunction of literals ([rpl.md](../rpl.md) Appe
 
 The quantifiers are **some**, **chosen**, and **all**.
 
+The domain of **some** is the set of bindings of the range for which the range holds. A goal asks for a witness from that domain.
+
+The choice function of **chosen** selects one binding of the binding from the domain of the range. If that domain is empty, the activation does not hold.
+
+The domain of **all** is the set of bindings of the range for which the range holds. **All** takes the statement once for each binding in that domain.
+
 A statement of any logic may take a quantified form after **`;`**:
 
 ```

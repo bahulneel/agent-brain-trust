@@ -1432,7 +1432,7 @@ an ephemeral holding; the previous location is retracted:
 | <code>relocated(?who, ?to) :-<br>  at(?who, ?from),<br>  true :% (move(?who, ?to) %: false),<br>  at(?who, ?from) -: false,<br>  at(?who, ?to).</code> | <code>relocated(?who, ?to) ←<br>  at(?who, ?from),<br>  true :% (move(?who, ?to) %: false),<br>  at(?who, ?from) ⊨ false,<br>  at(?who, ?to).</code> |
 
 **`true :% (move(?who, ?to) %: false)`** is the ephemeral holding. It is traced
-and kept until quiescence. **`¬at(?who, ?from)`**
+as an event and evaporates from active state at quiescence. **`¬at(?who, ?from)`**
 is the retraction.
 
 `¬` is explicit negation: a stated retraction, recorded in the trace log. `not`

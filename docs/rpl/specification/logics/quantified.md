@@ -113,7 +113,7 @@ A goal already carries **some**. A further quantified form may follow it. Nested
 
 The forms in [rpl.md §15](../rpl.md#15-goals) and [rpl.md §16](../rpl.md#16-activation--abductives) keep their present writings and their present meanings. Programs keep writing those forms.
 
-A goal translates to **some**. The range is what the goal writes after `:-`. The binding is the unbound arguments of that range, written as a `BINDING`. A ground goal has the empty binding.
+A goal translates to **some**. The range is what the goal writes after `:-`. In [rpl.md §15.1](../rpl.md#151-goal-syntax) that writing is `body`. That writing is the range. The binding is the unbound arguments of that range, written as a `BINDING`. A ground goal has the empty binding.
 
 ```
 % :- parent(:ann, ?x)

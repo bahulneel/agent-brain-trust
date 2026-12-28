@@ -104,8 +104,7 @@ Reading this form in order:
 - **`#&[& ?reader]`** **splices** that gathered collection in at the assertion
   site ([rpl.md §5.7](../rpl.md#57-expansion-and-collection-splice)).
 
-- **`:%`** logs the spliced readers in the trace Log ([existential.md §1](existential.md#1-the-four-operational-modes)):
-  a permanent assertion of what was materialised for this run.
+- **`:%`** says the spliced readers hold, and with the omitted side read as **`true`** that holding is persistent ([linear.md §3](linear.md#3-trace-entries)).
 
 The relation **`rel(?a, ?b)`** is neutral illustration only; any head-compatible
 relation would serve the same structural role.

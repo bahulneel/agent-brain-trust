@@ -14,7 +14,7 @@ Language (RPL): syntax, semantics, runtime operating model, and grammar.
 - **LRPL** (lazy extension delta) — [lrpl.md](lrpl.md).
 - **Notation** (how logic is written down, independent of what RPL or any one logic means) —
   [notation.md](notation.md).
-- **Additional logics** — Optional operators for existential, modal, and interpretive readings are specified in [logics.md](logics.md), [existential.md](logics/existential.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md). This
+- **Additional logics** — Optional operators for linear, modal, and interpretive readings are specified in [logics.md](logics.md), [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md). This
   document does not restate that syntax; core-conformant RPL is
   exactly what is specified here and in LRPL where you adopt it.
 
@@ -438,8 +438,8 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 ```
 :-   rule implication (HEAD :- BODY)       §10
 -:   constraint (… -: TAIL)                §12
-:%   Log (`true :% A`, `false :% A`)          logics/existential.md
-%:   Impulse (`A %: false`), Consistency (`true %: A`), Eventually (`A %: true`)  logics/existential.md
+:%   holds / not holds (`true :% C`, `false :% C`)  logics/linear.md
+%:   persistent / ephemeral (`C %: true`, `C %: false`)  logics/linear.md
 :~   modal possibility                     logics/modal.md
 ~:   modal necessity                       logics/modal.md
 :@   interpretive define (language)        logics/interpretive.md
@@ -543,8 +543,8 @@ From highest to lowest:
 
 **`^` vs `%:`** — Precedence ranks **`^`** above **`:%`** / **`%:`** / **`:~`** /
 **`~:`** / **`:@`** / **`@:`** above **`:-`** / **`-:`**, so **`op ^ meta :% sentence`**
-needs no extra parentheses around the metadata attachment. Parenthesize an impulse
-nucleus when metadata must attach to the impulse rather than to **`false`**:
+needs no extra parentheses around the metadata attachment. Parenthesize an ephemeral
+holding when metadata must attach to that holding rather than to **`false`**:
 
 | ASCII | Unicode |
 | --- | --- |
@@ -607,7 +607,7 @@ per binding (§3).
 Appendix): the string’s text is read as **RPL syntax** and stands for that
 **statement** at the occurrence. Building statements from generated or templated
 text uses this form; asserting them to permanent history uses **`:%`** on the
-unquoted form, e.g. **`:% #"…"`** ([existential.md](logics/existential.md)).
+unquoted form, e.g. **`:% #"…"`** ([linear.md](logics/linear.md)).
 
 **Collection splice (`#&`)** — **`#&`** is the **splice** form (nonterminal
 `SPLICE` in the Appendix). It pairs **`#`** with the **`&`** **rest** marker used
@@ -660,8 +660,8 @@ stay **`label(?…)`** (§3, §9).
 
 ### 5.8 Deltas
 
-A **delta** is an **impulse**, not a trace. The prefix **`d_`**
-marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
+A **delta** is an **ephemeral holding**, not a trace. The prefix **`d_`**
+marks one. A bare ephemeral form **`F %: false`** expands by implicit **`true`**
 ([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% F %: false`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
@@ -674,9 +674,9 @@ binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 | `$_d_width :% F %: false` | `$_Δwidth :% F %: false` |
 
 which expands to **`true :% $_d_width :% F %: false`**. **`F`** is the delta
-fact, for example **`(d_width = 3)`**. The impulse is traced as an event and is
-**non-persistent**: it evaporates from active state at quiescence. A delta is
-not Eventually (`F %: true`).
+fact, for example **`(d_width = 3)`**. The holding is ephemeral: it is a linear
+resource, traced, and consumed rather than kept. A delta is not the persistent
+form **`F %: true`**.
 
 **`++`** (glyph **`⊕`**) consumes that bound SSA delta variable and yields the
 updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of
@@ -772,8 +772,8 @@ in the tail:
 `,` binds tighter than `:-` and `-:` (§5.6). The tail match collapses
 **`?next`**. `?w` is the updated first slot.
 
-An unapplied delta stays the SSA impulse **`$_d_width :% F %: false`**. That
-impulse is traced and evaporates from active state at quiescence (§12.6).
+An unapplied delta stays the SSA ephemeral holding **`$_d_width :% F %: false`**. That
+holding is traced and consumed rather than kept (§12.6).
 
 ### 5.9 Infix combinator
 
@@ -1071,8 +1071,8 @@ cases that could explain the body.
 
 By default, inference in a program is treated as **inductive**. A **goal** (`%…`,
 §15) shifts the surrounding work toward **deductive** reading (witness-seeking from
-stated heads). **Existential** operators (`:%`, `%:`, [existential.md](logics/existential.md))
-introduce **abductive** branching (materialisation and alternative timelines). A
+stated heads). **Linear** operators (`:%`, `%:`, [linear.md](logics/linear.md))
+say whether a formula holds in the current graph, and whether that holding is persistent or ephemeral. A
 single expression may mix all three readings at once.
 
 The arrows in rules and additional logics can be read as modelling these modes, but
@@ -1391,7 +1391,7 @@ provenance/metadata ([§11](#11-metadata)). **`sentence`** is any RPL sentence.
 Most additional-logic operators apply to sentences inside the logic rather than
 the log envelope, so a single canonical trace format keeps logs consistent
 regardless of which additional logics are in play
-([existential.md](logics/existential.md)).
+([linear.md](logics/linear.md)).
 
 The canonical entry is the trace format, for open and ground sentences alike.
 A trace maps to that entry:
@@ -1414,7 +1414,7 @@ Retract by asserting the same constraint with `-: false`:
 constant keys.
 
 `¬A` is sugar for `A -: false` (`¬A` ≡ `A -: false`). A change of location is
-an impulse; the previous location is retracted:
+an ephemeral holding; the previous location is retracted:
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |
@@ -1424,8 +1424,8 @@ an impulse; the previous location is retracted:
 | --- | --- |
 | <code>relocated(?who, ?to) :-<br>  at(?who, ?from),<br>  true :% move(?who, ?to) %: false,<br>  at(?who, ?from) -: false,<br>  at(?who, ?to).</code> | <code>relocated(?who, ?to) ←<br>  at(?who, ?from),<br>  true :% move(?who, ?to) %: false,<br>  at(?who, ?from) ⊨ false,<br>  at(?who, ?to).</code> |
 
-**`true :% move(?who, ?to) %: false`** is the impulse. It is traced as an
-event and evaporates from active state at quiescence. **`¬at(?who, ?from)`**
+**`true :% move(?who, ?to) %: false`** is the ephemeral holding. It is traced
+and consumed rather than kept. **`¬at(?who, ?from)`**
 is the retraction.
 
 `¬` is explicit negation: a stated retraction, recorded in the trace log. `not`
@@ -1457,14 +1457,14 @@ domain of an unknown.
 A **log** is a store that contains only traces. The Log of §12.3 is that
 store. **To log** a sentence is to write its trace.
 
-A delta is an impulse, not a trace (§5.8, [existential.md](logics/existential.md)). Forming
+A delta is an ephemeral holding, not a trace (§5.8, [linear.md](logics/linear.md)). Forming
 the delta binds the lexical SSA variable to the delta fact **`F`** in
 **`$_d_width :% F %: false`**, which expands to
-**`true :% $_d_width :% F %: false`**. That impulse is logged as an event and
-evaporates from active state at quiescence. **`++`** consumes that bound SSA
+**`true :% $_d_width :% F %: false`**. That holding is traced and is consumed
+rather than kept as a persistent resource. **`++`** consumes that bound SSA
 delta variable and yields the updated value. A constraint on that value is a
 trace from the moment it is introduced, whether or not it is ground. When it
-grounds, it is settled. An unapplied delta stays that SSA impulse.
+grounds, it is settled. An unapplied delta stays that SSA ephemeral holding.
 
 ---
 
@@ -2473,7 +2473,7 @@ when it is a surface atom, a bare lvar (value reading), **`#?x`**, or
 [notation.md §2.4](notation.md#24-right-associativity)).
 **`A :- C -: B`** groups as **`A :- (C -: B)`**; **`true :% A %: true`** groups
 as **`true :% (A %: true)`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
-right-recursive **`LOGIC-EXPR`** alternatives above ([existential.md](logics/existential.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
+right-recursive **`LOGIC-EXPR`** alternatives above ([linear.md](logics/linear.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
 call. **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`** (§10); relation and goal forms are §9 and §15.

@@ -44,8 +44,8 @@ a way to move prompt behavior out of black-box prose and into inspectable
 structure.
 
 Some problems are easier if the language can be extended; optional **additional
-logics** (existential, modal, interpretive) are specified in
-[logics.md](specification/logics.md), [existential.md](specification/logics/existential.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md), not in this motivation text—read those
+logics** (linear, modal, interpretive) are specified in
+[logics.md](specification/logics.md), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md), not in this motivation text—read those
 documents when you need those operators.
 
 Each step in a protocol can be read as a named relation with arguments.

@@ -241,13 +241,13 @@
 
 ### rpl.10a — Inference modes (default, goal, existential)
 
-**Law.** Inference is inductive by default; goals bias deductive reading; existential operators bias abductive branching. One expression may mix all three. The agent may evaluate in any order if the result matches the modelled inference. `:-` has no fixed head-to-tail direction.
+**Law.** Inference is inductive by default; goals bias deductive reading; linear operators say whether a formula holds in the current graph and whether that holding is persistent or ephemeral. One expression may mix these readings. The agent may evaluate in any order if the result matches the modelled inference. `:-` has no fixed direction from one side to the other.
 
 **FOL reading.** *Comment.* Modes describe how authors read rules, not a mandated engine algorithm.
 
 **Surface.** `:-`, `:%`, `%:`, `%`.
 
-**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication) (Inference modes), [existential.md](../../docs/rpl/specification/logics/existential.md).
+**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication) (Inference modes), [linear.md](../../docs/rpl/specification/logics/linear.md).
 
 **Example.**
 
@@ -345,15 +345,15 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ---
 
-### rpl.14 — A delta is an SSA impulse; `++` yields the updated value
+### rpl.14 — A delta is an SSA ephemeral holding; `++` yields the updated value
 
-**Law.** Prefix `d_` / `Δ` denotes a delta. The spelling of that prefix, including `d_p`, is [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas). A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false` ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
+**Law.** Prefix `d_` / `Δ` denotes a delta. The spelling of that prefix, including `d_p`, is [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas). A delta is an ephemeral holding, not a trace. Bare `F %: false` expands to `true :% F %: false` ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The holding is traced and consumed rather than kept. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
 
-**FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
+**FOL reading.** *Comment.* The ephemeral holding is not Horn ([`existential`](existential.md)). Application is a function on terms.
 
 **Surface.** `d_width`, `Δwidth`, `$_d_width :% (d_width = 3) %: false`, `?box ++ $_d_width`, `<width, height> ++ <$_d_width, $_d_height>`, `<width, height> ++ d_width = 3`, `?box ⊕ $_d_width`.
 
-**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true), [existential.md](../../docs/rpl/specification/logics/existential.md).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true), [linear.md](../../docs/rpl/specification/logics/linear.md).
 
 **Example.**
 
@@ -361,7 +361,7 @@ When the agent cannot infer what an inferred value would even be — for example
 | --- | --- |
 | `measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1` | `measured(?box, ?next) ← ?box = ⟪width, height⟫, $_Δwidth :% (Δwidth = 1) %: false, ?next = ?box ⊕ $_Δwidth ⊨ ?next ~ ⟪?w, _⟫, ?w = 1` |
 
-**Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
+**Not.** `++` is not `union`. A delta is not a trace. The ephemeral holding of that delta is still traced, and it is consumed rather than kept. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
 
 ---
 

@@ -8,8 +8,8 @@ This file is a reference table. The section that defines a form sets its Unicode
 | --- | --- | --- |
 | ← (U+2190 LEFTWARDS ARROW) | `:-` | [rpl.md §10](specification/rpl.md#10-rules-and-implication) |
 | ⊨ (U+22A8 TRUE) | `-:` | [rpl.md §12.1](specification/rpl.md#121-constraint-syntax) |
-| `:%` | `:%` | [existential.md §1](specification/logics/existential.md#1-the-four-operational-modes) |
-| `%:` | `%:` | [existential.md §1](specification/logics/existential.md#1-the-four-operational-modes) |
+| `:%` | `:%` | [linear.md §1](specification/logics/linear.md#1-shape-and-unification) |
+| `%:` | `%:` | [linear.md §1](specification/logics/linear.md#1-shape-and-unification) |
 | □ (U+25A1 WHITE SQUARE) | `~:` | [modal.md](specification/logics/modal.md) |
 | ◇ (U+25C7 WHITE DIAMOND) | `:~` | [modal.md](specification/logics/modal.md) |
 | `:@` | `:@` | [interpretive.md §1](specification/logics/interpretive.md#1-syntax-and-semantics) |

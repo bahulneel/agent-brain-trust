@@ -62,7 +62,7 @@ In the base logic, these two are balanced. But at scale, managing these independ
 
 ## 2. Additional Logic A: Existential
 
-This logic governs **materialization and synchronization** of expressions. It is the logic for a sentence that must be written into the Log, traced as a transient impulse, held as a structural invariant, or left pending until it holds. The **Log** is the store of traces. **To log** a sentence is to write its trace. An impulse is traced as an event and is non-persistent. Using `A %: false` for intermediates records the event and keeps it out of active state after quiescence. A delta is that impulse with an SSA head. The full account is in [existential.md](logics/existential.md).
+This logic governs **materialization and synchronization** of expressions. It is the logic for a sentence that must be written into the Log, traced as a transient impulse, held as a structural invariant, or left pending until it holds. The **Log** is the store of traces. **To log** a sentence is to write its trace. An impulse is traced as an event and is non-persistent. Using `A %: false` for intermediates records the event and keeps it out of active state after quiescence. A delta is that impulse with an SSA head. The full account is in [linear.md](logics/linear.md).
 
 The arrows are **`:%`** and **`%:`**. The names head and tail for those arrows are [notation.md §1.10](notation.md#110-head-and-tail). Empty operands read as **`true`** ([notation.md §1.9](notation.md#19-implicit-true)).
 
@@ -142,7 +142,7 @@ After which `Statement @: team-dsl(Interpretation)` is available.
 
 ## 5. Composition and Dual Meaning
 
-These logics can be used separately or combined—yielding a "physics of information." The "Fact vs. Proof" duality is made explicit. The existential, modal, and interpretive readings used below are in [existential.md](logics/existential.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md).
+These logics can be used separately or combined—yielding a "physics of information." The "Fact vs. Proof" duality is made explicit. The existential, modal, and interpretive readings used below are in [linear.md](logics/linear.md), [modal.md](logics/modal.md), and [interpretive.md](logics/interpretive.md).
 
 ### 5.1 Composing the Impulse and the Mode
 
@@ -185,7 +185,7 @@ With existential anchors, precise assertions arise:
 The true power of (L)RPL emerges by synthesizing:
 
 - **Core Form**
-- **Existential Logic** ([existential.md](logics/existential.md))
+- **Existential Logic** ([linear.md](logics/linear.md))
 - **Modal Logic** ([modal.md](logics/modal.md))
 - **Interpretive Logic** ([interpretive.md](logics/interpretive.md))
 
@@ -238,7 +238,7 @@ By treating existential, modal, and interpretive constructs as **additional logi
 - [notation.md](notation.md) — Notation used to write logic down, and the rules for extending that notation.
 - [rpl.md](rpl.md) — Base normative specification (syntax, semantics, runtime).
 - [lrpl.md](lrpl.md) — Lazy extension delta.
-- [logics/existential.md](logics/existential.md) — Existential logic: materialization, the Log, impulses, and deltas.
+- [logics/linear.md](logics/linear.md) — Existential logic: materialization, the Log, impulses, and deltas.
 - [logics/modal.md](logics/modal.md) — Modal logic: perspective, places, necessity, and possibility.
 - [logics/interpretive.md](logics/interpretive.md) — Interpretive logic: named languages, specifications, and interpretations.
 - [../theory.md](../theory.md) — Bloom/CALM grounding and formal-vs-mck layer.

@@ -10,7 +10,7 @@ Language **layers** live under [`rpl/layer/`](../../rpl/layer/). **Normative spe
 
 - **Notation:** [notation.md](specification/notation.md) — how logic is written down, and the rules for extending that notation. Notation sits above RPL and above the logics.
 - **Normative:** [rpl.md](specification/rpl.md), and [lrpl.md](specification/lrpl.md) where a host adopts `lrpl`.
-- **Optional logics:** [logics.md](specification/logics.md) (overview), [existential.md](specification/logics/existential.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md) — layers `existential`, `modal`, `interpretive`.
+- **Optional logics:** [logics.md](specification/logics.md) (overview), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md) — layers `existential`, `modal`, `interpretive`.
 - **Grounding (non-normative):** [theory.md](theory.md), [motivation.md](motivation.md), [vision.md](vision.md), [scope.md](scope.md).
 
 If a layer and a normative section disagree, the specification wins.
@@ -38,8 +38,8 @@ Each law uses: **Law**, **FOL reading** (or *comment*), **Surface**, **Spec**, *
 | [`source.rpl`](../../rpl/layer/source/rpl.md) | Markdown source format; prose materialisation | `rpl` | [rpl.md](specification/rpl.md) §17 |
 | [`runtime.rpl`](../../rpl/layer/runtime/rpl.md) | Timestep rhythm; RPL shell mode | `rpl` | [rpl.md](specification/rpl.md) §15.9, §18 |
 | [`mck`](../../rpl/layer/mck.md) | Cognitive anchors and coordination points; no new syntax | `fol`, `rpl`, `source.rpl`, `runtime.rpl` (front matter) | [theory.md](theory.md); [agent-mck.md](agent-mck.md) |
-| [`existential`](../../rpl/layer/existential.md) | Lifecycle `:%` `%:` | `rpl` | [existential.md](specification/logics/existential.md) |
-| [`modal`](../../rpl/layer/modal.md) | Perspective `~:` `:~` | `rpl` | [modal.md](specification/logics/modal.md) |
+| [`existential`](../../rpl/layer/existential.md) | Linear holding `:%` `%:` | `rpl` | [linear.md](specification/logics/linear.md) |
+| [`modal`](../../rpl/layer/modal.md) | Worlds and places `~:` `:~` | `rpl` | [modal.md](specification/logics/modal.md) |
 | [`interpretive`](../../rpl/layer/interpretive.md) | Languages `:@` `@:` | `rpl` | [interpretive.md](specification/logics/interpretive.md) |
 | [`lrpl`](../../rpl/layer/lrpl.md) | Lazy evaluation, memos, satisfactory quiescence, lazy stdlib | `rpl` | [lrpl.md](specification/lrpl.md) |
 
@@ -99,7 +99,7 @@ Needs `fol` + `rpl` (the `%` query).
 ## Related documents
 
 - Layer files: [`rpl/layer/`](../../rpl/layer/)
-- [notation.md](specification/notation.md), [rpl.md](specification/rpl.md), [lrpl.md](specification/lrpl.md), [logics.md](specification/logics.md), [existential.md](specification/logics/existential.md), [modal.md](specification/logics/modal.md), [interpretive.md](specification/logics/interpretive.md)
+- [notation.md](specification/notation.md), [rpl.md](specification/rpl.md), [lrpl.md](specification/lrpl.md), [logics.md](specification/logics.md), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), [interpretive.md](specification/logics/interpretive.md)
 - [theory.md](theory.md), [motivation.md](motivation.md), [README.md](README.md)
 - [bootstrapping.md](bootstrapping.md) — not a layer
 - [bots/rpl-bot.md](bots/rpl-bot.md) — test-bot brief for the metacognitive kernel; not a layer

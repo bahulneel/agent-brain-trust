@@ -1,6 +1,6 @@
 # Layer `existential`
 
-**Provides.** Lifecycle operators that split `rpl.5`’s two-sided commitment into log, impulse, consistency, and eventually.
+**Provides.** Linear holding: `A :% (C %: B)`. `A` says whether `C` holds. `B` says whether that holding is persistent or ephemeral.
 
 **Depends on.** [`rpl`](rpl.md).
 
@@ -8,30 +8,23 @@
 
 ---
 
-### existential.1 — Head `:%` and tail `%:`
+### existential.1 — Holds and persistence
 
-**Law.** Assuming `true` when either side is omitted is a feature of the arrows ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). The Log is **assertion**—`:%` records what was asserted. [rpl.md §12.3](../../docs/rpl/specification/rpl.md#123-trace-format) defines the base trace envelope as **`op SEP meta SEP sentence`**, written **`op ^ meta :% sentence`** when this layer is active (empty **`meta`** elided). Canonical log entries: **`true ^ meta :% A`** / **`false ^ meta :% A`**. Four modes:
+**Law.** Assuming `true` when either side is omitted is a feature of the arrows ([notation.md §1.9](../../docs/rpl/specification/notation.md#19-implicit-true)). In `A :% (C %: B)`, `C` does not participate in unification. `A` queries the current graph and says whether `C` holds or does not hold. `B` queries the current graph and says whether that holding is persistent or ephemeral. `true :% C` says `C` holds. `false :% C` says `C` does not hold. `C %: true` says the holding is persistent. `C %: false` says the holding is ephemeral and is consumed. [rpl.md §12.3](../../docs/rpl/specification/rpl.md#123-trace-format) defines the base trace envelope as `op SEP meta SEP sentence`, written `op ^ meta :% sentence` when this layer is active (empty `meta` elided).
 
-| Mode | Surface | Reading |
-| --- | --- | --- |
-| Log | `true :% A` / `false :% A` | Permanent assertion or retraction |
-| Impulse | `A %: false` | Transient until next quiescence |
-| Consistency | `true %: A` | Structural invariant |
-| Eventually | `A %: true` | Pending until A holds |
-
-**FOL reading.** *Comment.* Not Horn. An additional logic over `rpl` sentences.
+**FOL reading.** *Comment.* Not Horn. An additional logic over `rpl` sentences. The source of the persistent and ephemeral distinction is linear logic.
 
 **Surface.** `:%`, `%:`.
 
-**Spec.** [existential.md](../../docs/rpl/specification/logics/existential.md).
+**Spec.** [linear.md](../../docs/rpl/specification/logics/linear.md).
 
 **Example.**
 
 | ASCII | Unicode |
 | --- | --- |
-| `:% BlackSwan` | `:% BlackSwan` |
-| `BlackSwan %: false` | `BlackSwan %: false` |
-| `BlackSwan %: true` | `BlackSwan %: true` |
-| `false :% BlackSwan` | `false :% BlackSwan` |
+| `true :% parent(:ann, :pat)` | `true :% parent(:ann, :pat)` |
+| `false :% parent(:ann, :pat)` | `false :% parent(:ann, :pat)` |
+| `parent(:ann, :pat) %: true` | `parent(:ann, :pat) %: true` |
+| `parent(:ann, :pat) %: false` | `parent(:ann, :pat) %: false` |
 
-**Not.** A replacement for `:-` or `-:`. Impulses evaporate at satisfactory quiescence when [`lrpl`](lrpl.md) is also taken; that interaction is specified in [existential.md](../../docs/rpl/specification/logics/existential.md), not here.
+**Not.** A replacement for `:-` or `-:`. `C` is not queried against the current graph.

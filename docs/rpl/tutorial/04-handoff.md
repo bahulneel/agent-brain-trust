@@ -3,8 +3,8 @@
 ## Required reading
 
 Read [00-recipe-protocol.md](00-recipe-protocol.md) through **Trace hooks for
-handoff**. For existential or modal framing (optional below), skim
-[../specification/logics.md](../specification/logics.md), [../specification/logics/existential.md](../specification/logics/existential.md), and [../specification/logics/modal.md](../specification/logics/modal.md).
+handoff**. For linear or modal framing (optional below), skim
+[../specification/logics.md](../specification/logics.md), [../specification/logics/linear.md](../specification/logics/linear.md), and [../specification/logics/modal.md](../specification/logics/modal.md).
 
 LRPL builtins: [../specification/lrpl.md](../specification/lrpl.md).
 

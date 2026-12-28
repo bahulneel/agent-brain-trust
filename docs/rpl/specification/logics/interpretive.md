@@ -31,7 +31,7 @@ Four concepts organise this logic:
 |---|---|
 | **Language** | A named reading agent, identified by a label written under the name rules of [notation.md §1.1](../notation.md#11-identifiers) — e.g. `sql`, `foaf`, `markdown` |
 | **Specification** | Any value the agent can interpret as a language definition |
-| **Statement** | A surface expression to be read under a Language |
+| **Statement** | A surface expression queried under a Language |
 | **Interpretation** | The RPL program that results — always RPL, regardless of source Language |
 
 The operator `@:` places an interpretive request: `Statement @: lang-name(Interpretation)`. The statement holds by the base-logic unification above. **`C`** is the Statement.

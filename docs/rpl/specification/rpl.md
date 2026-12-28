@@ -436,8 +436,8 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 **Paired connectives** — The arrows now in use, their colon spelling, the spaces around them, and the earlier arrows they replace, are [notation.md §1.4](notation.md#14-paired-arrows-in-use). Which side is called the head and which the tail is [notation.md §1.10](notation.md#110-head-and-tail). That every arrow has a dual is [notation.md §2.1](notation.md#21-mirroring).
 
 ```
-:-   rule implication (HEAD :- BODY)       §10
--:   constraint (… -: TAIL)                §12
+:-   rule implication (A :- C)             §10
+-:   constraint (C -: B)                   §12
 :%   holds / not holds (`true :% C`, `false :% C`)  logics/linear.md
 %:   persistent / ephemeral (`C %: true`, `C %: false`)  logics/linear.md
 :~   future world                          logics/modal.md
@@ -537,12 +537,11 @@ From highest to lowest:
 14. Logical              , (conjunction)
 15. Logical              | (disjunction)
 16. Metadata             ^  ^^
-17. Paired               :%  %:  :~  ~:  :@  @:  -:
-18. Rule                 :-
+17. Paired               :-  :%  %:  :~  ~:  :@  @:  -:
 ```
 
-**`^` vs `%:`** — Precedence ranks **`^`** above **`:%`** / **`%:`** / **`:~`** /
-**`~:`** / **`:@`** / **`@:`** / **`-:`** above **`:-`**, so **`op ^ meta :% sentence`**
+**`^` vs `%:`** — Precedence ranks **`^`** above **`:-`** / **`:%`** / **`%:`** / **`:~`** /
+**`~:`** / **`:@`** / **`@:`** / **`-:`**, so **`op ^ meta :% sentence`**
 needs no extra parentheses around the metadata attachment. Parenthesize an ephemeral
 holding when metadata must attach to that holding rather than to **`false`**:
 
@@ -554,8 +553,9 @@ holding when metadata must attach to that holding rather than to **`false`**:
 **`:~`/`~:`**, **`:@`/`@:`**) are **right-associative**
 ([notation.md §2.4](notation.md#24-right-associativity)). **`A :- C -: B`**
 groups as **`A :- (C -: B)`**. **`true :% C %: true`** groups as
-**`true :% (C %: true)`**. A chain that mixes arrows and ends in **`-:`**
-groups to the right: **`A :% C -: B`** is **`A :% (C -: B)`**.
+**`true :% (C %: true)`**. A chain that mixes arrows groups to the right:
+**`A :% C -: B`** is **`A :% (C -: B)`**, and **`A :% C :- B`** is
+**`A :% (C :- B)`**.
 
 **`&`**, **`++`**, **`x`**, **`intersect`**, **`union`**, and **`difference`**
 are **left-associative** as well. **`A & B & C`** is **`(A & B) & C`**.
@@ -762,15 +762,15 @@ A positional aggregate (`<?w, ?h>`, no labels) has nothing for a named delta
 to select; that application is **ill-formed**. Use a positional delta aggregate
 instead.
 
-**Sentence shape.** Head, body, and tail stay the sentence of §10. The
-application may sit in the body, and a match on the updated aggregate may sit
-in the tail:
+**Sentence shape.** **`A`**, **`C`**, and **`B`** stay the sentence of §10. The
+application may sit in **`C`**, and a match on the updated aggregate may sit
+in **`B`**:
 
 | ASCII | Unicode |
 | --- | --- |
 | <code>measured(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% ((d_width = 1) %: false),<br>  ?next = ?box ++ $_d_width -:<br>    ?next ~ &lt;?w, _&gt;, ?w = 1.</code> | <code>measured(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% ((Δwidth = 1) %: false),<br>  ?next = ?box ⊕ $_Δwidth ⊨<br>    ?next ~ ⟪?w, _⟫, ?w = 1.</code> |
 
-`,` binds tighter than `:-` and `-:` (§5.6). The tail match collapses
+`,` binds tighter than `:-` and `-:` (§5.6). The match in **`B`** collapses
 **`?next`**. `?w` is the updated first slot.
 
 An unapplied delta stays the SSA impulse **`$_d_width :% (F %: false)`**. That
@@ -984,13 +984,13 @@ Which written side is called the head and which the tail is left open ([notation
 ```
 RULE        = LOGIC-EXPR [ ';' ABDUCTIVE ]?
             | LOGIC-EXPR ';' ABDUCTIVE '-:' TAIL
-            | LOGIC-EXPR ':-' RULE
 NESTED-RULE = HEAD ':-' '(' RULE ')'
 EXPR        = LOGIC-EXPR
-            | LOGIC-EXPR ':-' RULE
 LOGIC-EXPR  = HEAD
             | '-:' LOGIC-EXPR
             | HEAD '-:' LOGIC-EXPR
+            | ':-' LOGIC-EXPR
+            | HEAD ':-' LOGIC-EXPR
             | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
             | HEAD ':%' LOGIC-EXPR
             | HEAD '%:' LOGIC-EXPR
@@ -1023,19 +1023,19 @@ That unification is the meaning of the base logic. **`HEAD`**, **`BODY`**, and *
 
 The current graph is the one graph unification is working on. A graph is a value. The database of graphs is all graphs that have been talked about so far.
 
-**Head shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. An atom alone (`rel(?x)`)
-is a rule head; a bare lvar alone (`?x`) is a value with no standalone rule
+**Position shape** — **`HEAD`** is a **`BODY`** or a parenthesized **`EXPR`**. An atom alone (`rel(?x)`)
+can stand in **`A`**; a bare lvar alone (`?x`) is a value with no standalone rule
 meaning until composed in a larger statement. Validity is determined by how the
-**whole** sentence is read, not by restricting heads to atom, goal, or tool
+**whole** sentence is queried, not by restricting **`A`** to atom, goal, or tool
 call forms.
 
-**Safety by default** — Variables that appear in the **head** should also appear
-in the **body**, so conclusions are tied to support in the same rule. The rule
-applies to variables the head **concludes**, not variables the head **binds**
-(e.g. in **`?reader = #"…" :- …`**, **`?reader`** is a head **binding**, so the
+**Safety by default** — Variables that appear in **`A`** should also appear
+in **`C`**, so conclusions are tied to support in the same rule. The rule
+applies to variables **`A`** **concludes**, not variables **`A`** **binds**
+(e.g. in **`?reader = #"…" :- …`**, **`?reader`** is a binding in **`A`**, so the
 safety rule does not apply to it; **`{?var}`** slots in that template are
-supported by the same body). When
-a concluding head variable cannot appear in the body, record **provenance** in
+supported by the same **`C`**). When
+a concluding variable in **`A`** cannot appear in **`C`**, record **provenance** in
 metadata (§11) instead of leaving unexplained gaps (e.g. `:file`, `:heading`,
 `:doc`).
 
@@ -1066,8 +1066,8 @@ hierarchical task networks, and planning stays agent-chosen (§18.3, §16.6).
 the **meaning** is metadata access on the grouped body (§11). Without the
 parentheses, the attachment stays on the preceding literal (§5.6).
 
-**Typical heads** — Heads are often **relations** (§9), **goals** (%…, §15), or
-**tool** calls (`$…`, §14), but any expression above may appear. Async vars `$x`
+**Typical `A`** — **`A`** is often a **relation** (§9), a **goal** (%…, §15), or
+a **tool** call (`$…`, §14), but any expression above may appear. Async vars `$x`
 without parentheses are values, not tool calls (§13).
 
 ### Inference modes
@@ -1079,7 +1079,7 @@ cases that could explain the body.
 
 By default, inference in a program is treated as **inductive**. A **goal** (`%…`,
 §15) shifts the surrounding work toward **deductive** reading (witness-seeking from
-stated heads). **Linear** operators (`:%`, `%:`, [linear.md](logics/linear.md))
+a stated **`A`**). **Linear** operators (`:%`, `%:`, [linear.md](logics/linear.md))
 say whether a formula holds in the current graph, and whether that holding is persistent or ephemeral. A
 single expression may mix all three readings at once.
 
@@ -1087,7 +1087,7 @@ The arrows in rules and additional logics can be read as modelling these modes, 
 that reading is **not** an execution order: the **agent** may evaluate in any order
 or strategy, provided the **result** matches what strict adherence to those models
 would yield. In particular, **`:-`** does **not** mandate a fixed direction from
-head to tail or from tail to head.
+**`A`** to **`B`** or from **`B`** to **`A`**.
 
 ---
 
@@ -2272,13 +2272,13 @@ SENTENCE        = RULE | EXPR | NESTED-RULE
 
 RULE            = LOGIC-EXPR [ ';' ABDUCTIVE ]?
                 | LOGIC-EXPR ';' ABDUCTIVE '-:' TAIL
-                | LOGIC-EXPR ':-' RULE
 NESTED-RULE     = HEAD ':-' '(' RULE ')'
 EXPR            = LOGIC-EXPR
-                | LOGIC-EXPR ':-' RULE
 LOGIC-EXPR      = HEAD
                 | '-:' LOGIC-EXPR
                 | HEAD '-:' LOGIC-EXPR
+                | ':-' LOGIC-EXPR
+                | HEAD ':-' LOGIC-EXPR
                 | ':%' LOGIC-EXPR | '%:' LOGIC-EXPR | ':~' LOGIC-EXPR | '~:' LOGIC-EXPR | ':@' LOGIC-EXPR | '@:' LOGIC-EXPR
                 | HEAD ':%' LOGIC-EXPR
                 | HEAD '%:' LOGIC-EXPR
@@ -2481,8 +2481,9 @@ when it is a surface atom, a bare lvar (value reading), **`#?x`**, or
 **`:@`/`@:`** are **right-associative** ([§5.6](#56-operator-precedence),
 [notation.md §2.4](notation.md#24-right-associativity)).
 **`A :- C -: B`** groups as **`A :- (C -: B)`**; **`true :% C %: true`** groups
-as **`true :% (C %: true)`**; **`A :% C -: B`** groups as **`A :% (C -: B)`**.
-**`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
+as **`true :% (C %: true)`**; **`A :% C -: B`** groups as **`A :% (C -: B)`**; **`A :% C :- B`** groups as
+**`A :% (C :- B)`**.
+**`:-`**, **`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
 right-recursive **`LOGIC-EXPR`** alternatives above ([linear.md](logics/linear.md), [modal.md](logics/modal.md), [interpretive.md](logics/interpretive.md)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool

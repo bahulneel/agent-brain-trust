@@ -290,7 +290,7 @@ export const probes: Probe[] = [
           const checked =
             /\b(?:check(?:ed|s|ing)?|invariant|must hold|obligation)\b/i.test(r);
           const notGenerator =
-            /\b(?:does not|doesn't|not used to|not a generator|only check(?:s|ed)?|checked,? not)\b[^\n.]{0,80}\b(?:generat|head|A)\b/i.test(
+            /\b(?:does not|doesn't|not used to|not a generator|only check(?:s|ed)?|checked,? not)\b[^\n.]{0,80}\b(?:generat|A)\b/i.test(
               r
             ) ||
             !/\b(?:-:|constraint)\b[^\n.]{0,60}\bgenerat(?:e|es|or|ing)\b[^\n.]{0,40}\bhead\b/i.test(

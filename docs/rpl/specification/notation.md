@@ -120,15 +120,29 @@ This naming is placed here as a reading of the current arrows. Whether it is ins
 
 ### 1.11 Quantified forms
 
-A quantified form names a quantifier, a binding, and what that binding ranges over. The writings now in use are:
+A quantified form names a quantifier, a binding, and a range. The range is what the binding ranges over. The quantifier is **some**, **chosen**, or **all**.
 
 ```
-% :- OVER
-%name :- OVER
-%name(?a, ?b) :- OVER
-; @choose(BINDING, OVER)
-; @each(BINDING)
-; @each(BINDING, OVER)
+some(binding, range)
+```
+
+```
+chosen(binding, range)
+```
+
+```
+all(binding, range)
+```
+
+The writings now in use are:
+
+```
+% :- range
+%name :- range
+%name(?a, ?b) :- range
+; @choose(binding, range)
+; @each(binding)
+; @each(binding, range)
 ```
 
 `;` attaches a quantified form to a statement. Several quantified forms on one statement are joined by `,`.
@@ -175,7 +189,7 @@ The grouping is the rule.
 
 ### 2.5 A quantified form
 
-A new quantified form names a quantifier, a binding, and what that binding ranges over. A writing that omits the binding, or omits the range, says so in the logic that introduces it. Attachment of a quantified form to a statement of any logic uses `;`, as in Part 1 §1.11.
+A new quantified form names a quantifier, a binding, and a range. The range is the name in Part 1 §1.11. A writing that omits the binding, or omits the range, says so in the logic that introduces it. Attachment of a quantified form to a statement of any logic uses `;`, as in Part 1 §1.11.
 
 ---
 

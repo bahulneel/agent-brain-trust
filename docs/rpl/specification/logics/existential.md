@@ -14,29 +14,29 @@ A :- (C -: B)
 
 **`A`** is the goal. It claims that a witness exists.
 
-**`C`** is the range. It is what existence is over. **`C`** queries the current graph.
+**`C`** queries the current graph.
 
 **`B`** is the invariant. When **`B`** is omitted it reads as **`true`** ([notation.md §1.9](../notation.md#19-implicit-true)).
 
 The current graph is the one graph unification is working on.
 
 ```
-% :- C
+% :- range
 ```
 
-This says some witness of **`C`** exists.
+This says some witness of the range exists.
 
 ```
-%name :- C
+%name :- range
 ```
 
-This says some witness of **`C`** exists, under the name **`%name`**.
+This says some witness of the range exists, under the name **`%name`**.
 
 ```
-%name(?a, ?b) :- C
+%name(?a, ?b) :- range
 ```
 
-This says some witness of **`C`** exists, and the capture arguments **`?a`** and **`?b`** are that witness.
+This says some witness of the range exists, and the capture arguments **`?a`** and **`?b`** are that witness.
 
 | ASCII | Unicode |
 | --- | --- |
@@ -44,7 +44,7 @@ This says some witness of **`C`** exists, and the capture arguments **`?a`** and
 | `%child :- parent(?x, :pat)` | `%child ← parent(?x, :pat)` |
 | `%child(?x) :- parent(?x, :pat)` | `%child(?x) ← parent(?x, :pat)` |
 
-Unbound arguments of **`C`** ask for a witness. The statement holds when such a witness can be bound so that **`C`** holds and **`B`** holds.
+Unbound arguments of the range ask for a witness. The statement holds when such a witness can be bound so that the range holds and **`B`** holds.
 
 Several `%` rules disjoin ([rpl.md §15.2](../rpl.md#152-root-goal)):
 
@@ -59,10 +59,10 @@ Some witness of `%needs-discovery` exists, or some witness of `%needs-edit` exis
 Chosen existence is `@choose` ([rpl.md §16.2](../rpl.md#162-choose), [quantified.md §2](quantified.md#2-the-writings-in-use)).
 
 ```
-; @choose(BINDING, OVER)
+; @choose(binding, range)
 ```
 
-One binding of **`BINDING`** that satisfies **`OVER`** is the witness. Existence here is that chosen witness, not every witness.
+One binding of the binding that satisfies the range is the witness. Existence here is that chosen witness, not every witness.
 
 ```
 chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))
@@ -82,10 +82,10 @@ The goal forms in [rpl.md §15](../rpl.md#15-goals) keep their present writings.
 
 | Current form | Existence reading |
 | --- | --- |
-| `% :- C` | some witness of `C` exists |
-| `%name :- C` | some witness of `C` exists, named `%name` |
-| `%name(?a, ?b) :- C` | some witness of `C` exists; `?a` and `?b` are that witness |
-| `% :- C ; @choose(BINDING, OVER)` | some chosen witness exists |
+| `% :- range` | some witness of the range exists |
+| `%name :- range` | some witness of the range exists, named `%name` |
+| `%name(?a, ?b) :- range` | some witness of the range exists; `?a` and `?b` are that witness |
+| `% :- range ; @choose(binding, range)` | some chosen witness exists |
 
 Root `%`, named-goal choice when no root `%` is present, goal traces `%goal ^ true` and `%goal ^ false`, and `%fail(?reason, ?explanation)` stay as [rpl.md §15](../rpl.md#15-goals) states them.
 

@@ -1,39 +1,45 @@
 # Quantified logics
 
-A quantified logic names a binding, names what that binding ranges over, and names a quantifier. The overview is in [logics.md §5](../logics.md#5-quantified-logics). Existential logic is one of these logics; its account is in [existential.md](existential.md).
+A quantified form names a quantifier, a binding, and a range. The range is defined in [notation.md §1.11](../notation.md#111-quantified-forms). The overview is in [logics.md §5](../logics.md#5-quantified-logics). Existential logic is the some and chosen reading of this form; its account is in [existential.md](existential.md).
 
-Any logic that extends the notation can take a quantified form. The statement the quantifier attaches to keeps that logic's own arrows and positions.
+Any logic that extends the notation can take a quantified form. The statement keeps that logic's own arrows and positions.
 
 ## 1. Shape
 
 The three parts are the quantifier, the binding, and the range.
 
 ```
-QUANTIFIER ( BINDING , OVER )
+some(binding, range)
 ```
 
-**`OVER`** is what the binding ranges over. It is a body: atoms, goals, and the other literals of [rpl.md §10](../rpl.md#10-rules-and-implication).
+```
+chosen(binding, range)
+```
 
-**`BINDING`** is the binding the quantifier talks about. It is a literal, or a conjunction of literals ([rpl.md](../rpl.md) Appendix, `BINDING`).
+```
+all(binding, range)
+```
+
+The binding is a literal, or a conjunction of literals ([rpl.md](../rpl.md) Appendix, `BINDING`).
 
 The quantifiers are **some**, **chosen**, and **all**.
 
 A statement of any logic may take a quantified form after **`;`**:
 
 ```
-A :- (C -: B) ; QUANTIFIED
+A :- (C -: B) ; chosen(binding, range)
 ```
 
 ```
-A :% (C %: B) ; QUANTIFIED
+A :% (C %: B) ; all(binding, range)
 ```
 
 ```
-A :~ (C ~: B) ; QUANTIFIED
+A :~ (C ~: B) ; chosen(binding, range)
 ```
 
 ```
-A :@ (C @: B) ; QUANTIFIED
+A :@ (C @: B) ; all(binding, range)
 ```
 
 The arrows stay right-associative ([notation.md §2.4](../notation.md#24-right-associativity)). The quantified form attaches to the whole statement.
@@ -41,7 +47,7 @@ The arrows stay right-associative ([notation.md §2.4](../notation.md#24-right-a
 Several quantified forms on one statement are joined by `,`:
 
 ```
-A :- C ; QUANTIFIED , QUANTIFIED
+A :- C ; chosen(binding, range) , all(binding, range)
 ```
 
 ## 2. The writings in use
@@ -51,64 +57,45 @@ The writings already in use fill the three parts as follows.
 **Some** is a goal ([rpl.md §15](../rpl.md#15-goals)):
 
 ```
-% :- OVER
+% :- range
 ```
 
 ```
-%name :- OVER
+%name :- range
 ```
 
 ```
-%name(?a, ?b) :- OVER
+%name(?a, ?b) :- range
 ```
 
-The binding is the unbound arguments of **`OVER`**, together with any capture arguments on the goal. Existential logic reads this form as existence ([existential.md](existential.md)).
+The binding is the unbound arguments of the range, together with any capture arguments on the goal. Existential logic reads this form as a witness of the range ([existential.md](existential.md)).
 
 **Chosen** is `@choose` ([rpl.md §16.2](../rpl.md#162-choose)):
 
 ```
-; @choose(BINDING, OVER)
+; @choose(binding, range)
 ```
 
 **All** is `@each` ([rpl.md §16.4](../rpl.md#164-each)). The grammar writing names the binding:
 
 ```
-; @each(BINDING)
+; @each(binding)
 ```
 
 §16.4 also names the range:
 
 ```
-; @each(BINDING, OVER)
+; @each(binding, range)
 ```
 
-When **`OVER`** is omitted, the binding ranges over the bindings already in hand for that rule.
+When the range is omitted, the binding ranges over the bindings already in hand for that rule.
 
 `@when`, `@distinct`, and `@for` are abductives. They compose with a quantified form. Their meanings stay as [rpl.md §16](../rpl.md#16-activation--abductives) gives them.
-
-`@when` is a condition ([rpl.md §16.1](../rpl.md#161-when)):
-
-```
-; @when(OVER)
-```
-
-`@distinct` is a constraint across groups ([rpl.md §16.3](../rpl.md#163-distinct)):
-
-```
-; @distinct(BINDING, OVER)
-```
-
-`@for` is stepped iteration ([rpl.md §16.5](../rpl.md#165-for)):
-
-```
-; @for(BINDING, OVER, STEP)
-```
 
 | ASCII | Unicode |
 | --- | --- |
 | `% :- parent(:ann, ?x)` | `% ← parent(:ann, ?x)` |
 | `chosen-parent(?x) :- parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` | `chosen-parent(?x) ← parent(:ann, ?x) ; @choose(?x, parent(:ann, ?x))` |
-| `listed(?x) :- parent(:ann, ?x) ; @distinct(?x, parent(:ann, ?x))` | `listed(?x) ← parent(:ann, ?x) ; @distinct(?x, parent(:ann, ?x))` |
 | `each-child(?x) :- parent(?x, :pat) ; @each(?x)` | `each-child(?x) ← parent(?x, :pat) ; @each(?x)` |
 | `ready-child(?x) :- parent(?x, :pat) ; @when(ready(?x))` | `ready-child(?x) ← parent(?x, :pat) ; @when(ready(?x))` |
 | `walk(?n) :- true ; @for(?n, start(?n), next(?n, ?m))` | `walk(?n) ← true ; @for(?n, start(?n), next(?n, ?m))` |
@@ -139,14 +126,14 @@ A goal already carries **some**. A further quantified form may follow it:
 
 The forms in [rpl.md §15](../rpl.md#15-goals) and [rpl.md §16](../rpl.md#16-activation--abductives) keep their present writings and their present meanings.
 
-| Current form | Quantifier | Binding | Over |
+| Current form | Quantifier | Binding | Range |
 | --- | --- | --- | --- |
-| `% :- OVER` | some | unbound arguments of `OVER` | `OVER` |
-| `%name :- OVER` | some | unbound arguments of `OVER` | `OVER` |
-| `%name(?a, ?b) :- OVER` | some | capture arguments and unbound arguments of `OVER` | `OVER` |
-| `; @choose(BINDING, OVER)` | chosen | `BINDING` | `OVER` |
-| `; @each(BINDING)` | all | `BINDING` | bindings already in hand |
-| `; @each(BINDING, OVER)` | all | `BINDING` | `OVER` |
+| `% :- range` | some | unbound arguments of the range | range |
+| `%name :- range` | some | unbound arguments of the range | range |
+| `%name(?a, ?b) :- range` | some | capture arguments and unbound arguments of the range | range |
+| `; @choose(binding, range)` | chosen | `binding` | `range` |
+| `; @each(binding)` | all | `binding` | bindings already in hand |
+| `; @each(binding, range)` | all | `binding` | `range` |
 
 `@when`, `@distinct`, and `@for` keep the meanings in [rpl.md §16](../rpl.md#16-activation--abductives). They compose with a quantified form. They are not quantifiers.
 

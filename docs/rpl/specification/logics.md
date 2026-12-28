@@ -168,19 +168,15 @@ A :@ (C @: B)
 A quantified logic names a binding, names what that binding ranges over, and names a quantifier. The quantifiers are some, chosen, and all. Any logic can take a quantified form: the statement keeps that logic's arrows, and the quantified form attaches after `;`. The writings already in use are `%` goals, `@choose`, and `@each`. `@when` is a condition, `@distinct` is a constraint across groups, and `@for` is stepped iteration. Those three compose with a quantified form. Their meanings stay as [rpl.md §16](rpl.md#16-activation--abductives) gives them. The writings keep their present forms. The full account is in [quantified.md](logics/quantified.md).
 
 ```
-% :- OVER
+some(binding, range)
 ```
 
 ```
-; @choose(BINDING, OVER)
+chosen(binding, range)
 ```
 
 ```
-; @each(BINDING)
-```
-
-```
-; @each(BINDING, OVER)
+all(binding, range)
 ```
 
 | ASCII | Unicode |
@@ -193,18 +189,18 @@ A quantified logic names a binding, names what that binding ranges over, and nam
 
 ## 6. Additional Logic D: Existential
 
-This logic is about existence. A goal claims that a witness of the body exists. Chosen existence is `@choose`. The positions are **`A`**, **`C`**, and **`B`**. **`A`** is the goal. **`C`** is the range and queries the current graph. **`B`** is the invariant. The full account is in [existential.md](logics/existential.md).
+This logic is about existence. A goal claims that a witness of the range exists. Chosen existence is `@choose`. The positions are **`A`**, **`C`**, and **`B`**. **`A`** is the goal. **`C`** queries the current graph. **`B`** is the invariant. The full account is in [existential.md](logics/existential.md).
 
 ```
-% :- C
-```
-
-```
-%name(?a, ?b) :- C
+% :- range
 ```
 
 ```
-A :- C ; @choose(BINDING, OVER)
+%name(?a, ?b) :- range
+```
+
+```
+A :- C ; @choose(binding, range)
 ```
 
 | ASCII | Unicode |
@@ -234,7 +230,7 @@ The base logic and the additional logics compose:
 - **Quantified logics** ([quantified.md](logics/quantified.md))
 - **Existential logic** ([existential.md](logics/existential.md))
 
-Each logic keeps its own unification. The base logic and the interpretive logic query **`C`** against the current graph, unify **`B`** against **`C`**, and unify **`A`** against **`B`** and **`C`**. Linear logic does not unify **`C`**. Modal logic unifies **`B`** against all known worlds, **`C`** against the worlds **`B`** matched, and **`A`** against what **`B`** and **`C`** matched together with what **`C`** produces. Existential logic queries **`C`** as the range of a witness. A quantified form attaches to a statement of any of these logics.
+Each logic keeps its own unification. The base logic and the interpretive logic query **`C`** against the current graph, unify **`B`** against **`C`**, and unify **`A`** against **`B`** and **`C`**. Linear logic does not unify **`C`**. Modal logic unifies **`B`** against all known worlds, **`C`** against the worlds **`B`** matched, and **`A`** against what **`B`** and **`C`** matched together with what **`C`** produces. Existential logic asks for a witness of the range. A quantified form attaches to a statement of any of these logics.
 
 ---
 

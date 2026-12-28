@@ -91,9 +91,9 @@ The positions are **`A`**, **`C`**, and **`B`**.
 A :% (C %: B)
 ```
 
-- **`A`** can only say versions of holds or not holds.
-
+- **`A`.** Can only say versions of holds or not holds.
 - **`C`.** The body. It must not participate in unification.
+- **`B`.** Can only say persistent or ephemeral.
 
 | ASCII | Unicode |
 | --- | --- |

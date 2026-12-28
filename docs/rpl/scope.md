@@ -111,7 +111,7 @@ example is the baseline, not the ceiling.
 ## Language extensions
 
 The base and LRPL specifications stay small on purpose. **Additional logics**
-(linear, modal, interpretive, quantified, existential) are defined in
+(linear, modal, interpretive) and quantified forms, including existential logic, are defined in
 [specification/logics.md](specification/logics.md), [specification/logics/linear.md](specification/logics/linear.md), [specification/logics/modal.md](specification/logics/modal.md), [specification/logics/interpretive.md](specification/logics/interpretive.md), [specification/logics/quantified.md](specification/logics/quantified.md), and [specification/logics/existential.md](specification/logics/existential.md); optional host-specific
 tooling may still be specified in separate normative documents when needed.
 

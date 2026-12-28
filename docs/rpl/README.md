@@ -229,7 +229,7 @@ one capability.
 
 `$json` is a base RPL built-in ([rpl spec](specification/rpl.md) §14.2; [`rpl.12`](../../rpl/layer/rpl.md)). LRPL builtins such as `$write` and `$index` are specified in
 [lrpl spec](specification/lrpl.md). Optional interpretive and modal
-operators are in [logics.md](specification/logics.md), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md). Quantified logics and existential logic are in [quantified.md](specification/logics/quantified.md) and [existential.md](specification/logics/existential.md).
+operators are in [logics.md](specification/logics.md), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), and [interpretive.md](specification/logics/interpretive.md). Quantified forms and existential logic are in [quantified.md](specification/logics/quantified.md) and [existential.md](specification/logics/existential.md).
 
 ---
 

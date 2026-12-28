@@ -44,7 +44,7 @@ a way to move prompt behavior out of black-box prose and into inspectable
 structure.
 
 Some problems are easier if the language can be extended; optional **additional
-logics** (linear, modal, interpretive, quantified, existential) are specified in
+logics** (linear, modal, interpretive) and quantified forms, including existential logic, are specified in
 [logics.md](specification/logics.md), [linear.md](specification/logics/linear.md), [modal.md](specification/logics/modal.md), [interpretive.md](specification/logics/interpretive.md), [quantified.md](specification/logics/quantified.md), and [existential.md](specification/logics/existential.md), not in this motivation text—read those
 documents when you need those operators.
 

@@ -1,6 +1,8 @@
-# Quantified logics
+# Quantified forms
 
-A quantified form names a quantifier, a binding, and a range. The range is defined in [notation.md §1.11](../notation.md#111-quantified-forms). The overview is in [logics.md §5](../logics.md#5-quantified-logics). Existential logic is the some and chosen reading of this form; its account is in [existential.md](existential.md).
+A quantified form names a quantifier, a binding, and a range. The range is defined in [notation.md §1.11](../notation.md#111-quantified-forms). The overview is in [logics.md §5](../logics.md#5-quantified-forms). Existential logic is the some and chosen reading of this form; its account is in [existential.md](existential.md).
+
+A witness is a binding of the range for which the range holds.
 
 Any logic that extends the notation can take a quantified form. The statement keeps that logic's own arrows and positions.
 
@@ -37,10 +39,6 @@ A :- (C -: B) ; @choose(binding, range)
 ```
 
 ```
-A :% (C %: B) ; @each(binding, range)
-```
-
-```
 A :~ (C ~: B) ; @choose(binding, range)
 ```
 
@@ -68,7 +66,7 @@ The writings already in use fill the three parts as follows.
 %name(?a, ?b) :- range
 ```
 
-The binding is the unbound arguments of the range, together with any capture arguments on the goal. Existential logic reads this form as a witness of the range ([existential.md](existential.md)).
+The binding is the unbound arguments of the range. Existential logic reads this form as a witness of the range ([existential.md](existential.md)).
 
 **Chosen** is `@choose` ([rpl.md §16.2](../rpl.md#162-choose)):
 
@@ -113,7 +111,7 @@ A goal already carries **some**. A further quantified form may follow it:
 
 The forms in [rpl.md §15](../rpl.md#15-goals) and [rpl.md §16](../rpl.md#16-activation--abductives) keep their present writings and their present meanings.
 
-A goal translates to **some**. The range is the body. The binding is the unbound arguments of that range, written as a `BINDING`.
+A goal translates to **some**. The range is what the goal writes after `:-`. The binding is the unbound arguments of that range, written as a `BINDING`.
 
 ```
 % :- parent(:ann, ?x)
@@ -143,7 +141,7 @@ some(?x, parent(?x, :pat))
 
 Capture arguments attach bindings on the grouped body ([rpl.md §15.1](../rpl.md#151-goal-syntax)). They are not a second binding of **some**. When a capture argument is an unbound argument of the range, it is that binding.
 
-Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered ([rpl.md §15](../rpl.md#15-goals)). Several `%` rules disjoin ([rpl.md §15.2](../rpl.md#152-root-goal)). Named-goal choice when no root `%` is present stays in [rpl.md §15.3](../rpl.md#153-named-goals-and-agent-choice). Those meanings have no counterpart in **some**. They stay with the old form.
+Goals drive execution. A logged goal with a body asserts the rule. It does not claim that the head has been answered ([rpl.md §15](../rpl.md#15-goals)). Several `%` rules disjoin ([rpl.md §15.2](../rpl.md#152-root-goal)). The selection among named goals when no root `%` is present stays in [rpl.md §15.3](../rpl.md#153-named-goals-and-agent-choice). Those meanings have no counterpart in **some**. They stay with the old form.
 
 `@choose` translates to **chosen**. The binding and the range are the two arguments.
 

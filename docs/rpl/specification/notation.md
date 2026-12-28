@@ -198,6 +198,6 @@ Identifier stems are lowercase ASCII kebab-case: a lowercase ASCII letter, then 
 
 - [rpl.md](rpl.md) — base normative specification of RPL.
 - [lrpl.md](lrpl.md) — lazy extension delta.
-- [logics.md](logics.md) — linear, modal, interpretive, quantified, and existential logics.
+- [logics.md](logics.md) — linear, modal, and interpretive logics; quantified forms; existential logic.
 - [../glyphs.md](../glyphs.md) — presentation glyphs; ASCII remains canonical.
 - [../README.md](../README.md) — RPL entry point.

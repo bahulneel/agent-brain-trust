@@ -101,9 +101,9 @@ SSA-VAR          = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 
 **`?_call`** is one token. It is not the lvar **`?`** beside **`_call`**, and it
 is not **`?_`** beside the name **`call`**. **`?call`** is an lvar. **`_call`**
-is a wildcard. The reading of **`?x-_p_`**, **`?_p`**, and **`_p`** is [notation.md §1.2](notation.md#12-glyphs) and [§1.3](notation.md#13-name-slots).
+is a wildcard. The reading of **`?x-_p_`**, **`?_p`**, and **`_p`** is [notation.md §2.2](notation.md#22-glyphs) and [§2.3](notation.md#23-name-slots).
 
-**Glyphs and name slots.** The spelling of a glyph, a prime, and a name slot, and the reading of `?x` beside `?x-_p_`, are [notation.md §1.2](notation.md#12-glyphs) and [§1.3](notation.md#13-name-slots).
+**Glyphs and name slots.** The spelling of a glyph, a prime, and a name slot, and the reading of `?x` beside `?x-_p_`, are [notation.md §2.2](notation.md#22-glyphs) and [§2.3](notation.md#23-name-slots).
 
 **Delta glyph and primes.** The reading of `d_p`, and the rule that `d_` always means delta, are [§5.8](#58-deltas).
 
@@ -441,7 +441,7 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 (§4.1). That split is the same kind of clash the colon connectives avoid:
 `<%done` reads as `< %done`, because `%name` is a goal (§15).
 
-**Paired connectives** — The arrows now in use, their colon spelling, the spaces around them, and the earlier arrows they replace, are [notation.md §1.4](notation.md#14-paired-arrows-in-use). Which side is called the head and which the tail is [notation.md §1.10](notation.md#110-head-and-tail). That every arrow has a dual is [notation.md §2.1](notation.md#21-mirroring).
+**Paired connectives** — The colon spelling of an arrow, the spaces around it, and the requirement that every arrow has a dual, are [notation.md §3](notation.md#3-arrows). Which side is called the head and which the tail is not fixed by the notation. The arrows now in use, and the earlier arrows they replace, are listed below.
 
 ```
 :-   rule implication (HEAD :- BODY)       §10
@@ -455,7 +455,7 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 ```
 
 Structural **matching** against patterns uses the `~ PATTERN` variable form (§6),
-not bare `=`. The plain `~` of that form is [notation.md §1.4](notation.md#14-paired-arrows-in-use).
+not bare `=`.
 
 ### 5.2 Cardinality
 
@@ -669,7 +669,7 @@ stay **`label(?…)`** (§3, §9).
 
 A **delta** is an **impulse**, not a trace. The prefix **`d_`**
 marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
-([notation.md §1.9](notation.md#19-implicit-true)) to **`true :% F %: false`**. Forming a delta
+to **`true :% F %: false`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
 | Form | Unicode | ASCII |
@@ -702,7 +702,7 @@ operand is **not** an aggregate, the result is the update itself.
 **`?n ++ $_d_count`**, with **`$_d_count`** bound to **`(d_count = 4)`**, yields
 **`4`**. There are no slots, and there is no invariant left for later.
 
-**Glyph.** ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_` is the ASCII form of `Δ` under [notation.md §1.2](notation.md#12-glyphs). `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the glyph is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
+**Glyph.** ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_` is the ASCII form of `Δ` under [notation.md §2.2](notation.md#22-glyphs). `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the glyph is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
 
 ```
 DELTA-IDENTIFIER = 'd' '_' IDENTIFIER
@@ -960,7 +960,7 @@ either shape; the sigil states the data flow at that site.
 | `editing-goal(?g)             -- correct` | `editing-goal(?g)             -- correct` |
 | `collect-name(?first, ?last)  -- incorrect: imperative` | `collect-name(?first, ?last)  -- incorrect: imperative` |
 
-Names, glyphs, name slots, and keywords are written as in [notation.md §1.1](notation.md#11-identifiers), [§1.2](notation.md#12-glyphs), and [§1.3](notation.md#13-name-slots).
+Names, glyphs, name slots, and keywords are written as in [notation.md §2.1](notation.md#21-identifiers), [§2.2](notation.md#22-glyphs), and [§2.3](notation.md#23-name-slots).
 
 **Namespaces** — names may be scoped with `#` (full convention in §17.7).
 
@@ -983,7 +983,7 @@ Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 | --- | --- | --- |
 | `:-` | ← | `:-` |
 
-**Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §1.7](notation.md#17-multi-line-statements).
+**Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §5.1](notation.md#51-statements).
 
 ```
 RULE        = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
@@ -1081,7 +1081,7 @@ head to tail or from tail to head.
 requiring authors to pre-populate them ([`mck.3`](../../rpl/layer/mck.md);
 [agent-mck.md](../agent-mck.md)).
 
-**Lexer.** Spaced attachment and a glued meta tag are written as in [notation.md §1.6](notation.md#16-metadata-access). **`^^`** is recognised before **`^`**.
+**Lexer.** Spaced attachment and a glued meta tag are written as in [notation.md §4](notation.md#4-metadata). **`^^`** is recognised before **`^`**.
 
 **`METADATA-ATTACH`** covers the forms of this section:
 
@@ -1363,7 +1363,7 @@ that contains only traces. Ordering in that trace log is **significant**.
 Each trace holds from introduction onward. A later trace adds to earlier ones
 and does not replace them. **To log** a sentence is to write its trace.
 
-A trace entry is a statement, so a multi-line trace entry follows [notation.md §1.7](notation.md#17-multi-line-statements).
+A trace entry is a statement, so a multi-line trace entry follows [notation.md §5.1](notation.md#51-statements).
 
 **Canonical trace / log entry:**
 
@@ -1848,7 +1848,7 @@ mode** for conforming assistants.
 when the user’s message **ends with** a **statement** whose **first
 non-whitespace character** is **`%`**. That statement is the **query**,
 parsed as RPL. A goal may span lines, and a multi-line statement ends with
-**`.`** ([notation.md §1.7](notation.md#17-multi-line-statements)). **All preceding** lines are **context** (prose, prior facts,
+**`.`** ([notation.md §5.1](notation.md#51-statements)). **All preceding** lines are **context** (prose, prior facts,
 protocol document) unless the host specifies otherwise. Leading whitespace on the
 query statement is stripped before parsing.
 
@@ -2020,7 +2020,7 @@ sites. **Where** prose contains:
 | `__word__` | `__word__` |
 | `__multi word__` | `__multi word__` |
 
-each span marks a variable, normalized to kebab-case as in [notation.md §1.1](notation.md#11-identifiers) (`__first name__` →
+each span marks a variable, normalized to kebab-case as in [notation.md §2.1](notation.md#21-identifiers) (`__first name__` →
 `?first-name`). The agent uses full context to decide how to unify or collect.
 `rpl.check` may reject uninterpretable sections.
 
@@ -2042,7 +2042,7 @@ parents.
 
 Heading **level** sets scope. A heading opens its own lexical block.
 **`--`** returns to the **parent** scope only when that return is needed, and
-it does not start a new heading. The rule that **`--`** is never written immediately followed by a heading is [notation.md §1.8](notation.md#18-scope-mark-and-headings). This authoring scope is not a
+it does not start a new heading. The rule that **`--`** is never written immediately followed by a heading is [notation.md §5.2](notation.md#52-scope-mark-and-headings). This authoring scope is not a
 **graph** (§12.5) and not **`:scope`** (§11).
 
 A standalone **`$_`** or **`$_name`** binds to the enclosing **`#`** /
@@ -2066,11 +2066,11 @@ Content here is at scope 1.
 
 **`$_theme`** above is scoped to **`# Scope 1`**. The **`--`** returns the
 following content to that parent scope. **`## Scope 1.3`** opens its own
-scope; a **`--`** immediately before it would be redundant ([notation.md §1.8](notation.md#18-scope-mark-and-headings)).
+scope; a **`--`** immediately before it would be redundant ([notation.md §5.2](notation.md#52-scope-mark-and-headings)).
 
 ### 17.6 Naming Conventions
 
-As in §9: declarative relation names. The writing of names, glyphs, name slots, keywords, and the anonymous `_` is [notation.md §1.1](notation.md#11-identifiers), [§1.2](notation.md#12-glyphs), and [§1.3](notation.md#13-name-slots). `?` marks a variable.
+As in §9: declarative relation names. The writing of names, glyphs, name slots, keywords, and the anonymous `_` is [notation.md §2.1](notation.md#21-identifiers), [§2.2](notation.md#22-glyphs), and [§2.3](notation.md#23-name-slots). `?` marks a variable.
 
 ### 17.7 Namespaces
 
@@ -2250,7 +2250,7 @@ Complete syntax (semantics in preceding sections).
 ```
 SENTENCE        = RULE | EXPR | NESTED-RULE
 -- A multi-line SENTENCE ends with '.'. A single-line SENTENCE does not.
--- That closing '.' is notation.md §1.7. It is not the cons '.' inside LIST, SET, or MAP (§8),
+-- That closing '.' is notation.md §5.1. It is not the cons '.' inside LIST, SET, or MAP (§8),
 -- and not the '.' inside NUMBER (§2).
 
 RULE            = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
@@ -2347,7 +2347,7 @@ SSA-VAR         = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 -- SSA-VAR is recognised before ASYNC-VAR.
 -- DELTA-NAME is recognised by longest match before WILDCARD: 'd_width' is one
 -- DELTA-NAME, never 'd' followed by the named wildcard '_width'.
--- '?x-_p_' is one LVAR, never '?x' followed by a named wildcard (notation.md §1.2, §1.3).
+-- '?x-_p_' is one LVAR, never '?x' followed by a named wildcard (notation.md §2.2, §2.3).
 -- DELTA-NAME comes first and wins over NAME: 'd_p' is the delta of 'p' (§5.8).
 -- '?_p' is the unknown named 'p'. '_p' is the wildcard named 'p'.
 -- '_' NAME is a named wildcard. '_' alone is the anonymous wildcard (LVAR).
@@ -2367,7 +2367,7 @@ AGG-SLOT        = ELEMENT
 -- (lrpl.md §2). '#$' '<' EXPR '>' is that expansion, not an aggregate.
 
 DELTA-NAME      = 'd' '_' NAME
--- One token, no whitespace. Glyph Δ NAME is the same glyph, with no underscore (notation.md Part 3).
+-- One token, no whitespace. Glyph Δ NAME is the same glyph, with no underscore (notation.md §6).
 -- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p'. The prime of 'd' is 'd-_p_' (§5.8).
 -- 'd_x-_p_' is the delta of 'x-_p_'. 'done' and 'draft' are ordinary names.
 -- DELTA-NAME may appear as a convenience right operand of ++, as

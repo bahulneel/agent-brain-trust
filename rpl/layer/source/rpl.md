@@ -82,7 +82,7 @@ Inferred RPL:
 
 ### rpl-source.2 — Prose materialises
 
-**Law.** Body prose is instruction and, after materialisation, part of the rule. `__word__` marks a variable site, normalized to kebab-case ([notation.md §1.1](../../../docs/rpl/specification/notation.md#11-identifiers)).
+**Law.** Body prose is instruction and, after materialisation, part of the rule. `__word__` marks a variable site, normalized to kebab-case ([notation.md §2.1](../../../docs/rpl/specification/notation.md#21-identifiers)).
 
 **FOL reading.** *Comment.* Two eligible materialisations of the same prose are possible. Choice is [`mck`](../mck.md).
 
@@ -134,7 +134,7 @@ The first sentence generates `fulfillable` from `valid-order` (`:-`). The second
 
 ### rpl-source.3 — Fences and scope
 
-**Law.** A fenced `rpl` block conjoins expressions onto the current heading’s rule, including child headings, not siblings or parents. Heading level sets scope. A heading opens its own lexical block. `--` returns to the parent scope only when that return is needed, and it does not start a new heading. `--` is never written immediately before a heading, because the heading already opens scope ([notation.md §1.8](../../../docs/rpl/specification/notation.md#18-scope-mark-and-headings)). A standalone `$_` or `$_name` binds to the enclosing `#` / `--` lexical block.
+**Law.** A fenced `rpl` block conjoins expressions onto the current heading’s rule, including child headings, not siblings or parents. Heading level sets scope. A heading opens its own lexical block. `--` returns to the parent scope only when that return is needed, and it does not start a new heading. `--` is never written immediately before a heading, because the heading already opens scope ([notation.md §5.2](../../../docs/rpl/specification/notation.md#52-scope-mark-and-headings)). A standalone `$_` or `$_name` binds to the enclosing `#` / `--` lexical block.
 
 **FOL reading.** *Comment.* Scope of which sentences are in the program.
 

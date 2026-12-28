@@ -26,7 +26,7 @@
 
 ### rpl-runtime.2 — RPL shell mode
 
-**Law.** When the user’s message ends with a statement whose first non-whitespace character is `%`, that statement is a goal for this turn. A goal may span lines, and a multi-line statement ends with `.` ([notation.md §1.7](../../../docs/rpl/specification/notation.md#17-multi-line-statements)). Lines above are context. Capture arguments ask for values only. Tool-written chat such as `$json` NDJSON is substantive output: the reply is those lines, not `true` and not assistant prose. With no capture values and no such payload, reply `true` or a short reason.
+**Law.** When the user’s message ends with a statement whose first non-whitespace character is `%`, that statement is a goal for this turn. A goal may span lines, and a multi-line statement ends with `.` ([notation.md §5.1](../../../docs/rpl/specification/notation.md#51-statements)). Lines above are context. Capture arguments ask for values only. Tool-written chat such as `$json` NDJSON is substantive output: the reply is those lines, not `true` and not assistant prose. With no capture values and no such payload, reply `true` or a short reason.
 
 **FOL reading.** *Comment.* A host convention for posing an `rpl` query.
 

@@ -16,11 +16,11 @@ Every expression in (L)RPL is shorthand for a deeper structural commitment. For 
   `expr -: true`  
   Asserts that the claim must hold—i.e., the expression's truth.
 
-The composition `true :- expr -: true` anchors the expression at both ends: as a positive existence and as a necessary validity. Which written side is called the head and which the tail is a rule of the notation ([notation.md §1.10](notation.md#110-head-and-tail)).
+The composition `true :- expr -: true` anchors the expression at both ends: as a positive existence and as a necessary validity. Which written side is called the head and which the tail is not fixed by the notation.
 
 ### 1.1.1 Implicit `true`
 
-The reading of an omitted side of a paired connective is a rule of the notation ([notation.md §1.9](notation.md#19-implicit-true)).
+An omitted side of a paired connective reads as `true`.
 
 ### 1.2 Fact vs. Proof
 
@@ -29,7 +29,7 @@ There is a key distinction between a **fact** and a **proof** (truth). A stateme
 - **`true :- expr`** asserts the existence.
 - **`expr -: true`** asserts the proof.
 
-The names head and tail for those two writings are [notation.md §1.10](notation.md#110-head-and-tail).
+The names head and tail for those two writings are not fixed by the notation.
 
 > - Without the tail (invariant), a fact is a floating possibility.  
 > - Without the head (assertion), a proof has no subject.
@@ -46,7 +46,7 @@ A critical distinction is made between a **Relation** and a **Goal**:
 - **Goals (`-:`)**:  
   *Forward looking*. Define the invariant (what must be true for the assertion to hold).
 
-The names head and tail are [notation.md §1.10](notation.md#110-head-and-tail).
+The names head and tail are not fixed by the notation.
 
 In the base logic, these two are balanced. But at scale, managing these independently provides power. Three composable additional logics support this: **existential**, **modal**, and **interpretive** (below).
 
@@ -54,7 +54,7 @@ In the base logic, these two are balanced. But at scale, managing these independ
 
 ## 2. Additional Logic A: Existential
 
-This logic governs **materialization and synchronization** of expressions. It introduces explicit lifecycle operators: **`:%`** and **`%:`**. The names head and tail for those arrows are [notation.md §1.10](notation.md#110-head-and-tail).
+This logic governs **materialization and synchronization** of expressions. It introduces explicit lifecycle operators: **`:%`** and **`%:`**. The names head and tail for those arrows are not fixed by the notation.
 
 **Assertion.** The **Log** is the store of traces. Nothing is a log unless it
 contains only traces. **To log** a sentence is to write its trace; that is the
@@ -73,7 +73,7 @@ preserving the append-only log nature of memory.
 ### 2.1 The Four Operational Modes
 
 By decomposing canonical forms into existential components, we find four core states.
-Empty operands read as **`true`** ([notation.md §1.9](notation.md#19-implicit-true)).
+Empty operands read as **`true`**.
 
 | Mode         | Syntax                          | Concept              | Description                                                |
 |--------------|---------------------------------|----------------------|------------------------------------------------------------|
@@ -109,10 +109,10 @@ Empty operands read as **`true`** ([notation.md §1.9](notation.md#19-implicit-t
 
 The **Impulse** is the key innovation. Using `A %: false` for intermediates
 (flags, steps) records the event and keeps it out of active state after
-quiescence. Assuming `true` on an omitted side ([notation.md §1.9](notation.md#19-implicit-true))
+quiescence. Assuming `true` on an omitted side
 gives **persistence** for a bare assertion. An impulse uses a **false tail**
 (`… %: false`): it is traced, and it evaporates from active state at
-quiescence. A delta is that impulse with an SSA head ([notation.md §1.9](notation.md#19-implicit-true)).
+quiescence. A delta is that impulse with an SSA head.
 
 ---
 
@@ -198,7 +198,7 @@ Four concepts organise this logic:
 
 | Concept | Role |
 |---|---|
-| **Language** | A named reading agent, identified by a label written under the name rules of [notation.md §1.1](notation.md#11-identifiers) — e.g. `sql`, `foaf`, `markdown` |
+| **Language** | A named reading agent, identified by a label written under the name rules of [notation.md §2.1](notation.md#21-identifiers) — e.g. `sql`, `foaf`, `markdown` |
 | **Specification** | Any value the agent can interpret as a language definition |
 | **Statement** | A surface expression to be read under a Language |
 | **Interpretation** | The RPL program that results — always RPL, regardless of source Language |
@@ -304,7 +304,7 @@ combine, `:pred` signposts schema without treating an ungrounded atom as fact:
 
 Here `:pred` records that `rel(?a,?b)` is the intended predicate shape; `~:`
 fixes modal context; **`^:lang :sketch-dsl`** names the same language as the
-**sketch-dsl** label in §4.1 (keyword **`:sketch-dsl`** in metadata, language name written under [notation.md §1.1](notation.md#11-identifiers) in interpretive rules).
+**sketch-dsl** label in §4.1 (keyword **`:sketch-dsl`** in metadata, language name written under [notation.md §2.1](notation.md#21-identifiers) in interpretive rules).
 
 ---
 

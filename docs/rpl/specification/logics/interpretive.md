@@ -114,7 +114,7 @@ Reading this form in order:
   specification prose is `_prose` (placeholder, [rpl.md §3](../rpl.md#3-variables))
   and whose statements read as `rel(?a, ?b)` under structural matching.
 
-- The rule **head** **`[& ?reader]`** **gathers** every branch’s `?reader` into
+- **`A`**, **`[& ?reader]`**, **gathers** every branch’s `?reader` into
   one list ([rpl.md §8](../rpl.md#8-collection-destructuring)).
 
 - **`#&[& ?reader]`** **splices** that gathered collection in at the assertion
@@ -122,8 +122,8 @@ Reading this form in order:
 
 - **`:%`** says the spliced readers hold, and with the omitted side read as **`true`** that holding is persistent ([linear.md §3](linear.md#3-trace-entries)).
 
-The relation **`rel(?a, ?b)`** is neutral illustration only; any head-compatible
-relation would serve the same structural role.
+The relation **`rel(?a, ?b)`** is neutral illustration only; any relation
+that can stand in **`A`** would serve the same structural role.
 
 **Mixed logics and `:pred`.** When assertion, modal, and interpretive operators
 combine, `:pred` signposts schema without treating an ungrounded atom as fact:

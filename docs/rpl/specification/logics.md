@@ -106,7 +106,7 @@ A :% (C %: B)
 
 ## 3. Additional Logic B: Modal
 
-This logic is about worlds. A world is a graph. A place is a graph. The form is **`A :~ (C ~: B)`**. **`C`** is the body. The reading goes from **`B`** to **`A`**. **`C ~: B`** is about an existing world. **`A :~ C`** is about a future world. The statement holds if and only if **`C`** holds in **`B`** and, if **`A`** exists, **`C`** also holds in **`A`**. The default interpretation is **`A = B ∪ C`**. A place is written in metadata. **`:place`** is a placeholder key. The full account is in [modal.md](logics/modal.md).
+This logic is about worlds. A world is a graph. A place is a graph. **`C`** is the body. The reading goes from **`B`** to **`A`**. **`C ~: B`** is about an existing world. **`A :~ C`** is about a future world. The statement holds if and only if **`C`** holds in **`B`** and, if **`A`** exists, **`C`** also holds in **`A`**. The default interpretation is **`A = B ∪ C`**. A place is written in metadata. **`:place`** is a placeholder key. The full account is in [modal.md](logics/modal.md).
 
 The arrows are **`:~`** and **`~:`**.
 

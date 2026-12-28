@@ -1294,9 +1294,8 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 
 ### 12.1 Constraint Syntax
 
-`-:` expresses an **invariant**: under the **left-hand** conditions, the
-**right-hand** side must hold (or the stated truth value). Unification of
-`A :- (C -: B)` is [§10](#unification-in-the-base-logic).
+`-:` expresses an **invariant**. In `A :- (C -: B)`, **`B`** must hold.
+Unification of that statement is [§10](#unification-in-the-base-logic).
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |

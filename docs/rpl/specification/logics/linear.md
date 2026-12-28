@@ -31,7 +31,7 @@ The current graph is the one graph unification is working on. When the database 
 
 ## 2. Linear resources and persistent resources
 
-Linear logic, in Girard's sense, distinguishes a resource that is consumed by use from a resource that remains available. A linear resource is used once. A persistent resource, written `!` in that logic, may be used without being consumed. Consumption is the using up of a linear resource.
+Linear logic, in Girard's sense, distinguishes a resource that is consumed by use from a resource that remains available. Those words are readings of **`B`**. A linear resource is the ephemeral holding. A persistent resource is the persistent holding. Girard's logic writes `!` for a persistent resource. Consumption is the using up of a linear resource.
 
 The notation here has no `!`, and no separate mark for consumption.
 

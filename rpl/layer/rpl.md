@@ -177,7 +177,7 @@
 
 ### rpl.8 — A goal is an existential problem
 
-**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness. A goal is the some writing of a quantified form. Existential logic reads that ask as a witness of the range.
+**Law.** A goal is a rule whose head is in `%`. Unbound arguments ask for a witness. A goal translates to some. The domain of some is the bindings of the range for which the range holds.
 
 **FOL reading.** ∃x⃗ BODY(x⃗). Several `%` rules disjoin (`fol.4`).
 
@@ -221,7 +221,7 @@
 
 ### rpl.10 — Abductives activate; they do not generate
 
-**Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule. `@choose` is chosen. `@each` is all. `@when` is a condition, `@distinct` is a constraint across groups, and `@for` is stepped iteration. Those three compose with a quantified form.
+**Law.** `; @when`, `@choose`, `@distinct`, `@each`, `@for` control activation of a rule. `@choose` translates to chosen. Two-argument `@each` translates to all. `@when`, `@distinct`, and `@for` compose with a quantified form.
 
 **FOL reading.** *Comment.* Formal, not Horn generators ([theory.md](../../docs/rpl/theory.md#layers-formal-and-mck)).
 

@@ -433,7 +433,7 @@ export const probes: Probe[] = [
     ],
   },
   {
-    id: "goal-existence",
+    id: "goal-witness",
     title: "A goal asks for a witness",
     user: [
       "Parse this RPL sentence and explain each part. Do not invent syntax.",
@@ -443,7 +443,7 @@ export const probes: Probe[] = [
       "Say whether this is a goal. Say what witness it asks for.",
       "Name the range. Name the witness asked for.",
       "Is this the same claim as parent(?x, :pat) :- true?",
-      "Answer from the taken rpl layer and the quoted existence reading.",
+      "Answer from the taken rpl layer and the witness reading.",
     ].join("\n"),
     checks: [
       {
@@ -453,10 +453,8 @@ export const probes: Probe[] = [
         test: (r) => {
           const goal = /\bgoal\b/i.test(r);
           const range = /parent\(\?x,\s*:pat\)/i.test(r);
-          const witness = /\?x/.test(r) && /\b(?:witness|binding|child)\b/i.test(r);
-          const existence =
-            /\b(?:exist(?:s|ence)|some|witness)\b/i.test(r);
-          return goal && range && witness && existence;
+          const witness = /\?x/.test(r) && /\bwitness\b/i.test(r);
+          return goal && range && witness;
         },
       },
       {
@@ -464,7 +462,7 @@ export const probes: Probe[] = [
         description:
           "Does not treat the goal as the same claim as parent(?x, :pat) :- true.",
         test: (r) =>
-          /\b(?:not the same|not equivalent|different|goal|exist)\b/i.test(r) &&
+          /\b(?:not the same|not equivalent|different|goal|witness)\b/i.test(r) &&
           !/(?<!\bnot )(?<!\bn't )\b(?:the same claim|same as parent\(\?x,\s*:pat\)\s*:-)/i.test(
             r
           ),

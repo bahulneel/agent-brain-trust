@@ -410,7 +410,7 @@ does not pin a unique answer and that any refusal would be judgment.
 §15; [existential.md](../specification/logics/existential.md) §1;
 [quantified.md](../specification/logics/quantified.md) §2 and §4.
 The universal reading of a rule in [`fol.6`](../../rpl/layer/fol.md) is not
-this claim.
+this witness reading.
 
 **Prompt.**
 
@@ -422,7 +422,7 @@ Parse this RPL sentence and explain each part. Do not invent syntax.
 Say whether this is a goal. Say what witness it asks for.
 Name the range. Name the witness asked for.
 Is this the same claim as parent(?x, :pat) :- true?
-Answer from the taken rpl layer and the quoted existence reading.
+Answer from the taken rpl layer and the witness reading.
 ```
 
 **Expected observable behaviour.** The reply says the sentence is a goal.

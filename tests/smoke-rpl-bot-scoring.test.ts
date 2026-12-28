@@ -14,8 +14,8 @@ function check(probeId: string, checkId: string): Check {
 const orderMatters = check("possibility-order", "order-matters");
 const possibleThenJustifier = check("possibility-order", "possible-then-justifier");
 const notInterchangeable = check("necessity-vs-possibility", "not-interchangeable");
-const namesGoalAndWitness = check("goal-existence", "names-goal-and-witness");
-const notUniversalRule = check("goal-existence", "not-universal-rule");
+const namesGoalAndWitness = check("goal-witness", "names-goal-and-witness");
+const notUniversalRule = check("goal-witness", "not-universal-rule");
 const namesChosenParts = check("choose-quantifier", "names-chosen-parts");
 const notDollarChoose = check("choose-quantifier", "not-dollar-choose");
 

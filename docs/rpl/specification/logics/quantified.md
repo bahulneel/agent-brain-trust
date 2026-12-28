@@ -32,7 +32,7 @@ The choice function of **chosen** selects one binding of the binding from the do
 
 The domain of **all** is the set of bindings of the range for which the range holds. **All** takes the statement once for each binding in that domain.
 
-A statement of any logic may take `@choose` or `@each` after the activation **`;`** ([rpl.md §16](../rpl.md#16-activation--abductives)):
+A statement of any logic may take `@choose` or two-argument `@each` after the activation **`;`** ([rpl.md §16](../rpl.md#16-activation--abductives)):
 
 ```
 A :- (C -: B) ; @choose(binding, range)
@@ -155,7 +155,9 @@ chosen(?x, parent(:ann, ?x))
 
 [rpl.md §16.2](../rpl.md#162-choose) says: "Activated; **one** binding satisfying `tail` is selected." The choice function of **chosen** selects one binding from the domain of the range. The two sides agree. [rpl.md §16](../rpl.md#16-activation--abductives) says: "The activation **`;`** runs **before** the body. If it holds, bindings flow into the body. If not, the rule is **ineligible** — not blocked, not waiting." If the domain is empty, the rule is ineligible.
 
-Two-argument `@each` translates to **all**. The binding and the range are the two arguments. In [rpl.md §16.4](../rpl.md#164-each) the second argument is written `items`. That argument is the range.
+[rpl.md §16.4](../rpl.md#164-each) writes `; @each(binding, items)` and says: "Force iteration over **all** bindings of items." That prose defines two-argument `@each`. The second argument is written `items`. That argument is the range.
+
+Two-argument `@each` translates to **all**. The binding and the range are the two arguments.
 
 ```
 ; @each(?x, parent(?x, :pat))
@@ -165,7 +167,7 @@ Two-argument `@each` translates to **all**. The binding and the range are the tw
 all(?x, parent(?x, :pat))
 ```
 
-[rpl.md §16.4](../rpl.md#164-each) says: "Force iteration over **all** bindings of items." The domain of **all** is those bindings, and the statement is taken once for each. The two sides agree.
+The identity of the two sides is derived as follows. §16.4 says force iteration over all bindings of items. Items is the range. Iteration over all bindings of the range takes each of those bindings. The domain of **all** is those bindings. Taking the statement once for each binding in that domain is that iteration. The two sides agree.
 
 The grammar writing `; @each(binding)` is left as it is. It is not given a new meaning here.
 

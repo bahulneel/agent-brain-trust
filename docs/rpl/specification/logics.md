@@ -165,7 +165,7 @@ A :@ (C @: B)
 
 ## 5. Quantified forms
 
-A quantified form names a quantifier, a binding, and a range. The quantifiers are some, chosen, and all. Any logic can take a quantified form: the statement keeps that logic's arrows, and `@choose` or `@each` follows the activation `;`. The writings already in use are `%` goals, `@choose`, and `@each`. `@when` is a condition, `@distinct` is a constraint across groups, and `@for` is stepped iteration. Those three compose with a quantified form. Their meanings stay as [rpl.md §16](rpl.md#16-activation--abductives) gives them. The writings keep their present forms. The full account is in [quantified.md](logics/quantified.md).
+A quantified form names a quantifier, a binding, and a range. The quantifiers are some, chosen, and all. Any logic can take a quantified form: the statement keeps that logic's arrows, and `@choose` or `@each` follows the activation `;`. The writings already in use are `%` goals, `@choose`, and two-argument `@each`. `@when` is a condition, `@distinct` is a constraint across groups, and `@for` is stepped iteration. Those three compose with a quantified form. Their meanings stay as [rpl.md §16](rpl.md#16-activation--abductives) gives them. The writings keep their present forms. The full account is in [quantified.md](logics/quantified.md).
 
 ```
 some(binding, range)

@@ -971,7 +971,7 @@ A base-logic statement is written with the positions **`A`**, **`C`**, and **`B`
 
 - an expression (the body **`C`** only),
 - `A :- (C -: B)`,
-- optionally followed by `;` **abductives** (§16). `@choose` and `@each` are quantified forms ([quantified.md](logics/quantified.md)). `@when`, `@distinct`, and `@for` compose with a quantified form. A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
+- optionally followed by `;` **abductives** (§16). `@choose` and two-argument `@each` are quantified forms ([quantified.md](logics/quantified.md)). One-argument `@each` is an abductive. `@when`, `@distinct`, and `@for` compose with a quantified form. A constraint **`-:`** is the right of the chain, and after an abductive it is written `-:` **TAIL** (§12).
 
 Which written side is called the head and which the tail is left open ([notation.md §1.10](notation.md#110-head-and-tail)).
 
@@ -1912,7 +1912,7 @@ otherwise.
 The activation **`;`** runs **before** the body. If it holds, bindings
 flow into the body. If not, the rule is **ineligible** — not blocked, not waiting.
 
-The translation of `@choose` and `@each` is in [quantified.md §4](logics/quantified.md#4-translation-of-the-current-forms). `@when`, `@distinct`, and `@for` keep the meanings in this section. The writings in this section keep their present forms.
+The translation of `@choose` and two-argument `@each` is in [quantified.md §4](logics/quantified.md#4-translation-of-the-current-forms). One-argument `@each` is an abductive. `@when`, `@distinct`, and `@for` keep the meanings in this section. The writings in this section keep their present forms.
 
 ```
 rule:
@@ -2305,7 +2305,8 @@ CHOOSE-ACT      = '@choose' '(' BINDING ',' BODY ')'
 DISTINCT-ACT    = '@distinct' '(' BINDING ',' BODY ')'
 EACH-ACT        = '@each' '(' BINDING ')'
 FOR-ACT         = '@for' '(' BINDING ',' BODY ',' STEP ')'
--- CHOOSE-ACT and EACH-ACT are quantified forms (logics/quantified.md).
+-- CHOOSE-ACT is a quantified form (logics/quantified.md).
+-- EACH-ACT is the one-argument grammar writing. It is not a quantified form.
 -- WHEN-ACT, DISTINCT-ACT, and FOR-ACT compose with a quantified form.
 
 TAIL            = BODY | '(' TAIL ')' | '(' EXPR '-:' TAIL ')'

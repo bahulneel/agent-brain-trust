@@ -79,6 +79,8 @@ SLOT-CONTENT     = SLOT-PIECE*
 POSITIONAL-SLOT  = '-' '_' SLOT-CONTENT
 NAMED-SLOT       = '-' SLOT-LOC '_' SLOT-CONTENT
 NAME             = GLYPH? NAME-STEM ( POSITIONAL-SLOT | NAMED-SLOT )*
+-- Positional '-_' advances one step clockwise from TR; no separator after TOP.
+-- A slot is filled at most once. A named '-LOC_' may jump only to a slot not already filled.
 LVAR             = '?' NAME | '_'
 WILDCARD         = '_' NAME
 UNKNOWN          = '?' '_' | '?' '_' NAME
@@ -101,7 +103,7 @@ SSA-VAR          = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 
 **`?_call`** is one token. It is not the lvar **`?`** beside **`_call`**, and it
 is not **`?_`** beside the name **`call`**. **`?call`** is an lvar. **`_call`**
-is a wildcard. The reading of **`?x-_p_`**, **`?_p`**, and **`_p`** is [notation.md §2.2](notation.md#22-glyphs) and [§2.3](notation.md#23-name-slots).
+is a wildcard. The reading of **`?x-_p_`** is [notation.md §2.2](notation.md#22-glyphs) and [§2.3](notation.md#23-name-slots). **`?_p`** and **`_p`** are [§3](#3-variables).
 
 **Glyphs and name slots.** The spelling of a glyph, a prime, and a name slot, and the reading of `?x` beside `?x-_p_`, are [notation.md §2.2](notation.md#22-glyphs) and [§2.3](notation.md#23-name-slots).
 
@@ -558,10 +560,10 @@ nucleus when metadata must attach to the impulse rather than to **`false`**:
 | --- | --- |
 | `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- …` | `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl ← …` |
 
-**Left-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
-**`:~`/`~:`**, **`:@`/`@:`**) are **left-associative**, so **`A :- B -: C`**
-parses as **`(A :- B) -: C`** and **`true :% A %: true`** parses as
-**`(true :% A) %: true`**.
+**Right-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
+**`:~`/`~:`**, **`:@`/`@:`**) are **right-associative**, so **`A :- B -: C`**
+parses as **`A :- (B -: C)`** and **`true :% A %: true`** parses as
+**`true :% (A %: true)`**.
 
 **`&`**, **`++`**, **`x`**, **`intersect`**, **`union`**, and **`difference`**
 are **left-associative** as well. **`A & B & C`** is **`(A & B) & C`**.
@@ -667,7 +669,7 @@ stay **`label(?…)`** (§3, §9).
 
 ### 5.8 Deltas
 
-A **delta** is an **impulse**, not a trace. The prefix **`d_`**
+A **delta** is an **impulse**, not a trace. The head glyph **`d_`**
 marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
 to **`true :% F %: false`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
@@ -693,22 +695,36 @@ updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of
 | --- | --- | --- |
 | `++` | ⊕ | `++` |
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>counted(?n, ?next) :-<br>  ?n = 3,<br>  $_d_count :% (d_count = 4) %: false,<br>  ?next = ?n ++ $_d_count.</code> | <code>counted(?n, ?next) ←<br>  ?n = 3,<br>  $_Δcount :% (Δcount = 4) %: false,<br>  ?next = ?n ⊕ $_Δcount.</code> |
+ASCII:
+
+```
+counted(?n, ?next) :-
+  ?n = 3,
+  $_d_count :% (d_count = 4) %: false,
+  ?next = ?n ++ $_d_count.
+```
+
+Unicode:
+
+```
+counted(?n, ?next) ←
+  ?n = 3,
+  $_Δcount :% (Δcount = 4) %: false,
+  ?next = ?n ⊕ $_Δcount.
+```
 
 The glyph form of the same application is **`?n ⊕ $_d_count`**. When the left
 operand is **not** an aggregate, the result is the update itself.
 **`?n ++ $_d_count`**, with **`$_d_count`** bound to **`(d_count = 4)`**, yields
 **`4`**. There are no slots, and there is no invariant left for later.
 
-**Glyph.** ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_` is the ASCII form of `Δ` under [notation.md §2.2](notation.md#22-glyphs). `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the glyph is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
+**Glyph.** ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_` is the ASCII form of `Δ` under this section's notation card. `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the glyph is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
 
 ```
-DELTA-IDENTIFIER = 'd' '_' IDENTIFIER
+DELTA-NAME = 'd' '_' NAME
 ```
 
-`d_p` is the delta of `p`. The head glyph `d_` marks the delta. The prime of `d` is `d-_p_`. There is no collision, and `d` can be primed. `DELTA-IDENTIFIER` comes first and wins over a bare name. `$_d_p` is the SSA variable named for the delta of `p`. `?d_p` is still an ordinary variable, because an lvar never contains a `DELTA-IDENTIFIER`. `d_x-_p_` is the delta of `x-_p_`. `done`, `draft`, and similar tokens are ordinary identifiers everywhere.
+`d_p` is the delta of `p`. The head glyph `d_` marks the delta. The prime of `d` is `d-_p_`. There is no collision, and `d` can be primed. `DELTA-NAME` comes first and wins over a bare name. `$_d_p` is the SSA variable named for the delta of `p`. `?d_p` is still an ordinary variable, because an lvar never contains a `DELTA-NAME`. `d_x-_p_` is the delta of `x-_p_`. `done`, `draft`, and similar tokens are ordinary identifiers everywhere.
 
 **Delta position** is a literal **`DELTA-NAME`** **`=`** operand, the convenience
 right operand of **`++`** written as **`DELTA-NAME`** or
@@ -732,36 +748,87 @@ failure and is reported as **`%fail(?reason, ?explanation)`** (§15.7, §18.6).
 delta variable contributes the update bound to that delta. Any other element
 is the update value.
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>resized(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% (d_width = 3) %: false,<br>  $_d_height :% (d_height = 4) %: false,<br>  ?next = ?box ++ &lt;$_d_width, $_d_height&gt;.</code> | <code>resized(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% (Δwidth = 3) %: false,<br>  $_Δheight :% (Δheight = 4) %: false,<br>  ?next = ?box ⊕ ⟪$_Δwidth, $_Δheight⟫.</code> |
+ASCII:
+
+```
+resized(?box, ?next) :-
+  ?box = <width, height>,
+  $_d_width :% (d_width = 3) %: false,
+  $_d_height :% (d_height = 4) %: false,
+  ?next = ?box ++ <$_d_width, $_d_height>.
+```
+
+Unicode:
+
+```
+resized(?box, ?next) ←
+  ?box = ⟪width, height⟫,
+  $_Δwidth :% (Δwidth = 3) %: false,
+  $_Δheight :% (Δheight = 4) %: false,
+  ?next = ?box ⊕ ⟪$_Δwidth, $_Δheight⟫.
+```
 
 The positional form **`?box ++ <3, 4>`** is the same update with the values
 written in the aggregate.
 
 The two aggregates must have the same length. Where both sides are labeled, the
-right-hand label (the name under the prefix of the bound delta, when the
+right-hand label (the name under the head glyph of the bound delta, when the
 component is an SSA delta variable) must be the left-hand label in that
 position. A length mismatch or a label mismatch is **ill-formed**.
 
 **Map-like.** A single named delta updates one slot. Other slots stay as they
 are, including slots with no value yet (partial knowledge). The bound form
 binds the SSA variable to the delta fact, then **`++`** consumes that
-variable. The name under the prefix of that delta selects the labeled slot.
+variable. The name under the head glyph of that delta selects the labeled slot.
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>widened(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% (d_width = 3) %: false,<br>  ?next = ?box ++ $_d_width.</code> | <code>widened(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% (Δwidth = 3) %: false,<br>  ?next = ?box ⊕ $_Δwidth.</code> |
-| <code>stepped(?box, ?step, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% (d_width = ?step) %: false,<br>  ?next = ?box ++ $_d_width.</code> | <code>stepped(?box, ?step, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% (Δwidth = ?step) %: false,<br>  ?next = ?box ⊕ $_Δwidth.</code> |
+ASCII:
+
+```
+widened(?box, ?next) :-
+  ?box = <width, height>,
+  $_d_width :% (d_width = 3) %: false,
+  ?next = ?box ++ $_d_width.
+
+stepped(?box, ?step, ?next) :-
+  ?box = <width, height>,
+  $_d_width :% (d_width = ?step) %: false,
+  ?next = ?box ++ $_d_width.
+```
+
+Unicode:
+
+```
+widened(?box, ?next) ←
+  ?box = ⟪width, height⟫,
+  $_Δwidth :% (Δwidth = 3) %: false,
+  ?next = ?box ⊕ $_Δwidth.
+
+stepped(?box, ?step, ?next) ←
+  ?box = ⟪width, height⟫,
+  $_Δwidth :% (Δwidth = ?step) %: false,
+  ?next = ?box ⊕ $_Δwidth.
+```
 
 **Convenience form.** **`A ++ d_name = expr`** binds and applies the delta in
 one right operand, without writing the SSA variable in the sentence. That form
 is distinct from the bound SSA form above: **`++`** still yields the updated
 value, and the **`=`** is the delta binding (§5.6), not comparison.
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>widened-inline(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  ?next = ?box ++ d_width = 3.</code> | <code>widened-inline(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  ?next = ?box ⊕ Δwidth = 3.</code> |
+ASCII:
+
+```
+widened-inline(?box, ?next) :-
+  ?box = <width, height>,
+  ?next = ?box ++ d_width = 3.
+```
+
+Unicode:
+
+```
+widened-inline(?box, ?next) ←
+  ?box = ⟪width, height⟫,
+  ?next = ?box ⊕ Δwidth = 3.
+```
 
 A name that labels no slot is **ill-formed**. **`++`** does not add a slot.
 A positional aggregate (`<?w, ?h>`, no labels) has nothing for a named delta
@@ -772,9 +839,25 @@ instead.
 application may sit in the body, and a match on the updated aggregate may sit
 in the tail:
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>measured(?box, ?next) :-<br>  ?box = &lt;width, height&gt;,<br>  $_d_width :% (d_width = 1) %: false,<br>  ?next = ?box ++ $_d_width -:<br>    ?next ~ &lt;?w, _&gt;, ?w = 1.</code> | <code>measured(?box, ?next) ←<br>  ?box = ⟪width, height⟫,<br>  $_Δwidth :% (Δwidth = 1) %: false,<br>  ?next = ?box ⊕ $_Δwidth ⊨<br>    ?next ~ ⟪?w, _⟫, ?w = 1.</code> |
+ASCII:
+
+```
+measured(?box, ?next) :-
+  ?box = <width, height>,
+  $_d_width :% (d_width = 1) %: false,
+  ?next = ?box ++ $_d_width -:
+    ?next ~ <?w, _>, ?w = 1.
+```
+
+Unicode:
+
+```
+measured(?box, ?next) ←
+  ?box = ⟪width, height⟫,
+  $_Δwidth :% (Δwidth = 1) %: false,
+  ?next = ?box ⊕ $_Δwidth ⊨
+    ?next ~ ⟪?w, _⟫, ?w = 1.
+```
 
 `,` binds tighter than `:-` and `-:` (§5.6). The tail match collapses
 **`?next`**. `?w` is the updated first slot.
@@ -875,7 +958,19 @@ matching that instance against a non-set pattern distributes again:
 | ASCII | Unicode |
 | --- | --- |
 | `#{#{1 2} #{3 4}} = ~ ?x     -- ?x = #{1 2}, ?x = #{3 4}  (two instances)` | `#{#{1 2} #{3 4}} = ~ ?x     -- ?x = #{1 2}, ?x = #{3 4}  (two instances)` |
-| <code>?x = ~ ?y                   -- ?y = 1, ?y = 2  (from #{1 2})<br>                             -- ?y = 3, ?y = 4  (from #{3 4})</code> | <code>?x = ~ ?y                   -- ?y = 1, ?y = 2  (from #{1 2})<br>                             -- ?y = 3, ?y = 4  (from #{3 4})</code> |
+ASCII:
+
+```
+?x = ~ ?y                   -- ?y = 1, ?y = 2  (from #{1 2})
+                             -- ?y = 3, ?y = 4  (from #{3 4})
+```
+
+Unicode:
+
+```
+?x = ~ ?y                   -- ?y = 1, ?y = 2  (from #{1 2})
+                             -- ?y = 3, ?y = 4  (from #{3 4})
+```
 
 **Maps and lists** are **structural** — they unify as a single value regardless
 of the outer pattern shape:
@@ -960,7 +1055,7 @@ either shape; the sigil states the data flow at that site.
 | `editing-goal(?g)             -- correct` | `editing-goal(?g)             -- correct` |
 | `collect-name(?first, ?last)  -- incorrect: imperative` | `collect-name(?first, ?last)  -- incorrect: imperative` |
 
-Names, glyphs, name slots, and keywords are written as in [notation.md §2.1](notation.md#21-identifiers), [§2.2](notation.md#22-glyphs), and [§2.3](notation.md#23-name-slots).
+Glyphs and name slots are written as in [notation.md §2.2](notation.md#22-glyphs) and [§2.3](notation.md#23-name-slots). Relation **names** use **`NAME-STEM`** in §3 (lowercase ASCII kebab-case, as in [notation.md §6](notation.md#6-unicodeascii-compatibility-and-extending-the-notation)). Keywords use a leading colon as in [notation.md §2.1](notation.md#21-identifiers).
 
 **Namespaces** — names may be scoped with `#` (full convention in §17.7).
 
@@ -983,7 +1078,7 @@ Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 | --- | --- | --- |
 | `:-` | ← | `:-` |
 
-**Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §5.1](notation.md#51-statements).
+**Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §5.1](notation.md#51-statements). A continued line ends with **`:-`**, **`,`**, **`;`**, **`|`**, or another clause-splitting mark the sentence uses.
 
 ```
 RULE        = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
@@ -1407,11 +1502,27 @@ an impulse; the previous location is retracted:
 
 | Form | Unicode | ASCII |
 | --- | --- | --- |
-| `¬` | ¬ | `A -: false` |
+| `¬` | ¬ | sugar for `A -: false` |
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>relocated(?who, ?to) :-<br>  at(?who, ?from),<br>  true :% move(?who, ?to) %: false,<br>  at(?who, ?from) -: false,<br>  at(?who, ?to).</code> | <code>relocated(?who, ?to) ←<br>  at(?who, ?from),<br>  true :% move(?who, ?to) %: false,<br>  at(?who, ?from) ⊨ false,<br>  at(?who, ?to).</code> |
+ASCII:
+
+```
+relocated(?who, ?to) :-
+  at(?who, ?from),
+  true :% move(?who, ?to) %: false,
+  at(?who, ?from) -: false,
+  at(?who, ?to).
+```
+
+Unicode:
+
+```
+relocated(?who, ?to) ←
+  at(?who, ?from),
+  true :% move(?who, ?to) %: false,
+  at(?who, ?from) ⊨ false,
+  at(?who, ?to).
+```
 
 **`true :% move(?who, ?to) %: false`** is the impulse. It is traced as an
 event and evaporates from active state at quiescence. **`¬at(?who, ?from)`**
@@ -2020,7 +2131,7 @@ sites. **Where** prose contains:
 | `__word__` | `__word__` |
 | `__multi word__` | `__multi word__` |
 
-each span marks a variable, normalized to kebab-case as in [notation.md §2.1](notation.md#21-identifiers) (`__first name__` →
+each span marks a variable, normalized to kebab-case as in [notation.md §6](notation.md#6-unicodeascii-compatibility-and-extending-the-notation) (`__first name__` →
 `?first-name`). The agent uses full context to decide how to unify or collect.
 `rpl.check` may reject uninterpretable sections.
 
@@ -2070,7 +2181,7 @@ scope; a **`--`** immediately before it would be redundant ([notation.md §5.2](
 
 ### 17.6 Naming Conventions
 
-As in §9: declarative relation names. The writing of names, glyphs, name slots, keywords, and the anonymous `_` is [notation.md §2.1](notation.md#21-identifiers), [§2.2](notation.md#22-glyphs), and [§2.3](notation.md#23-name-slots). `?` marks a variable.
+As in §9: declarative relation names. The writing of names, glyphs, name slots, and keywords is [notation.md §2.1](notation.md#21-identifiers), [§2.2](notation.md#22-glyphs), and [§2.3](notation.md#23-name-slots). **`NAME-STEM`** is lowercase ASCII kebab-case ([notation.md §6](notation.md#6-unicodeascii-compatibility-and-extending-the-notation)). The anonymous **`_`** wildcard is [§3](#3-variables). `?` marks a variable.
 
 ### 17.7 Namespaces
 
@@ -2232,11 +2343,37 @@ Key structural points:
 
 Trace sketch:
 
+ASCII:
+
+```
+(edit-brief(?d, ?focus) :-
+  (draft(?draft-id) :- ...) ^^ {?draft-id "doc-42"},
+  (focus($focus) :- ...) ^^ {?focus "unknown"}
+) ^^ {?d "doc-42", ?focus "unknown"} -: true.
+
+(edit-brief(?d, ?focus) :-
+  (draft(?draft-id) :- ...) ^^ {?draft-id "doc-42"},
+  (focus($focus) :- ...) ^^ {?focus "clarity"}
+) ^^ {?d "doc-42", ?focus "clarity"} -: true.
+```
+
+Unicode:
+
+```
+(edit-brief(?d, ?focus) ←
+  (draft(?draft-id) ← ...) ^^ {?draft-id "doc-42"},
+  (focus($focus) ← ...) ^^ {?focus "unknown"}
+) ^^ {?d "doc-42", ?focus "unknown"} ⊨ true.
+
+(edit-brief(?d, ?focus) ←
+  (draft(?draft-id) ← ...) ^^ {?draft-id "doc-42"},
+  (focus($focus) ← ...) ^^ {?focus "clarity"}
+) ^^ {?d "doc-42", ?focus "clarity"} ⊨ true.
+```
+
 | ASCII | Unicode |
 | --- | --- |
-| <code>(edit-brief(?d, ?focus) :-<br>  (draft(?draft-id) :- ...) ^^ {?draft-id "doc-42"},<br>  (focus($focus) :- ...) ^^ {?focus "unknown"}<br>) ^^ {?d "doc-42", ?focus "unknown"} -: true.</code> | <code>(edit-brief(?d, ?focus) ←<br>  (draft(?draft-id) ← ...) ^^ {?draft-id "doc-42"},<br>  (focus($focus) ← ...) ^^ {?focus "unknown"}<br>) ^^ {?d "doc-42", ?focus "unknown"} ⊨ true.</code> |
 | `%needs-discovery ^^ {?d "doc-42"} -: true` | `%needs-discovery ^^ {?d "doc-42"} ⊨ true` |
-| <code>(edit-brief(?d, ?focus) :-<br>  (draft(?draft-id) :- ...) ^^ {?draft-id "doc-42"},<br>  (focus($focus) :- ...) ^^ {?focus "clarity"}<br>) ^^ {?d "doc-42", ?focus "clarity"} -: true.</code> | <code>(edit-brief(?d, ?focus) ←<br>  (draft(?draft-id) ← ...) ^^ {?draft-id "doc-42"},<br>  (focus($focus) ← ...) ^^ {?focus "clarity"}<br>) ^^ {?d "doc-42", ?focus "clarity"} ⊨ true.</code> |
 | `%needs-edit ^^ {?d "doc-42"} -: true` | `%needs-edit ^^ {?d "doc-42"} ⊨ true` |
 
 Keys `d`, `focus`, `draft-id` in these maps are **constant** symbols (§11), not lvars.
@@ -2249,8 +2386,9 @@ Complete syntax (semantics in preceding sections).
 
 ```
 SENTENCE        = RULE | EXPR | NESTED-RULE
+-- The closing '.' rule below is normative for multi-line surface form (notation.md §5.1).
 -- A multi-line SENTENCE ends with '.'. A single-line SENTENCE does not.
--- That closing '.' is notation.md §5.1. It is not the cons '.' inside LIST, SET, or MAP (§8),
+-- That closing '.' is not the cons '.' inside LIST, SET, or MAP (§8),
 -- and not the '.' inside NUMBER (§2).
 
 RULE            = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
@@ -2367,7 +2505,7 @@ AGG-SLOT        = ELEMENT
 -- (lrpl.md §2). '#$' '<' EXPR '>' is that expansion, not an aggregate.
 
 DELTA-NAME      = 'd' '_' NAME
--- One token, no whitespace. Glyph Δ NAME is the same glyph, with no underscore (notation.md §6).
+-- One token, no whitespace. Glyph Δ NAME is the same glyph, with no underscore (§5.8).
 -- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p'. The prime of 'd' is 'd-_p_' (§5.8).
 -- 'd_x-_p_' is the delta of 'x-_p_'. 'done' and 'draft' are ordinary names.
 -- DELTA-NAME may appear as a convenience right operand of ++, as
@@ -2469,9 +2607,9 @@ when it is a surface atom, a bare lvar (value reading), **`#?x`**, or
 **`#&`** at a collection splice site (syntax reading, §3; precedence §5.7).
 
 **Paired logic arrows** — **`:-`/`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and
-**`:@`/`@:`** are **left-associative** ([§5.6](#56-operator-precedence)).
-**`A :- B -: C`** parses as **`(A :- B) -: C`**; **`true :% A %: true`** parses
-as **`(true :% A) %: true`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
+**`:@`/`@:`** are **right-associative** ([§5.6](#56-operator-precedence)).
+**`A :- B -: C`** parses as **`A :- (B -: C)`**; **`true :% A %: true`** parses
+as **`true :% (A %: true)`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
 left-recursive **`LOGIC-EXPR`** alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool

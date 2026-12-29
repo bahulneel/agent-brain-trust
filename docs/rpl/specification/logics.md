@@ -16,7 +16,7 @@ Every expression in (L)RPL is shorthand for a deeper structural commitment. For 
   `expr -: true`  
   Asserts that the claim must hold—i.e., the expression's truth.
 
-The composition `true :- expr -: true` anchors the expression at both ends: as a positive existence and as a necessary validity. Which written side is called the head and which the tail is not fixed by the notation.
+The composition `true :- expr -: true` anchors the expression at both ends: as a positive existence and as a necessary validity. In the base logic, the left-hand side of `:-` is the head side and the right-hand side of `-:` is the tail side.
 
 ### 1.1.1 Implicit `true`
 
@@ -29,7 +29,7 @@ There is a key distinction between a **fact** and a **proof** (truth). A stateme
 - **`true :- expr`** asserts the existence.
 - **`expr -: true`** asserts the proof.
 
-The names head and tail for those two writings are not fixed by the notation.
+In the base logic, `true :- expr` is the head side and `expr -: true` is the tail side.
 
 > - Without the tail (invariant), a fact is a floating possibility.  
 > - Without the head (assertion), a proof has no subject.
@@ -46,7 +46,7 @@ A critical distinction is made between a **Relation** and a **Goal**:
 - **Goals (`-:`)**:  
   *Forward looking*. Define the invariant (what must be true for the assertion to hold).
 
-The names head and tail are not fixed by the notation.
+In the base logic, `:-` is the head side and `-:` is the tail side.
 
 In the base logic, these two are balanced. But at scale, managing these independently provides power. Three composable additional logics support this: **existential**, **modal**, and **interpretive** (below).
 
@@ -54,11 +54,11 @@ In the base logic, these two are balanced. But at scale, managing these independ
 
 ## 2. Additional Logic A: Existential
 
-This logic governs **materialization and synchronization** of expressions. It introduces explicit lifecycle operators: **`:%`** and **`%:`**. The names head and tail for those arrows are not fixed by the notation.
+This logic governs **materialization and synchronization** of expressions. It introduces explicit lifecycle operators: **`:%`** and **`%:`**. In existential logic, **`:%`** is the head side and **`%:`** is the tail side.
 
 **Assertion.** The **Log** is the store of traces. Nothing is a log unless it
 contains only traces. **To log** a sentence is to write its trace; that is the
-same act as tracing it. **`:%`** on the head side materialises that assertion
+same act as tracing it. **`:%`** materialises that assertion
 ([§2.1](#21-the-four-operational-modes)). An impulse is traced as an event and
 is non-persistent.
 
@@ -242,15 +242,43 @@ A Specification is the linguist's semantic theory — it tells the agent how to 
 
 **Diversity of representation.** Any Language whose Interpretations are RPL-compatible can contribute facts and structure to the same program. Here a SQL statement is interpreted to derive a projection, which then drives indexing into JSON data:
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>user(?id, ?email, ?verified) :-<br>    'SELECT * FROM Users' @: sql(?projection),<br>    $index('/path/to/data', ?projection) ^:result ?json,<br>    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).</code> | <code>user(?id, ?email, ?verified) ←<br>    'SELECT * FROM Users' @: sql(?projection),<br>    $index('/path/to/data', ?projection) ^:result ?json,<br>    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).</code> |
+ASCII:
+
+```
+user(?id, ?email, ?verified) :-
+    'SELECT * FROM Users' @: sql(?projection),
+    $index('/path/to/data', ?projection) ^:result ?json,
+    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).
+```
+
+Unicode:
+
+```
+user(?id, ?email, ?verified) ←
+    'SELECT * FROM Users' @: sql(?projection),
+    $index('/path/to/data', ?projection) ^:result ?json,
+    #?json @: json(~ {:id ?id, :email ?email, :info {:verified ?verified}}).
+```
 
 **Cross-linguistic bridging.** Because every Interpretation is RPL, unification works across Languages without special machinery. Here a markdown table and a SQL query are bridged via a shared `?code`:
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>errors(?id, ?message, ?timestamp) :-<br>    $read('tables.md#Message+Codes', _) @: markdown(~ message-codes(?code, ?message)),<br>    $query('SELECT id, code, timestamp FROM error') ^:result ?error,<br>    #?error @: sql(~ error(?id, ?code, ?timestamp)).</code> | <code>errors(?id, ?message, ?timestamp) ←<br>    $read('tables.md#Message+Codes', _) @: markdown(~ message-codes(?code, ?message)),<br>    $query('SELECT id, code, timestamp FROM error') ^:result ?error,<br>    #?error @: sql(~ error(?id, ?code, ?timestamp)).</code> |
+ASCII:
+
+```
+errors(?id, ?message, ?timestamp) :-
+    $read('tables.md#Message+Codes', _) @: markdown(~ message-codes(?code, ?message)),
+    $query('SELECT id, code, timestamp FROM error') ^:result ?error,
+    #?error @: sql(~ error(?id, ?code, ?timestamp)).
+```
+
+Unicode:
+
+```
+errors(?id, ?message, ?timestamp) ←
+    $read('tables.md#Message+Codes', _) @: markdown(~ message-codes(?code, ?message)),
+    $query('SELECT id, code, timestamp FROM error') ^:result ?error,
+    #?error @: sql(~ error(?id, ?code, ?timestamp)).
+```
 
 ### 4.4 Implicit Languages
 
@@ -338,13 +366,13 @@ With existential anchors, precise assertions arise:
 ### 5.3 Interpretive with existential and modal
 
 - **Interpretive invariant under a mode:**  
-  `French(Paragraph, ?i) ~: French(PullQuote, ?i) ~: true` — same as **`(Paragraph @: french(?i)) ~: (PullQuote @: french(?i)) ~: true`**; shared **`?i`** ties the same RPL program across nested modal goals; hosts may treat `~: true` as an elidable default tail where the spec allows.
+  `french(paragraph, ?i) ~: french(pull-quote, ?i) ~: true` — same as **`(paragraph @: french(?i)) ~: (pull-quote @: french(?i)) ~: true`**; shared **`?i`** ties the same RPL program across nested modal goals; hosts may treat `~: true` as an elidable default tail where the spec allows.
 
 - **Pending an interpretive reading:**  
-  `Sql(A) %: true` — same as **`(A @: sql) %: true`**; liveness until the **Sql** interpretation is satisfiable alongside existential quiescence.
+  `sql(a) %: true` — same as **`(a @: sql) %: true`**; liveness until the **sql** interpretation is satisfiable alongside existential quiescence.
 
 - **Impulse under a language:**  
-  `Foaf(Fact) %: false` — same as **`(fact @: foaf) %: false`**; transient **Foaf** interpretation without forcing the inner graph to be asserted as base RPL truth.
+  `foaf(fact) %: false` — same as **`(fact @: foaf) %: false`**; transient **foaf** interpretation without forcing the inner graph to be asserted as base RPL truth.
 
 ---
 

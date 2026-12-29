@@ -82,7 +82,7 @@ Inferred RPL:
 
 ### rpl-source.2 — Prose materialises
 
-**Law.** Body prose is instruction and, after materialisation, part of the rule. `__word__` marks a variable site, normalized to kebab-case ([notation.md §2.1](../../../docs/rpl/specification/notation.md#21-identifiers)).
+**Law.** Body prose is instruction and, after materialisation, part of the rule. `__word__` marks a variable site, normalized to kebab-case ([notation.md §6](../../../docs/rpl/specification/notation.md#6-unicodeascii-compatibility-and-extending-the-notation)).
 
 **FOL reading.** *Comment.* Two eligible materialisations of the same prose are possible. Choice is [`mck`](../mck.md).
 

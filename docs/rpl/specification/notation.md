@@ -26,9 +26,11 @@ The core the notation is meant to support is a small declarative core: facts, at
 
 The notation has both a Unicode form and an ASCII form. Having both is a goal of its own.
 
-Deterministic ASCII is a further goal, and a strong one, especially for human-agent interaction. A human may read the Unicode presentation. Agents, diffs, terminals, and keyboards share one exact ASCII spelling. That spelling is lossless and one-to-one with the Unicode form, so the human reading and the agent reading do not drift apart.
+Deterministic ASCII is a further goal, and a strong one, especially for human-agent interaction. A human may read the Unicode presentation. Agents, diffs, terminals, and keyboards share one exact ASCII spelling. That spelling is lossless and one-to-one with the Unicode form in both directions: each Unicode form has exactly one ASCII transliteration, and each ASCII form that follows these conventions maps back to exactly one Unicode form. The human reading and the agent reading do not drift apart.
 
 ## 2. Identifiers, glyphs, and name slots
+
+Grammars in this document use EBNF: `=` defines a name, `|` alternates, `*` repeats zero or more times, `?` repeats zero or one time, quoted literals are exact characters, and `[…]` is a character class. Set difference on a class removes the listed characters from it.
 
 ### 2.1 Identifiers
 
@@ -39,13 +41,13 @@ IDENTIFIER-STEM = XID_Start
                 | XID_Start ( ( XID_Continue - '_' ) | '-' )* ( XID_Continue - '_' - '-' )
 ```
 
-A predicate symbol is a label. An atom is that predicate symbol applied to terms, written `parent(a, b)`.
+A predicate symbol is an identifier stem used as a relation label. A term is an identifier stem, or a parenthesised list of terms. Parentheses `(` and `)` group a term list; comma `,` separates terms in that list. An atom is a predicate symbol followed by `(` terms separated by `,` and closed by `)`, written `parent(a, b)`.
 
 A keyword is written with a leading colon, for example `:name`.
 
 ### 2.2 Glyphs
 
-`_` is the glyph signifier. It is not used on its own for a subscript or a superscript.
+`_` is the glyph signifier. It is not used on its own for a subscript or a superscript. The same character `_` also closes the positional separator `-_` and the named separator `-LOC_`.
 
 A glyph is a key followed by `_`. The key is one or more lowercase ASCII letters. A longer key is used when a one-letter key would collide.
 
@@ -58,9 +60,9 @@ A glyph may stand at the head of an identifier. An identifier may carry at most 
 
 `p_name`
 
-A glyph may also stand in a name slot ([§2.3](#23-name-slots)).
+A glyph may also stand in a name slot. Name slots are defined in the next section.
 
-An identifier written with a prime is the glyph `p_`. In the top-right slot it is written `name-_p_`. A double prime is `name-_p_p_`. The same glyph may stand at the head: `p_name`. The glyph has no further built-in meaning.
+An identifier written with a prime uses the glyph `p_`. The same glyph may stand at the head: `p_name`. The glyph has no further built-in meaning.
 
 ### 2.3 Name slots
 
@@ -81,9 +83,9 @@ The named separator `-LOC_` jumps to the named slot. `LOC` is `TR`, `BR`, `BTM`,
 
 A slot may be filled at most once.
 
-Because an identifier stem cannot end in `-`, and a slot location is uppercase, `-_` and `-LOC_` are unambiguous.
+Because an identifier stem cannot end in `-`, a named slot opens with `-` followed by `SLOT-LOC` followed by `_`. That pattern is distinct from continuing the stem.
 
-Slot content is a sequence of glyphs and of lowercase ASCII letters and digits. A hyphen is not slot content. An empty slot has empty content.
+Slot content is a sequence of slot pieces. A hyphen is not slot content. An empty slot has empty content. Scan slot content left to right: a maximal `[a-z]+` followed by `_` is one glyph; otherwise a maximal `[a-z0-9]+` is one slot atom.
 
 ```
 SLOT-LOC         = 'TR' | 'BR' | 'BTM' | 'BL' | 'TL' | 'TOP'
@@ -95,6 +97,8 @@ NAMED-SLOT       = '-' SLOT-LOC '_' SLOT-CONTENT
 IDENTIFIER       = GLYPH? IDENTIFIER-STEM ( POSITIONAL-SLOT | NAMED-SLOT )*
 ```
 
+The prose rules above on slots are well-formedness constraints beyond what the `IDENTIFIER` production states on its own.
+
 `name-_n` — `n` in `TR`
 
 `name-_-_0` — `0` in `BR`
@@ -102,6 +106,8 @@ IDENTIFIER       = GLYPH? IDENTIFIER-STEM ( POSITIONAL-SLOT | NAMED-SLOT )*
 `name-_n-_0` — `n` in `TR`, `0` in `BR`
 
 `name-_p_` — prime glyph `p_` in `TR`
+
+`name-_p_p_` — double prime glyph `p_` twice in `TR`
 
 `name-_p_p_-BR_0` — double prime in `TR`, `0` in `BR`
 
@@ -117,7 +123,7 @@ IDENTIFIER       = GLYPH? IDENTIFIER-STEM ( POSITIONAL-SLOT | NAMED-SLOT )*
 
 ### 3.1 An arrow
 
-An arrow is a spaced binary infix operator. It is formed from a sigil `s` and a colon `:`. The colon is the arrowhead.
+An arrow is a spaced binary infix operator. It is formed from a sigil and a colon `:`. In this section, `s` stands for any sigil character, not for the letter s alone. The colon is the arrowhead.
 
 `:s` points left. The arrowhead is on the left.
 
@@ -133,13 +139,13 @@ Every arrow defined in a language that uses this notation must define its dual. 
 
 ### 3.3 Direction and orientation
 
-The colon `:` is always the arrowhead. An arrow points away from the body.
+The colon `:` is always the arrowhead. An arrow points away from its sigil.
 
 The two sides of a dual pair are the consequence side and the constraint side. Those sides describe a metaphorical direction, not a literal one. Across dual pairs, the consequence side and the constraint side sit consistently on the same side. Which side is not chosen here. The consistency is the constraint.
 
 ### 3.4 Associativity
 
-Any logic that extends this notation is right-associative. Unification order does not matter. Associativity does.
+Any logic that extends this notation is right-associative among its arrow operators: a chain `a :s b :s c` reads as `a :s (b :s c)`. Unification order does not matter. Associativity does.
 
 ## 4. Metadata
 
@@ -155,9 +161,9 @@ The meaning of metadata belongs to the language using the notation.
 
 A single-line statement does not end with `.`.
 
-If a line ends still needing its right-hand side — after an arrow, or after any other punctuation that splits the statement — the statement carries on. A multi-line statement ends with `.`.
+If a line ends still needing its right-hand side — after an arrow, or after any other punctuation that splits the statement — the statement carries on. A multi-line statement ends with `.`. Each language using the notation must list which marks may continue a statement onto the next line.
 
-`.` is also used as a decimal point and inside brackets. The closing `.` of a multi-line statement is told apart by position. A decimal `.` stands between the digits of a number. A bracketed `.` stands inside brackets. The closing `.` stands after the statement is complete, outside those brackets, and it is not followed by a digit.
+A token `.` may also appear immediately between two digit sequences, or between delimiters that open and close a bracketed term. The closing `.` of a multi-line statement is the `.` that ends the statement after those continuations are complete: it is not immediately between two digit sequences, and it is not between an opening delimiter and its closing delimiter.
 
 ASCII:
 
@@ -177,19 +183,17 @@ The Unicode block shows the Unicode form of the same statement. Where no separat
 
 ### 5.2 Scope mark and headings
 
+This notation imports two Markdown constructs. A heading is a line that starts a heading in Markdown source. The scope mark `--` is a Markdown horizontal rule written as two hyphen-minus characters.
+
 Do not write `--` immediately followed by a heading. A heading already opens scope. A `--` immediately before it would be redundant. `--` returns to the parent scope only when that return is needed, and it does not start a new heading.
 
 ## 6. Unicode/ASCII compatibility and extending the notation
 
 The notation is written in Unicode. The compatibility conventions in this section narrow the notation so that an ASCII transliteration of any form is always possible. A form that breaks a compatibility convention still parses under the rules above. Breaking a compatibility convention only means an ASCII transliteration of that form may not be possible.
 
-Each non-ASCII form transliterates to exactly one ASCII spelling. A glyph transliterates to one or more lowercase ASCII letters followed by `_`: the ASCII glyph form is `[a-z]+_`.
+Each non-ASCII form transliterates to exactly one ASCII spelling, and each ASCII form that follows these conventions maps back to exactly one Unicode form. A glyph transliterates to one or more lowercase ASCII letters followed by `_`: the ASCII glyph form is `[a-z]+_`.
 
-A notation card sets a form's Unicode and ASCII forms. A notation card is a Markdown table with exactly the columns Form, Unicode, and ASCII, and one row per form. A card normally follows immediately after the block that first mentions its form. A block is a Markdown block: a paragraph, code block, list, table, or similar. When several forms are introduced concurrently, one card with a row per form is placed after the last concurrent block that introduces something new.
-
-| Form | Unicode | ASCII |
-| --- | --- | --- |
-| form | glyph | ascii |
+A notation card sets a form's Unicode and ASCII forms. A notation card is a Markdown table with exactly the columns **Form**, **Unicode**, and **ASCII**. Each row names one form, gives its Unicode spelling, and gives its deterministic ASCII transliteration. A card normally follows immediately after the block that first mentions its form. A block is a Markdown block: a paragraph, code block, list, table, or similar. When several forms are introduced concurrently, one card with a row per form is placed after the last concurrent block that introduces something new.
 
 A single-line example may be shown as a two-column table, ASCII on the left and Unicode on the right, with one row per statement. The Unicode cell shows the Unicode form of the statement in the ASCII cell.
 

@@ -8,7 +8,7 @@
 
 ---
 
-### existential.1 — Head `:%` and tail `%:`
+### existential.1 — Existential logic: `:%` as head side, `%:` as tail side
 
 **Law.** Assuming `true` when either side is omitted is a feature of the arrows. The Log is **assertion**—`:%` records what was asserted. [rpl.md §12.3](../../docs/rpl/specification/rpl.md#123-trace-format) defines the base trace envelope as **`op SEP meta SEP sentence`**, written **`op ^ meta :% sentence`** when this layer is active (empty **`meta`** elided). Canonical log entries: **`true ^ meta :% A`** / **`false ^ meta :% A`**. Four modes:
 
@@ -29,9 +29,9 @@
 
 | ASCII | Unicode |
 | --- | --- |
-| `:% BlackSwan` | `:% BlackSwan` |
-| `BlackSwan %: false` | `BlackSwan %: false` |
-| `BlackSwan %: true` | `BlackSwan %: true` |
-| `false :% BlackSwan` | `false :% BlackSwan` |
+| `:% black-swan` | `:% black-swan` |
+| `black-swan %: false` | `black-swan %: false` |
+| `black-swan %: true` | `black-swan %: true` |
+| `false :% black-swan` | `false :% black-swan` |
 
 **Not.** A replacement for `:-` or `-:`. Impulses evaporate at satisfactory quiescence when [`lrpl`](lrpl.md) is also taken; that interaction is specified in [logics.md](../../docs/rpl/specification/logics.md), not here.

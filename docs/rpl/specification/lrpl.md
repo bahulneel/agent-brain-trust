@@ -143,13 +143,41 @@ lvar's metadata. The set is 'or', and each rubric is a conjunction of caveats.
 
 Evaluation may write a memo such as:
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>?room ^:memo #{<br>  $&lt;noise(?room, ?_level), (?_level &lt; 40)&gt;<br>  $&lt;near(?room, ?_station), open(?_station)&gt;<br>}.</code> | <code>?room ^:memo #{<br>  $&lt;noise(?room, ?_level), (?_level &lt; 40)&gt;<br>  $&lt;near(?room, ?_station), open(?_station)&gt;<br>}.</code> |
+ASCII:
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>?room ^:memo #{<br>  $&lt;noise(?room, ?level), (?level &lt; 40)&gt;<br>  $&lt;near(?room, ?station), open(?station)&gt;<br>}.</code> | <code>?room ^:memo #{<br>  $&lt;noise(?room, ?level), (?level &lt; 40)&gt;<br>  $&lt;near(?room, ?station), open(?station)&gt;<br>}.</code> |
+```
+?room ^:memo #{
+  $<noise(?room, ?_level), (?_level < 40)>
+  $<near(?room, ?_station), open(?_station)>
+}.
+```
+
+Unicode:
+
+```
+?room ^:memo #{
+  $<noise(?room, ?_level), (?_level < 40)>
+  $<near(?room, ?_station), open(?_station)>
+}.
+```
+
+ASCII:
+
+```
+?room ^:memo #{
+  $<noise(?room, ?level), (?level < 40)>
+  $<near(?room, ?station), open(?station)>
+}.
+```
+
+Unicode:
+
+```
+?room ^:memo #{
+  $<noise(?room, ?level), (?level < 40)>
+  $<near(?room, ?station), open(?station)>
+}.
+```
 
 In the second form, `?level` and `?station` would have to come from the
 decorated statement, so the rubric does not close them. In the first form the
@@ -379,7 +407,22 @@ System:
 | --- | --- |
 | `true;` | `true;` |
 | `{:warrant <$<desk(?desk)>, {?desk "d4"}>};` | `{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};` |
-| <code>%book(?room) :-<br>  booking("d4", ?room),<br>  quiet(?room).</code> | <code>%book(?room) ←<br>  booking("d4", ?room),<br>  quiet(?room).</code> |
+
+ASCII:
+
+```
+%book(?room) :-
+  booking("d4", ?room),
+  quiet(?room).
+```
+
+Unicode:
+
+```
+%book(?room) ←
+  booking("d4", ?room),
+  quiet(?room).
+```
 
 `desk("d4")` holds, so the assumption encoded in this warrant holds. `booking("d4", ?room)` can use
 `desk("d4")` and either room, because `suitable` holds for every room.
@@ -388,9 +431,25 @@ so `r15` cannot match early: the noise constraint cannot be met for it. The
 noise level of `r12` is not known, so `?room` stays open. Evaluation writes
 this memo as a trace of the same goal:
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>true;<br>{:warrant &lt;$&lt;desk(?desk)&gt;, {?desk "d4"}&gt;};<br>%book(?room ^:memo $&lt;quiet(?room)&gt;) :-<br>  booking("d4", ?room),<br>  quiet(?room).</code> | <code>true;<br>{:warrant ⟪$&lt;desk(?desk)&gt;, {?desk "d4"}⟫};<br>%book(?room ^:memo $&lt;quiet(?room)&gt;) ←<br>  booking("d4", ?room),<br>  quiet(?room).</code> |
+ASCII:
+
+```
+true;
+{:warrant <$<desk(?desk)>, {?desk "d4"}>};
+%book(?room ^:memo $<quiet(?room)>) :-
+  booking("d4", ?room),
+  quiet(?room).
+```
+
+Unicode:
+
+```
+true;
+{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};
+%book(?room ^:memo $<quiet(?room)>) ←
+  booking("d4", ?room),
+  quiet(?room).
+```
 
 The memo is on `?room`, and the rubric mentions that lvar. The rule as first
 written is still in memory. The memo matters when a second goal depends on
@@ -407,9 +466,25 @@ unknown. `^:given` says that both goals mean the same variable.
 
 System:
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>true;<br>{:warrant &lt;<br>  $&lt;quiet(?room)&gt;,<br>  {?room ?_room ^:given &lt;:book, "d4", :room&gt;}&gt;};<br>%which-floor(?floor) :- floor(?room, ?floor).</code> | <code>true;<br>{:warrant ⟪<br>  $&lt;quiet(?room)&gt;,<br>  {?room ?_room ^:given ⟪:book, "d4", :room⟫}⟫};<br>%which-floor(?floor) ← floor(?room, ?floor).</code> |
+ASCII:
+
+```
+true;
+{:warrant <
+  $<quiet(?room)>,
+  {?room ?_room ^:given <:book, "d4", :room>}>};
+%which-floor(?floor) :- floor(?room, ?floor).
+```
+
+Unicode:
+
+```
+true;
+{:warrant ⟪
+  $<quiet(?room)>,
+  {?room ?_room ^:given ⟪:book, "d4", :room⟫}⟫};
+%which-floor(?floor) ← floor(?room, ?floor).
+```
 
 User (fact): noise("r12", 35)
 
@@ -430,8 +505,45 @@ System:
 | `true;{};noise("r12", 35)` | `true;{};noise("r12", 35)` |
 | `true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};booking("d4", "r12")` | `true;{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};booking("d4", "r12")` |
 | `true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")` | `true;{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};%book("r12")` |
-| <code>true;<br>{:warrant &lt;<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}&gt;};<br>%which-floor(?floor) :- floor(?room, ?floor).</code> | <code>true;<br>{:warrant ⟪<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}⟫};<br>%which-floor(?floor) ← floor(?room, ?floor).</code> |
-| <code>true;<br>{:warrant &lt;<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}&gt;};<br>%which-floor(1).</code> | <code>true;<br>{:warrant ⟪<br>  $&lt;booking("d4", ?room), quiet(?room)&gt;,<br>  {?room "r12"}⟫};<br>%which-floor(1).</code> |
+ASCII:
+
+```
+true;
+{:warrant <
+  $<booking("d4", ?room), quiet(?room)>,
+  {?room "r12"}>};
+%which-floor(?floor) :- floor(?room, ?floor).
+```
+
+Unicode:
+
+```
+true;
+{:warrant ⟪
+  $<booking("d4", ?room), quiet(?room)>,
+  {?room "r12"}⟫};
+%which-floor(?floor) ← floor(?room, ?floor).
+```
+
+ASCII:
+
+```
+true;
+{:warrant <
+  $<booking("d4", ?room), quiet(?room)>,
+  {?room "r12"}>};
+%which-floor(1)
+```
+
+Unicode:
+
+```
+true;
+{:warrant ⟪
+  $<booking("d4", ?room), quiet(?room)>,
+  {?room "r12"}⟫};
+%which-floor(1)
+```
 
 If two rooms were quiet, `%book` would trigger with both answers, and the
 floor goal would fork once for each room.

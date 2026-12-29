@@ -417,8 +417,20 @@ When the agent cannot infer what an inferred value would even be — for example
 
 **Example.**
 
-| ASCII | Unicode |
-| --- | --- |
-| <code>counted(?n, ?next) :-<br>  ?n = 3,<br>  ?next = ?n + 1.</code> | <code>counted(?n, ?next) ←<br>  ?n = 3,<br>  ?next = ?n + 1.</code> |
+ASCII:
+
+```
+counted(?n, ?next) :-
+  ?n = 3,
+  ?next = ?n + 1.
+```
+
+Unicode:
+
+```
+counted(?n, ?next) ←
+  ?n = 3,
+  ?next = ?n + 1.
+```
 
 **Not.** A single-line statement does not end with `.`.

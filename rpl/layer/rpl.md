@@ -10,7 +10,7 @@
 
 ### rpl.1 — Relations name facts, not actions
 
-**Law.** Relation labels are declarative. Names are kebab-case. An optional prime suffix `_p`, `_pp`, and so on is a naming convention only: `?x` and `?x_p` are two different variables.
+**Law.** Relation labels are declarative. Names, glyphs, and name slots are written as in [notation.md §2.1](../../docs/rpl/specification/notation.md#21-identifiers), [§2.2](../../docs/rpl/specification/notation.md#22-glyphs), and [§2.3](../../docs/rpl/specification/notation.md#23-name-slots). The lowercase ASCII kebab-case convention is [notation.md §6](../../docs/rpl/specification/notation.md#6-unicodeascii-compatibility-and-extending-the-notation).
 
 **FOL reading.** The predicates of `fol`, with an authoring restriction.
 
@@ -20,9 +20,9 @@
 
 **Example.**
 
-```rpl
-locked-ingredient-line($ingredient, $qtyNote)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `locked-ingredient-line($ingredient, $qtyNote)` | `locked-ingredient-line($ingredient, $qtyNote)` |
 
 **Not.** A relation is not a command.
 
@@ -40,9 +40,9 @@ locked-ingredient-line($ingredient, $qtyNote)
 
 **Example.**
 
-```rpl
-outer(?r, ?y) :- ... -: (?r -: inner(?x))
-```
+| ASCII | Unicode |
+| --- | --- |
+| `outer(?r, ?y) :- ... -: (?r -: inner(?x))` | `outer(?r, ?y) ← ... ⊨ (?r ⊨ inner(?x))` |
 
 **Not.** An lvar as a predicate symbol is still ill-formed.
 
@@ -60,9 +60,9 @@ outer(?r, ?y) :- ... -: (?r -: inner(?x))
 
 **Example.**
 
-```rpl
-foo(?bar, _, _baz, _baz)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `foo(?bar, _, _baz, _baz)` | `foo(?bar, _, _baz, _baz)` |
 
 **Not.** Two `_` do not co-refer. `_baz` does not carry its value out of the literal.
 
@@ -80,9 +80,9 @@ foo(?bar, _, _baz, _baz)
 
 **Example.**
 
-```rpl
-?s ~ /chest pain/
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?s ~ /chest pain/` | `?s ~ /chest pain/` |
 
 **Not.** Bare `=` does not match structure. An aggregate is not a list, set, or map, and `<` `>` between operands stays comparison.
 
@@ -100,10 +100,10 @@ foo(?bar, _, _baz, _baz)
 
 **Example.**
 
-```rpl
-edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)
-rel1(?x), rel2(?x) -: false
-```
+| ASCII | Unicode |
+| --- | --- |
+| `edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)` | `edit-brief(?d, ?g), editing-goal(?g) ⊨ valid-editing-goal(?g)` |
+| `rel1(?x), rel2(?x) -: false` | `rel1(?x), rel2(?x) ⊨ false` |
 
 **Not.** `-:` is not the `%` namespace. [logics.md](../../docs/rpl/specification/logics.md) sometimes calls `-:` “Goals” in the fact/proof sense. That is this invariant. It is not `%`.
 
@@ -115,9 +115,9 @@ rel1(?x), rel2(?x) -: false
 
 **FOL reading.** Existence plus obligation. Canonical form:
 
-```
-true :- expr -: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `true :- expr -: true` | `true ← expr ⊨ true` |
 
 **Surface.** A bare `expr`.
 
@@ -125,9 +125,9 @@ true :- expr -: true
 
 **Example.**
 
-```rpl
-names-workflow-phase("explore")
-```
+| ASCII | Unicode |
+| --- | --- |
+| `names-workflow-phase("explore")` | `names-workflow-phase("explore")` |
 
 **Not.** Splitting existence from proof is [`existential`](existential.md), not this layer.
 
@@ -145,9 +145,9 @@ names-workflow-phase("explore")
 
 **Example.**
 
-```rpl
-editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true` | `editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} ⊨ true` |
 
 **Not.** The trace is not optional debug output.
 
@@ -167,9 +167,9 @@ editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
 
 **Example.**
 
-```rpl
-ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
-```
+| ASCII | Unicode |
+| --- | --- |
+| `ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}` | `ask(?prompt, ?answer) ← $ask(?prompt) ^ ~ {:result ?answer}` |
 
 **Not.** A tool is not a derived relation. Hide it behind a relation when you want a stable interface ([rpl.md §13.3](../../docs/rpl/specification/rpl.md#133-resolution-as-grounded-constraint)).
 
@@ -187,9 +187,9 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Example.**
 
-```rpl
-% :- %needs-discovery | %needs-edit
-```
+| ASCII | Unicode |
+| --- | --- |
+| `% :- %needs-discovery \| %needs-edit` | `% ← %needs-discovery \| %needs-edit` |
 
 **Not.** A goal is not an imperative script.
 
@@ -209,11 +209,11 @@ ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
 
 **Example.**
 
-```rpl
-pairing(?id)              -- ?id must already be known
-pairing($id)              -- $id is produced by this relation
-?answer = $ask("How are you?")
-```
+| ASCII | Unicode |
+| --- | --- |
+| `pairing(?id)              -- ?id must already be known` | `pairing(?id)              -- ?id must already be known` |
+| `pairing($id)              -- $id is produced by this relation` | `pairing($id)              -- $id is produced by this relation` |
+| `?answer = $ask("How are you?")` | `?answer = $ask("How are you?")` |
 
 **Not.** `$name` is not a second sort of lvar; it is deduced (and may be async). `$_`, `$_name`, and `$_d_width` are SSA variables, not async vars (rpl.16).
 
@@ -231,9 +231,9 @@ pairing($id)              -- $id is produced by this relation
 
 **Example.**
 
-```rpl
-%needs-edit(?d) :- edit-brief(?d, ?g) ; @when(?g != "unknown")
-```
+| ASCII | Unicode |
+| --- | --- |
+| `%needs-edit(?d) :- edit-brief(?d, ?g) ; @when(?g != "unknown")` | `%needs-edit(?d) ← edit-brief(?d, ?g) ; @when(?g != "unknown")` |
 
 **Not.** Nested `HEAD :- (HEAD :- BODY)` is a permitted idiom, not the execution model ([rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication)).
 
@@ -251,9 +251,9 @@ pairing($id)              -- $id is produced by this relation
 
 **Example.**
 
-```rpl
-ancestor(?x, ?y) :- parent(?x, ?y)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `ancestor(?x, ?y) :- parent(?x, ?y)` | `ancestor(?x, ?y) ← parent(?x, ?y)` |
 
 **Not.** Top-down or bottom-up evaluation is not required at runtime.
 
@@ -271,9 +271,9 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Example.**
 
-```rpl
-|locked-ingredient-line(?i, ?q)|
-```
+| ASCII | Unicode |
+| --- | --- |
+| `\|locked-ingredient-line(?i, ?q)\|` | `\|locked-ingredient-line(?i, ?q)\|` |
 
 **Not.** `<=` as implication. Implication is `:-` and constraints are `-:`. Infix `&` is not rest and not `#&`. `++` is not `union`. `x` is not multiplication (`*`).
 
@@ -291,10 +291,10 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Example.** A `^^` binding map serialises keys as lvars; several bindings yield one NDJSON line each.
 
-```rpl
-user('foo')
-% :- user(?u) ^^ ?b, $json(?b)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `% :- user(?u) ^^ ?b, $json(?b)` | `% ← user(?u) ^^ ?b, $json(?b)` |
 
 ```ndjson
 {"?u":"foo"}
@@ -302,10 +302,10 @@ user('foo')
 
 A `^` metadata projection uses a `:bindings` array (one object per instance):
 
-```rpl
-user('foo')
-% :- user(?u) ^ ?m, $json(?m)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `% :- user(?u) ^ ?m, $json(?m)` | `% ← user(?u) ^ ?m, $json(?m)` |
 
 ```ndjson
 {":bindings":[{"?u":"foo"}]}
@@ -317,7 +317,7 @@ user('foo')
 
 ### rpl.13 — Metadata is the agent’s meta space
 
-**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: a separate trace never adds an alternative to an earlier memo, and it adds a constraint ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). `:warrant` is an exception: a repeated `:warrant` on one entry does not accumulate ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment. Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a trace ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
+**Law.** Metadata maps belong to the agent. Binding is unify and union: values per key accumulate as a set; metadata is never destructively set; repeating a key adds (including multiple `:pred` signposts). `:given` is an exception: it names one unknown’s dependence, and conflicting `:given` values fail unification or merge rather than unioning. `:memo` is an exception: a separate trace never adds an alternative to an earlier memo, and it adds a constraint ([lrpl.md §3](../../docs/rpl/specification/lrpl.md#3-constraint-memos)). `:warrant` is an exception: a repeated `:warrant` on one entry does not accumulate ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)). A `^ {…}` metadata map has constant keys. A `^^ {…}` binding map may use lvar keys. Spaced `^` / `^^` is metadata attachment; `^^` is read before `^`. Glued `rel^label` is a meta tag, not that attachment ([notation.md §4](../../docs/rpl/specification/notation.md#4-metadata)). Reserved keys include `:memo`, `:warrant`, `:bindings`, `:result`, `:pred`, `:lang`, `:can` (programs never set `:can`), `:given` (dependence of an unknown), and `:scope` (written scope tracking, not unknown hygiene). `:warrant` is the warrant on a trace ([lrpl.md §4](../../docs/rpl/specification/lrpl.md#4-warrants)).
 
 **FOL reading.** *Comment.* Side information on assertions, not Horn literals.
 
@@ -327,9 +327,9 @@ user('foo')
 
 **Example.**
 
-```rpl
-lookup($ref, ?item) :- $fetch($ref) ^:result ?item, ^:pred #"lookup($ref,?item)"
-```
+| ASCII | Unicode |
+| --- | --- |
+| `lookup($ref, ?item) :- $fetch($ref) ^:result ?item, ^:pred #"lookup($ref,?item)"` | `lookup($ref, ?item) ← $fetch($ref) ^:result ?item, ^:pred #"lookup($ref,?item)"` |
 
 **Not.** `:can` is not populated by the program; the agent infers capability from usage.
 
@@ -337,9 +337,9 @@ The agent infers contents such as `:result`, `:can`, and `:config` from usage, r
 
 A config is a name and a value from that metadata. This is a source of order, not a sequence of steps:
 
-```rpl
-config(?name, ?value) :- true ^:config ?c, ?c ~ [?name, ?value]
-```
+| ASCII | Unicode |
+| --- | --- |
+| `config(?name, ?value) :- true ^:config ?c, ?c ~ [?name, ?value]` | `config(?name, ?value) ← true ^:config ?c, ?c ~ [?name, ?value]` |
 
 When the agent cannot infer what an inferred value would even be — for example, when usage does not determine an entry of `:config` — it asks the user for one. The answer is that value. Asking is how that inference is performed, not a licence to invent a value.
 
@@ -347,19 +347,19 @@ When the agent cannot infer what an inferred value would even be — for example
 
 ### rpl.14 — A delta is an SSA impulse; `++` yields the updated value
 
-**Law.** Prefix `d_` / `Δ` denotes a delta. `d_` always means delta: delta is the likelier meaning of `d_p`, and `DELTA-NAME` comes first and wins. A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
+**Law.** Glyph `d_` / `Δ` denotes a delta. The spelling of that glyph, including `d_p`, is [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas). A delta is an impulse, not a trace. Bare `F %: false` expands to `true :% F %: false`. Forming the delta binds a lexically scoped SSA variable to the delta fact `F`: `$_d_width :% F %: false`, expanding to `true :% $_d_width :% F %: false`. The impulse is traced as an event and evaporates from active state at quiescence. `++` / `⊕` consumes that bound SSA delta variable and yields the updated value. On an aggregate, `++` updates the named slot or the aligned components and does not re-solve a type’s invariants until collapse. A failed collapse, including a type invariant that fails when the scalar is demanded, is a constraint failure reported as `%fail(?reason, ?explanation)`. An aggregate type’s own laws are not this rule.
 
 **FOL reading.** *Comment.* The impulse is not Horn ([`existential`](existential.md)). Application is a function on terms.
 
 **Surface.** `d_width`, `Δwidth`, `$_d_width :% (d_width = 3) %: false`, `?box ++ $_d_width`, `<width, height> ++ <$_d_width, $_d_height>`, `<width, height> ++ d_width = 3`, `?box ⊕ $_d_width`.
 
-**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [logics.md §1.1.1](../../docs/rpl/specification/logics.md#111-implicit-true), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
+**Spec.** [rpl.md §3](../../docs/rpl/specification/rpl.md#3-variables), [rpl.md §5.8](../../docs/rpl/specification/rpl.md#58-deltas), [rpl.md §12.6](../../docs/rpl/specification/rpl.md#126-deltas-and-the-trace), [rpl.md §18.6](../../docs/rpl/specification/rpl.md#186-failure-modes), [logics.md §2](../../docs/rpl/specification/logics.md#2-additional-logic-a-existential).
 
 **Example.**
 
-```rpl
-measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1
-```
+| ASCII | Unicode |
+| --- | --- |
+| `measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: false, ?next = ?box ++ $_d_width -: ?next ~ <?w, _>, ?w = 1` | `measured(?box, ?next) ← ?box = ⟪width, height⟫, $_Δwidth :% (Δwidth = 1) %: false, ?next = ?box ⊕ $_Δwidth ⊨ ?next ~ ⟪?w, _⟫, ?w = 1` |
 
 **Not.** `++` is not `union`. A delta is not a trace. The impulse of that delta is still traced, and it evaporates from active state at quiescence. An aggregate type states its invariants elsewhere. A warrant is specified in [`lrpl`](lrpl.md), not as an aggregate type of this layer.
 
@@ -377,9 +377,9 @@ measured(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 1) %: f
 
 **Example.**
 
-```rpl
-hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)` | `hold(?title, ?shelf, ?_call) ← (shelve(?title, ?shelf, ?_call) ← locate(?title, ?shelf), ?_call ^:given ⟪?title, ?shelf⟫)` |
 
 **Not.** `nil` is not an unknown. `?_` does not propagate into a derived or outer head. `:scope` is not the hygiene key for an unknown. Conflicting `:given` values do not union.
 
@@ -397,9 +397,9 @@ hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title
 
 **Example.**
 
-```rpl
-widened(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 3) %: false, ?next = ?box ++ $_d_width
-```
+| ASCII | Unicode |
+| --- | --- |
+| `widened(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 3) %: false, ?next = ?box ++ $_d_width` | `widened(?box, ?next) ← ?box = ⟪width, height⟫, $_Δwidth :% (Δwidth = 3) %: false, ?next = ?box ⊕ $_Δwidth` |
 
 **Not.** `$_d_width` is not an async var, a wildcard, or an unknown. A second binding of the same SSA variable in the same scope is ill-formed.
 
@@ -407,18 +407,28 @@ widened(?box, ?next) :- ?box = <width, height>, $_d_width :% (d_width = 3) %: fa
 
 ### rpl.17 — A multi-line statement ends with `.`
 
-**Law.** If a line ends still needing its right-hand side, after an arrow, a conjunction, `;`, or any other punctuation that splits clauses, the statement carries on. A multi-line statement ends with `.`. A single-line statement does not take one. This applies to rules, goals, and trace entries, including a statement spread over lines by brackets. The closing `.` is not the cons `.` inside a list, set, or map, and not the `.` inside a decimal: cons stands inside those brackets, a decimal `.` stands between digits, and the closing `.` stands after the statement is complete, outside those brackets, and is not followed by a digit.
+**Law.** A multi-line statement ends with `.`. The writing rule is [notation.md §5.1](../../docs/rpl/specification/notation.md#51-statements).
 
 **FOL reading.** *Comment.* Line layout, not a new connective.
 
 **Surface.** A continued line ends with `:-`, `,`, `;`, `|`, or another clause-splitting mark. The finished multi-line statement ends with `.`.
 
-**Spec.** [rpl.md §10](../../docs/rpl/specification/rpl.md#10-rules-and-implication).
+**Spec.** [notation.md §5.1](../../docs/rpl/specification/notation.md#51-statements).
 
 **Example.**
 
-```rpl
+ASCII:
+
+```
 counted(?n, ?next) :-
+  ?n = 3,
+  ?next = ?n + 1.
+```
+
+Unicode:
+
+```
+counted(?n, ?next) ←
   ?n = 3,
   ?next = ?n + 1.
 ```

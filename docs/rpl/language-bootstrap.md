@@ -8,6 +8,7 @@ The language is offered as **named layers**. A layer depends on zero or more oth
 
 Language **layers** live under [`rpl/layer/`](../../rpl/layer/). **Normative specifications** live under [`docs/rpl/specification/`](specification/).
 
+- **Notation:** [notation.md](specification/notation.md) — how logic is written down, and the rules for extending that notation. Notation sits above RPL and above the logics.
 - **Normative:** [rpl.md](specification/rpl.md), and [lrpl.md](specification/lrpl.md) where a host adopts `lrpl`.
 - **Optional logics:** [logics.md](specification/logics.md) — layers `existential`, `modal`, `interpretive`.
 - **Grounding (non-normative):** [theory.md](theory.md), [motivation.md](motivation.md), [vision.md](vision.md), [scope.md](scope.md).
@@ -76,15 +77,13 @@ You may take `rpl` without `source.rpl` if you only care about the logic, not Ma
 
 Needs `fol` + `rpl` (the `%` query).
 
-```rpl
-parent("ann", "bob")
-parent("bob", "cam")
-
-ancestor(?x, ?y) :- parent(?x, ?y)
-ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
-
-% :- ancestor("ann", ?desc)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `parent("ann", "bob")` | `parent("ann", "bob")` |
+| `parent("bob", "cam")` | `parent("bob", "cam")` |
+| `ancestor(?x, ?y) :- parent(?x, ?y)` | `ancestor(?x, ?y) ← parent(?x, ?y)` |
+| `ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)` | `ancestor(?x, ?z) ← parent(?x, ?y), ancestor(?y, ?z)` |
+| `% :- ancestor("ann", ?desc)` | `% ← ancestor("ann", ?desc)` |
 
 **FOL reading** (`fol`): ∀-clauses for `ancestor`, two ground facts, query ∃d ancestor(ann, d). Witnesses `bob` and `cam`.
 
@@ -100,7 +99,7 @@ ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
 ## Related documents
 
 - Layer files: [`rpl/layer/`](../../rpl/layer/)
-- [rpl.md](specification/rpl.md), [lrpl.md](specification/lrpl.md), [logics.md](specification/logics.md)
+- [notation.md](specification/notation.md), [rpl.md](specification/rpl.md), [lrpl.md](specification/lrpl.md), [logics.md](specification/logics.md)
 - [theory.md](theory.md), [motivation.md](motivation.md), [README.md](README.md)
 - [bootstrapping.md](bootstrapping.md) — not a layer
 - [bots/rpl-bot.md](bots/rpl-bot.md) — test-bot brief for the metacognitive kernel; not a layer

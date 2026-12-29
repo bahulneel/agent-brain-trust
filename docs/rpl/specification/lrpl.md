@@ -62,9 +62,9 @@ changes only by writing a new trace for a statement (rpl.md §12).
 
 Adds to rpl.md §3:
 
-```
-$<expr>    lazy: held until a value is needed, or until `#$<expr>` expands it
-```
+| ASCII | Unicode |
+| --- | --- |
+| <code>$&lt;expr&gt;    lazy: held until a value is needed, or until `#$&lt;expr&gt;` expands it</code> | <code>$&lt;expr&gt;    lazy: held until a value is needed, or until `#$&lt;expr&gt;` expands it</code> |
 
 All other variable forms are as in rpl.md.
 
@@ -143,14 +143,36 @@ lvar's metadata. The set is 'or', and each rubric is a conjunction of caveats.
 
 Evaluation may write a memo such as:
 
-```rpl
+ASCII:
+
+```
 ?room ^:memo #{
   $<noise(?room, ?_level), (?_level < 40)>
   $<near(?room, ?_station), open(?_station)>
 }.
 ```
 
-```rpl
+Unicode:
+
+```
+?room ^:memo #{
+  $<noise(?room, ?_level), (?_level < 40)>
+  $<near(?room, ?_station), open(?_station)>
+}.
+```
+
+ASCII:
+
+```
+?room ^:memo #{
+  $<noise(?room, ?level), (?level < 40)>
+  $<near(?room, ?station), open(?station)>
+}.
+```
+
+Unicode:
+
+```
 ?room ^:memo #{
   $<noise(?room, ?level), (?level < 40)>
   $<near(?room, ?station), open(?station)>
@@ -173,10 +195,10 @@ one rubric co-refer, and `?_station` in another rubric of the same set is a
 different unknown. A rubric is a held value, not a rule body, so unknowns may
 be written in it (rpl.md §3).
 
-```rpl
-?room ^:memo $<quiet(?room), cheap(?room)>
-?room ^:memo ?memo
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?room ^:memo $<quiet(?room), cheap(?room)>` | `?room ^:memo $<quiet(?room), cheap(?room)>` |
+| `?room ^:memo ?memo` | `?room ^:memo ?memo` |
 
 A single rubric may be written without the set, because base RPL treats a
 singleton and a set of one as equivalent (rpl.md §18.2). The first line is a
@@ -357,22 +379,22 @@ The dialogue below is a simulated trace. In this example `;` stands in for SEP
 
 User (rules):
 
-```rpl
-suitable(?room) :- room(?room)
-quiet(?room) :- noise(?room, ?level), ?level < 40
-booking(?desk, ?room) :- desk(?desk), suitable(?room)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `suitable(?room) :- room(?room)` | `suitable(?room) ← room(?room)` |
+| `quiet(?room) :- noise(?room, ?level), ?level < 40` | `quiet(?room) ← noise(?room, ?level), ?level < 40` |
+| `booking(?desk, ?room) :- desk(?desk), suitable(?room)` | `booking(?desk, ?room) ← desk(?desk), suitable(?room)` |
 
 User (facts):
 
-```rpl
-desk("d4")
-room("r12")
-room("r15")
-floor("r12", 1)
-floor("r15", 2)
-noise("r15", 60)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `desk("d4")` | `desk("d4")` |
+| `room("r12")` | `room("r12")` |
+| `room("r15")` | `room("r15")` |
+| `floor("r12", 1)` | `floor("r12", 1)` |
+| `floor("r15", 2)` | `floor("r15", 2)` |
+| `noise("r15", 60)` | `noise("r15", 60)` |
 
 User: Book a quiet room for desk d4.
 
@@ -381,10 +403,23 @@ the goal from the moment the goal is introduced. The warrant encodes it.
 
 System:
 
+| ASCII | Unicode |
+| --- | --- |
+| `true;` | `true;` |
+| `{:warrant <$<desk(?desk)>, {?desk "d4"}>};` | `{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};` |
+
+ASCII:
+
 ```
-true;
-{:warrant <$<desk(?desk)>, {?desk "d4"}>};
 %book(?room) :-
+  booking("d4", ?room),
+  quiet(?room).
+```
+
+Unicode:
+
+```
+%book(?room) ←
   booking("d4", ?room),
   quiet(?room).
 ```
@@ -396,10 +431,22 @@ so `r15` cannot match early: the noise constraint cannot be met for it. The
 noise level of `r12` is not known, so `?room` stays open. Evaluation writes
 this memo as a trace of the same goal:
 
+ASCII:
+
 ```
 true;
 {:warrant <$<desk(?desk)>, {?desk "d4"}>};
 %book(?room ^:memo $<quiet(?room)>) :-
+  booking("d4", ?room),
+  quiet(?room).
+```
+
+Unicode:
+
+```
+true;
+{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};
+%book(?room ^:memo $<quiet(?room)>) ←
   booking("d4", ?room),
   quiet(?room).
 ```
@@ -419,12 +466,24 @@ unknown. `^:given` says that both goals mean the same variable.
 
 System:
 
+ASCII:
+
 ```
 true;
 {:warrant <
   $<quiet(?room)>,
   {?room ?_room ^:given <:book, "d4", :room>}>};
 %which-floor(?floor) :- floor(?room, ?floor).
+```
+
+Unicode:
+
+```
+true;
+{:warrant ⟪
+  $<quiet(?room)>,
+  {?room ?_room ^:given ⟪:book, "d4", :room⟫}⟫};
+%which-floor(?floor) ← floor(?room, ?floor).
 ```
 
 User (fact): noise("r12", 35)
@@ -441,20 +500,49 @@ updated warrant.
 
 System:
 
+| ASCII | Unicode |
+| --- | --- |
+| `true;{};noise("r12", 35)` | `true;{};noise("r12", 35)` |
+| `true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};booking("d4", "r12")` | `true;{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};booking("d4", "r12")` |
+| `true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")` | `true;{:warrant ⟪$<desk(?desk)>, {?desk "d4"}⟫};%book("r12")` |
+ASCII:
+
 ```
-true;{};noise("r12", 35)
-true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};booking("d4", "r12")
-true;{:warrant <$<desk(?desk)>, {?desk "d4"}>};%book("r12")
 true;
 {:warrant <
   $<booking("d4", ?room), quiet(?room)>,
   {?room "r12"}>};
 %which-floor(?floor) :- floor(?room, ?floor).
+```
+
+Unicode:
+
+```
+true;
+{:warrant ⟪
+  $<booking("d4", ?room), quiet(?room)>,
+  {?room "r12"}⟫};
+%which-floor(?floor) ← floor(?room, ?floor).
+```
+
+ASCII:
+
+```
 true;
 {:warrant <
   $<booking("d4", ?room), quiet(?room)>,
   {?room "r12"}>};
-%which-floor(1).
+%which-floor(1)
+```
+
+Unicode:
+
+```
+true;
+{:warrant ⟪
+  $<booking("d4", ?room), quiet(?room)>,
+  {?room "r12"}⟫};
+%which-floor(1)
 ```
 
 If two rooms were quiet, `%book` would trigger with both answers, and the
@@ -525,11 +613,11 @@ lazy tool dispatch; an unwrapped tool call is subject only to the latter.
 
 Maps an external source to an atom's argument positions.
 
-```
-$index(LOCATION)
-$index(LOCATION, "projection hint")
-$index(SOURCE-RELATION(?a, $collection), "projection hint"?)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$index(LOCATION)` | `$index(LOCATION)` |
+| `$index(LOCATION, "projection hint")` | `$index(LOCATION, "projection hint")` |
+| `$index(SOURCE-RELATION(?a, $collection), "projection hint"?)` | `$index(SOURCE-RELATION(?a, $collection), "projection hint"?)` |
 
 **Location** — string path, URL, or atom.
 
@@ -548,9 +636,9 @@ Accumulated constraints filter the scan before entry.
 
 Reads external content at a location into an lvar. Lazy dispatch (§7.0) applies.
 
-```
-$read(?location, ?options) ^:result ?content
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$read(?location, ?options) ^:result ?content` | `$read(?location, ?options) ^:result ?content` |
 
 **Location** — string path, URL, or other host-defined locator (same broad family
 as `$index` locations where applicable).
@@ -565,19 +653,19 @@ that it is the tool’s value reading for `?content`).
 whose **syntax** reading is valid at a **head-compatible** position, the author
 may splice it with expansion (rpl.md §5.7):
 
-```rpl
-#?rels :- $read(?location, ?options) ^:result ?rels
-```
+| ASCII | Unicode |
+| --- | --- |
+| `#?rels :- $read(?location, ?options) ^:result ?rels` | `#?rels ← $read(?location, ?options) ^:result ?rels` |
 
 Head-position validity for `#?rels` is as in rpl.md §5.7: every expanded result
 must be valid for that head grammar site.
 
 ### 7.3 `$generate`
 
-```
-$generate(?prompt) ^:result ?content
-$generate(?prompt, ?options) ^:result ?content
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$generate(?prompt) ^:result ?content` | `$generate(?prompt) ^:result ?content` |
+| `$generate(?prompt, ?options) ^:result ?content` | `$generate(?prompt, ?options) ^:result ?content` |
 
 **Options** — map of generation hints; does not participate in unification.
 
@@ -585,10 +673,10 @@ Generated values carry `:generated true` provenance in the trace.
 
 ### 7.4 `$write`
 
-```
-$write(?content, ?location)
-$write(?content, ?location, ?options)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$write(?content, ?location)` | `$write(?content, ?location)` |
+| `$write(?content, ?location, ?options)` | `$write(?content, ?location, ?options)` |
 
 A trace stratum written via `$write` is a valid `$index` source for a future
 stratum.

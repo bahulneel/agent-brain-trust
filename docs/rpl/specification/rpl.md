@@ -12,17 +12,19 @@ Language (RPL): syntax, semantics, runtime operating model, and grammar.
 - **Vision** (central ideas, trace, lazy extension summary, design principles) —
   [vision.md](../vision.md).
 - **LRPL** (lazy extension delta) — [lrpl.md](lrpl.md).
+- **Notation** (how logic is written down, independent of what RPL or any one logic means) —
+  [notation.md](notation.md).
 - **Additional logics** — Optional operators for existential, modal, and interpretive readings are specified in [logics.md](logics.md). This
   document does not restate that syntax; core-conformant RPL is
   exactly what is specified here and in LRPL where you adopt it.
 
 Three namespaces partition the language when you use explicit syntax:
 
-```
-rel(?a, ?b)      -- relation: a fact to be established or queried
-%goal(?a)        -- goal: something to solve for
-$tool(?a, ?b)    -- tool: an external capability
-```
+| ASCII | Unicode |
+| --- | --- |
+| `rel(?a, ?b)      -- relation: a fact to be established or queried` | `rel(?a, ?b)      -- relation: a fact to be established or queried` |
+| `%goal(?a)        -- goal: something to solve for` | `%goal(?a)        -- goal: something to solve for` |
+| `$tool(?a, ?b)    -- tool: an external capability` | `$tool(?a, ?b)    -- tool: an external capability` |
 
 Semantics build in order below; the **Appendix** collects the full formal grammar
 for reference.
@@ -66,54 +68,46 @@ An **lvar** (logical variable) is `?` followed by a **name**. A leading **`?_`**
 is an unknown, not an lvar:
 
 ```
-NAME-STEM  = [a-z] [ a-z0-9\- ]*
-PRIME      = '_' 'p'+
-NAME       = NAME-STEM PRIME?
-LVAR       = '?' NAME | '_'
-WILDCARD   = '_' NAME
-UNKNOWN    = '?' '_' | '?' '_' NAME
-DELTA-NAME = 'd' '_' NAME
-SSA-VAR    = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
+NAME-STEM        = [a-z]
+                 | [a-z] [a-z0-9\-]* [a-z0-9]
+GLYPH-KEY        = [a-z]+
+GLYPH            = GLYPH-KEY '_'
+SLOT-LOC         = 'TR' | 'BR' | 'BTM' | 'BL' | 'TL' | 'TOP'
+SLOT-ATOM        = [a-z0-9]+
+SLOT-PIECE       = GLYPH | SLOT-ATOM
+SLOT-CONTENT     = SLOT-PIECE*
+POSITIONAL-SLOT  = '-' '_' SLOT-CONTENT
+NAMED-SLOT       = '-' SLOT-LOC '_' SLOT-CONTENT
+NAME             = GLYPH? NAME-STEM ( POSITIONAL-SLOT | NAMED-SLOT )*
+-- Positional '-_' advances one step clockwise from TR; no separator after TOP.
+-- A slot is filled at most once. A named '-LOC_' may jump only to a slot not already filled.
+LVAR             = '?' NAME | '_'
+WILDCARD         = '_' NAME
+UNKNOWN          = '?' '_' | '?' '_' NAME
+DELTA-NAME       = 'd' '_' NAME
+SSA-VAR          = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 ```
 
 **Lexer.** These forms are recognised by longest match, in this order:
 
 1. **`?_`** immediately followed by a `NAME` is a **named unknown** (`?_call`).
 2. **`?_`** not followed by a `NAME` is an **anonymous unknown**.
-3. **`?`** immediately followed by a `NAME` is an ordinary lvar (`?call`, `?x_p`).
+3. **`?`** immediately followed by a `NAME` is an ordinary lvar (`?call`, `?x-_p_`).
 4. **`$_`** immediately followed by a `DELTA-NAME` is a **named SSA variable** (`$_d_width`).
 5. **`$_`** immediately followed by a `NAME` is a **named SSA variable** (`$_theme`).
 6. **`$_`** not followed by a `NAME` or a `DELTA-NAME` is an **anonymous SSA variable**.
 7. **`$`** immediately followed by a `NAME` is an async var (`$width`), or a tool when `(` follows.
-8. **`d`** `_` `NAME` is one **`DELTA-NAME`** (`d_width`, `d_p`, `d_x_p`). Longest match takes that token, never `d` followed by the named wildcard `_width`. `DELTA-NAME` comes first and wins over `NAME`, so **`d_p`** is the delta of **`p`**.
+8. **`d`** `_` `NAME` is one **`DELTA-NAME`** (`d_width`, `d_p`, `d_x-_p_`). Longest match takes that token, never `d` followed by the named wildcard `_width`. The reading of **`d_p`** is [§5.8](#58-deltas).
 9. **`_`** immediately followed by a `NAME` is a **named wildcard** (`_call`).
 10. **`_`** alone is the **anonymous wildcard**.
 
 **`?_call`** is one token. It is not the lvar **`?`** beside **`_call`**, and it
 is not **`?_`** beside the name **`call`**. **`?call`** is an lvar. **`_call`**
-is a wildcard. **`?x_p`** is one lvar, never **`?x`** followed by the named
-wildcard **`_p`**. **`?_p`** stays the unknown named **`p`**, and **`_p`** stays
-the wildcard named **`p`**. A form such as **`?__`** is ill-formed: **`_`** is
-not a `NAME`, and a prime suffix is **`_`** followed by one or more **`p`**.
+is a wildcard. The reading of **`?x-_p_`** is [notation.md §2.2](notation.md#22-glyphs) and [§2.3](notation.md#23-name-slots). **`?_p`** and **`_p`** are [§3](#3-variables).
 
-**Primes.** A name written `x'`, `x''` in mathematics is spelled **`x_p`**,
-**`x_pp`**, and so on, one **`p`** per prime. The suffix has no built-in
-meaning: **`?x`** and **`?x_p`** are two different variables. There is no prime
-glyph, because **`'`** already delimits strings.
+**Glyphs and name slots.** The spelling of a glyph, a prime, and a name slot, and the reading of `?x` beside `?x-_p_`, are [notation.md §2.2](notation.md#22-glyphs) and [§2.3](notation.md#23-name-slots).
 
-```
-two-steps(?x, ?x_pp) :- step(?x, ?x_p), step(?x_p, ?x_pp)
-```
-
-**`d_p`** could be read as the delta of **`p`** or as **`d`** prime. **`d_`**
-always means delta: delta is the likelier meaning, and `DELTA-NAME` comes first
-and wins. Reading left to right, the **`d_`** prefix is matched first and
-settles the token as a `DELTA-NAME`, so the trailing **`p`** is never considered
-as a prime. **`d_p`** is the delta of **`p`**, never **`d`** prime, and
-**`$_d_p`** is the SSA variable named for the delta of **`p`**. The name **`d`**
-on its own therefore cannot be primed as a bare name or after **`$_`**.
-**`?d_p`** is still an ordinary variable, because `LVAR` never contains a
-`DELTA-NAME`. **`d_x_p`** is the delta of **`x_p`**.
+**Delta glyph and primes.** The reading of `d_p`, and the rule that `d_` always means delta, are [§5.8](#58-deltas).
 
 **Anonymous wildcard `_`** — matches any value. Each occurrence is independent.
 Two **`_`** in the same literal do not co-refer, and **`_`** binds nothing.
@@ -124,9 +118,9 @@ is not exposed. Every occurrence of the same **`_name`** in the **same literal**
 co-refers: those occurrences unify with each other. A different literal starts
 the name again. **`_name`** is not an lvar and not **`_`**.
 
-```
-foo(?bar, _, _baz, _baz)     -- the two _baz co-refer; each _ is independent
-```
+| ASCII | Unicode |
+| --- | --- |
+| `foo(?bar, _, _baz, _baz)     -- the two _baz co-refer; each _ is independent` | `foo(?bar, _, _baz, _baz)     -- the two _baz co-refer; each _ is independent` |
 
 The earlier reading of **`_name`** as a placeholder for material filled in later
 is replaced by this wildcard. A single occurrence still matches without exposing
@@ -165,11 +159,11 @@ fact, not on rewriting the body.
 - A fact that contains **`?_name`** may propagate into a derived head. The name
   keeps the co-reference.
 
-```
-held(moby-dick, ?_)                 -- anonymous unknown in a fact
-held(moby-dick, ?_shelf)            -- named unknown; co-refers in this graph
-catalogued(?title) :- held(?title, _)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `held(moby-dick, ?_)                 -- anonymous unknown in a fact` | `held(moby-dick, ?_)                 -- anonymous unknown in a fact` |
+| `held(moby-dick, ?_shelf)            -- named unknown; co-refers in this graph` | `held(moby-dick, ?_shelf)            -- named unknown; co-refers in this graph` |
+| `catalogued(?title) :- held(?title, _)` | `catalogued(?title) ← held(?title, _)` |
 
 **`held(moby-dick, ?_)`** can support **`catalogued(moby-dick)`**, because the
 unknown slot is not projected into the head. It cannot support a head that
@@ -197,18 +191,18 @@ dependences. A local **`?_name`** with no **`^:given`** is alpha-renamed
 across a graph merge and across a rule expansion, so the local name cannot
 capture.
 
-```
-?_z ^:given ?x
-?_z ^:given <?x, ?y>
-quote(q1, ?_author ^:given <q1, :author>)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?_z ^:given ?x` | `?_z ^:given ?x` |
+| `?_z ^:given <?x, ?y>` | `?_z ^:given ⟪?x, ?y⟫` |
+| `quote(q1, ?_author ^:given <q1, :author>)` | `quote(q1, ?_author ^:given ⟪q1, :author⟫)` |
 
 **Method rule.** A nested method may add partial knowledge and record the
 dependence of the unknown it leaves open (§10, §16.6):
 
-```rpl
-hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `hold(?title, ?shelf, ?_call) :- (shelve(?title, ?shelf, ?_call) :- locate(?title, ?shelf), ?_call ^:given <?title, ?shelf>)` | `hold(?title, ?shelf, ?_call) ← (shelve(?title, ?shelf, ?_call) ← locate(?title, ?shelf), ?_call ^:given ⟪?title, ?shelf⟫)` |
 
 **`?_call`** is the call number not yet known. It depends on the title and the
 shelf, bundled as one scalar. The parentheses are the nested-rule form of §10.
@@ -262,9 +256,9 @@ values and forms, not how an engine **schedules** work.
 **Factoring an argument** — To name a subexpression with an lvar, match it in the
 head and pin its shape with a **constraint** (§12):
 
-```rpl
-outer(?r, ?y) :- ... -: (?r -: inner(?x))
-```
+| ASCII | Unicode |
+| --- | --- |
+| `outer(?r, ?y) :- ... -: (?r -: inner(?x))` | `outer(?r, ?y) ← ... ⊨ (?r ⊨ inner(?x))` |
 
 That is equivalent (up to unification) to `outer(inner(?x), ?y)` for the same
 body.
@@ -298,10 +292,10 @@ tool) **produces** the value at that site. Where `?x` is input-shaped, `$x` is
 output-shaped. This is separate from the **async timestep** reading of `$x` (§13):
 async vars **also** deduce their values, but arrive on a **later timestep**.
 
-```rpl
-item-kind(?k)      -- ?k must already be known; matches against the store
-item-kind($k)      -- $k is produced when this relation is satisfied
-```
+| ASCII | Unicode |
+| --- | --- |
+| `item-kind(?k)      -- ?k must already be known; matches against the store` | `item-kind(?k)      -- ?k must already be known; matches against the store` |
+| `item-kind($k)      -- $k is produced when this relation is satisfied` | `item-kind($k)      -- $k is produced when this relation is satisfied` |
 
 ---
 
@@ -335,11 +329,11 @@ another value) are in §7.
 Without `.` or `&`, collections act as **pattern forms** (used with `~` in §6
 and with equality in §5):
 
-```
-[?f ?s]              -- tuple: exactly these elements, fixed size
-#{?f ?s}             -- instances: see §7
-{?k ?v}              -- properties: this key maps to this value
-```
+| ASCII | Unicode |
+| --- | --- |
+| `[?f ?s]              -- tuple: exactly these elements, fixed size` | `[?f ?s]              -- tuple: exactly these elements, fixed size` |
+| `#{?f ?s}             -- instances: see §7` | `#{?f ?s}             -- instances: see §7` |
+| `{?k ?v}              -- properties: this key maps to this value` | `{?k ?v}              -- properties: this key maps to this value` |
 
 `...` denotes elision in examples and is not part of the language syntax.
 
@@ -350,13 +344,16 @@ list (`[` … `]`), a set (`#{` … `}`), a map (`{` … `}`), or a parenthesise
 expression (`(` … `)`). Slots are separated by **commas**. Spaces around a slot
 do not change the reading. `<>` (glyph `⟪⟫`) is the empty aggregate.
 
-```
-<width, height>          -- two slots
-<?x, ?y>                 -- two slots whose elements are lvars
-<?arm, _>                -- first slot binds; second is discarded
-<>                       -- empty
-⟪width, height⟫          -- same aggregate as <width, height>
-```
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `<` … `>` | ⟪ … ⟫ | `<` … `>` |
+
+| ASCII | Unicode |
+| --- | --- |
+| `<width, height>          -- two slots` | `⟪width, height⟫          -- two slots` |
+| `<?x, ?y>                 -- two slots whose elements are lvars` | `⟪?x, ?y⟫                 -- two slots whose elements are lvars` |
+| `<?arm, _>                -- first slot binds; second is discarded` | `⟪?arm, _⟫                -- first slot binds; second is discarded` |
+| `<>                       -- empty` | `⟪⟫                       -- empty` |
 
 A slot is an **element**: a variable, a constant, a collection, or an aggregate.
 An atom is not a slot, for the same reason it is not a collection
@@ -378,12 +375,10 @@ positional value and has no label. `<width, height>` has labels `width` and
 
 **Patterns.** `~` matches an aggregate (§6).
 
-```
-?point ~ <?x, ?y>        -- lvar form: each slot binds
-?point ~ ⟪?x, ?y⟫        -- same match, glyph brackets
-?point ~ <?arm, _>       -- value form: bind the first slot, discard the second
-?point ~ ⟪?arm, _⟫       -- same match, glyph brackets
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?point ~ <?x, ?y>        -- lvar form: each slot binds` | `?point ~ ⟪?x, ?y⟫        -- lvar form: each slot binds` |
+| `?point ~ <?arm, _>       -- value form: bind the first slot, discard the second` | `?point ~ ⟪?arm, _⟫       -- value form: bind the first slot, discard the second` |
 
 `?point ~ PATTERN` is the same reading as `?point = ~ PATTERN`. In the value
 form the left-hand side is the value being matched; slots on the right may mix
@@ -428,18 +423,18 @@ An atom is not an aggregate slot. **`AGG-SLOT`** is an **`ELEMENT`**
 
 ### 5.1 Comparison and Arithmetic
 
-```
-?x = ?y          equality
-?x != ?y         not equal
-?x < ?y          less than
-?x > ?y          greater than
-?x <= ?y         less than or equal
-?x >= ?y         greater than or equal
-?x + ?y          addition
-?x - ?y          subtraction
-?x * ?y          multiplication
-?x / ?y          division
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?x = ?y          equality` | `?x = ?y          equality` |
+| `?x != ?y         not equal` | `?x != ?y         not equal` |
+| `?x < ?y          less than` | `?x < ?y          less than` |
+| `?x > ?y          greater than` | `?x > ?y          greater than` |
+| `?x <= ?y         less than or equal` | `?x <= ?y         less than or equal` |
+| `?x >= ?y         greater than or equal` | `?x >= ?y         greater than or equal` |
+| `?x + ?y          addition` | `?x + ?y          addition` |
+| `?x - ?y          subtraction` | `?x - ?y          subtraction` |
+| `?x * ?y          multiplication` | `?x * ?y          multiplication` |
+| `?x / ?y          division` | `?x / ?y          division` |
 
 **`<=` here is comparison only** (e.g. `?x <= ?y`). It is never implication.
 
@@ -448,9 +443,7 @@ are aggregate brackets when `<` starts an operand and a matching `>` closes it
 (§4.1). That split is the same kind of clash the colon connectives avoid:
 `<%done` reads as `< %done`, because `%name` is a goal (§15).
 
-**Paired connectives (colon rule)** — Every paired connective is spelled `:`
-plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
-`x:`.
+**Paired connectives** — The colon spelling of an arrow, the spaces around it, and the requirement that every arrow has a dual, are [notation.md §3](notation.md#3-arrows). Which side is called the head and which the tail is not fixed by the notation. The arrows now in use, and the earlier arrows they replace, are listed below.
 
 ```
 :-   rule implication (HEAD :- BODY)       §10
@@ -463,22 +456,16 @@ plus the sigil of its logic: the **head** side is `:x` and the **tail** side is
 @:   interpretive interpret (statement)    logics.md §4
 ```
 
-These replace the earlier arrows `<-` `->` `<%` `%>` `<~` `~>` `<@` `@>`. The
-arrows collided with comparison: `a <-x` also reads as `a < -x`, and `<%done`
-also reads as `< %done`, because `%name` is a goal (§15). **Spaces are required**
-around all of these operators, because `:name` is a keyword (§9): write
-`a :- b`, not `a :-b`.
-
 Structural **matching** against patterns uses the `~ PATTERN` variable form (§6),
 not bare `=`.
 
 ### 5.2 Cardinality
 
-```
-|rel(?x, ?y)|       number of distinct tuples (atom written in place)
-|?list|             length when the operand is a list (value reading of ?list, §3)
-|#?t|              tuple count when the operand is the syntax reading of ?t (§3); precedence §5.7
-```
+| ASCII | Unicode |
+| --- | --- |
+| `\|rel(?x, ?y)\|       number of distinct tuples (atom written in place)` | `\|rel(?x, ?y)\|       number of distinct tuples (atom written in place)` |
+| `\|?list\|             length when the operand is a list (value reading of ?list, §3)` | `\|?list\|             length when the operand is a list (value reading of ?list, §3)` |
+| `\|#?t\|              tuple count when the operand is the syntax reading of ?t (§3); precedence §5.7` | `\|#?t\|              tuple count when the operand is the syntax reading of ?t (§3); precedence §5.7` |
 
 The `|…|` operand may be an atom in place, a list lvar under the **value**
 reading, or **`#?t`** when the operand position must be the **syntax** reading of `?t`
@@ -486,14 +473,18 @@ reading, or **`#?t`** when the operand position must be the **syntax** reading o
 
 ### 5.3 Set Operators
 
-```
-?a union ?b              all elements in ?a or ?b
-?a intersect ?b          elements in both
-?a difference ?b         elements in ?a not in ?b
-?x in ?collection        membership test
-?x not in ?collection    non-membership test
-?a x ?b                  cross product
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?a union ?b              all elements in ?a or ?b` | `?a union ?b              all elements in ?a or ?b` |
+| `?a intersect ?b          elements in both` | `?a intersect ?b          elements in both` |
+| `?a difference ?b         elements in ?a not in ?b` | `?a difference ?b         elements in ?a not in ?b` |
+| `?x in ?collection        membership test` | `?x in ?collection        membership test` |
+| `?x not in ?collection    non-membership test` | `?x not in ?collection    non-membership test` |
+| `?a x ?b                  cross product` | `?a × ?b                  cross product` |
+
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `x` | × | `x` |
 
 **Cross product** — `?a x ?b` (glyph `×`) is the set of two-element lists
 `[?u ?v]` such that `?u in ?a` and `?v in ?b`. Both operands are sets. A
@@ -502,9 +493,9 @@ aggregate (§4.1): order inside each list is left operand then right operand,
 and order among the pairs is not significant. Either operand empty yields the
 empty set.
 
-```
-#{1 2} x #{10 20}        -- #{[1 10] [1 20] [2 10] [2 20]}
-```
+| ASCII | Unicode |
+| --- | --- |
+| `#{1 2} x #{10 20}        -- #{[1 10] [1 20] [2 10] [2 20]}` | `#{1 2} × #{10 20}        -- #{[1 10] [1 20] [2 10] [2 20]}` |
 
 **Precedence inside this section** — `x` binds tighter than `intersect`, which
 binds tighter than `union` and `difference`, which bind tighter than `in` and
@@ -518,22 +509,22 @@ Time values are opaque unless a temporal operator is applied. Durations are
 quoted strings, e.g. `"48h"` or `'48h'`, `"30min"` / `'30min'`, `"7d"` / `'7d'`.
 `now` is a built-in reference.
 
-```
-?t before ?ref
-?t after ?ref
-?t within ?n of ?ref
-?t between ?a and ?b
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?t before ?ref` | `?t before ?ref` |
+| `?t after ?ref` | `?t after ?ref` |
+| `?t within ?n of ?ref` | `?t within ?n of ?ref` |
+| `?t between ?a and ?b` | `?t between ?a and ?b` |
 
 ### 5.5 Logical Operators
 
-```
-A , B            conjunction
-A | B            disjunction
-not A            negation by absence (failure to prove)
-¬A               retraction (sugar for A -: false, §12.4)
-(A)              grouping
-```
+| ASCII | Unicode |
+| --- | --- |
+| `A , B            conjunction` | `A , B            conjunction` |
+| `A \| B            disjunction` | `A \| B            disjunction` |
+| `not A            negation by absence (failure to prove)` | `not A            negation by absence (failure to prove)` |
+| `A -: false               retraction (sugar for A -: false, §12.4)` | `A ⊨ false               retraction (sugar for A ⊨ false, §12.4)` |
+| `(A)              grouping` | `(A)              grouping` |
 
 ### 5.6 Operator Precedence
 
@@ -565,14 +556,14 @@ From highest to lowest:
 needs no extra parentheses around the metadata attachment. Parenthesize an impulse
 nucleus when metadata must attach to the impulse rather than to **`false`**:
 
-```
-(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- …
-```
+| ASCII | Unicode |
+| --- | --- |
+| `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl :- …` | `(rel(?a, ?b) %: false) ^:pred #"rel(?a,?b)" ^:lang :sketch-dsl ← …` |
 
-**Left-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
-**`:~`/`~:`**, **`:@`/`@:`**) are **left-associative**, so **`A :- B -: C`**
-parses as **`(A :- B) -: C`** and **`true :% A %: true`** parses as
-**`(true :% A) %: true`**.
+**Right-associativity.** All paired logic arrows (**`:-`/`-:`**, **`:%`/`%:`**,
+**`:~`/`~:`**, **`:@`/`@:`**) are **right-associative**, so **`A :- B -: C`**
+parses as **`A :- (B -: C)`** and **`true :% A %: true`** parses as
+**`true :% (A %: true)`**.
 
 **`&`**, **`++`**, **`x`**, **`intersect`**, **`union`**, and **`difference`**
 are **left-associative** as well. **`A & B & C`** is **`(A & B) & C`**.
@@ -600,12 +591,12 @@ between arguments separates terms, not conjunction, so
 **`,` and metadata.** A body comma separates literals. Metadata attaches to
 the literal or group immediately before it:
 
-```
-a, b ^:given ?x          -- attaches to b: a, (b ^:given ?x)
-(a, b) ^:given ?x        -- attaches to the group and distributes (§11)
-a, b ^^ {?b "v"}         -- attaches to b
-(a, b) ^^ {?a "u"}       -- attaches to the group
-```
+| ASCII | Unicode |
+| --- | --- |
+| `a, b ^:given ?x          -- attaches to b: a, (b ^:given ?x)` | `a, b ^:given ?x          -- attaches to b: a, (b ^:given ?x)` |
+| `(a, b) ^:given ?x        -- attaches to the group and distributes (§11)` | `(a, b) ^:given ?x        -- attaches to the group and distributes (§11)` |
+| `a, b ^^ {?b "v"}         -- attaches to b` | `a, b ^^ {?b "v"}         -- attaches to b` |
+| `(a, b) ^^ {?a "u"}       -- attaches to the group` | `(a, b) ^^ {?a "u"}       -- attaches to the group` |
 
 **`^^`** is lexed before **`^`**. A glued tag **`rel^label`** has no space
 around **`^`** and is not this attachment (§11).
@@ -657,18 +648,18 @@ over syntactic structure) without a separate macro system. For example, counting
 tuples for whatever expression `?x` denotes uses `|…|` (§5.2) on the expanded
 syntax:
 
-```rpl
-length(?x, $l) :- $l = |#?x|
-```
+| ASCII | Unicode |
+| --- | --- |
+| `length(?x, $l) :- $l = \|#?x\|` | `length(?x, $l) ← $l = \|#?x\|` |
 
 `?x` is typically bound to an atom or collection term; `#?x` supplies that
 expression inside `|…|` (§3). This is ordinary RPL composition — **not** an LRPL
 feature or a reserved built-in name; any author may define such a relation.
 
-```rpl
-#?t ^:scope $s     -- ^ on the atom under the syntax reading of ?t (§11)
-$l = |#?t|
-```
+| ASCII | Unicode |
+| --- | --- |
+| `#?t ^:scope $s     -- ^ on the atom under the syntax reading of ?t (§11)` | `#?t ^:scope $s     -- ^ on the atom under the syntax reading of ?t (§11)` |
+| `$l = \|#?t\|` | `$l = \|#?t\|` |
 
 **Precedence** — `#` before an lvar binds tighter than `|…|`: in `|#?t|`, the
 operand is **`#?t`**, not `|#` applied to `?t`.
@@ -678,14 +669,18 @@ stay **`label(?…)`** (§3, §9).
 
 ### 5.8 Deltas
 
-A **delta** is an **impulse**, not a trace. The prefix **`d_`** (glyph **`Δ`**)
+A **delta** is an **impulse**, not a trace. The head glyph **`d_`**
 marks one. A bare impulse **`F %: false`** expands by implicit **`true`**
-([logics.md §1.1.1](logics.md)) to **`true :% F %: false`**. Forming a delta
+to **`true :% F %: false`**. Forming a delta
 binds a lexically scoped SSA variable (§3) to the delta fact **`F`**:
 
-```
-$_d_width :% F %: false
-```
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `d_` | Δ | `d_` |
+
+| ASCII | Unicode |
+| --- | --- |
+| `$_d_width :% F %: false` | `$_Δwidth :% F %: false` |
 
 which expands to **`true :% $_d_width :% F %: false`**. **`F`** is the delta
 fact, for example **`(d_width = 3)`**. The impulse is traced as an event and is
@@ -696,11 +691,26 @@ not Eventually (`F %: true`).
 updated value. **`++`** is not **`union`** (§5.3). ∪ is not a spelling of
 **`union`** or of **`++`**.
 
-```rpl
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `++` | ⊕ | `++` |
+
+ASCII:
+
+```
 counted(?n, ?next) :-
   ?n = 3,
   $_d_count :% (d_count = 4) %: false,
   ?next = ?n ++ $_d_count.
+```
+
+Unicode:
+
+```
+counted(?n, ?next) ←
+  ?n = 3,
+  $_Δcount :% (Δcount = 4) %: false,
+  ?next = ?n ⊕ $_Δcount.
 ```
 
 The glyph form of the same application is **`?n ⊕ $_d_count`**. When the left
@@ -708,13 +718,13 @@ operand is **not** an aggregate, the result is the update itself.
 **`?n ++ $_d_count`**, with **`$_d_count`** bound to **`(d_count = 4)`**, yields
 **`4`**. There are no slots, and there is no invariant left for later.
 
-**Prefix.** ASCII **`d_`** or glyph **`Δ`** marks the delta of the following
-name: **`d_width`** and **`Δwidth`** are the delta of **`width`**.
-**`d_box-width`** is the delta of **`box-width`**. The word after the prefix is
-unchanged. ASCII writes **`d`**, then **`_`**, then the name, as one token with
-no whitespace. The glyph form is **`Δ`** NAME, with no underscore.
-`DELTA-NAME` comes first and wins, so **`d_width`** and **`d_p`** are deltas.
-**`done`**, **`draft`**, and similar tokens are ordinary names everywhere.
+**Glyph.** ASCII `d_` or the glyph `Δ` marks the delta of the following identifier. `d_` is the ASCII form of `Δ` under this section's notation card. `d_width` and `Δwidth` are the delta of `width`. `d_box-width` is the delta of `box-width`. The identifier after the glyph is unchanged. ASCII writes `d`, then `_`, then the identifier, as one token with no whitespace. The glyph form is `Δ` followed by the identifier, with no underscore.
+
+```
+DELTA-NAME = 'd' '_' NAME
+```
+
+`d_p` is the delta of `p`. The head glyph `d_` marks the delta. The prime of `d` is `d-_p_`. There is no collision, and `d` can be primed. `DELTA-NAME` comes first and wins over a bare name. `$_d_p` is the SSA variable named for the delta of `p`. `?d_p` is still an ordinary variable, because an lvar never contains a `DELTA-NAME`. `d_x-_p_` is the delta of `x-_p_`. `done`, `draft`, and similar tokens are ordinary identifiers everywhere.
 
 **Delta position** is a literal **`DELTA-NAME`** **`=`** operand, the convenience
 right operand of **`++`** written as **`DELTA-NAME`** or
@@ -738,7 +748,9 @@ failure and is reported as **`%fail(?reason, ?explanation)`** (§15.7, §18.6).
 delta variable contributes the update bound to that delta. Any other element
 is the update value.
 
-```rpl
+ASCII:
+
+```
 resized(?box, ?next) :-
   ?box = <width, height>,
   $_d_width :% (d_width = 3) %: false,
@@ -746,20 +758,32 @@ resized(?box, ?next) :-
   ?next = ?box ++ <$_d_width, $_d_height>.
 ```
 
+Unicode:
+
+```
+resized(?box, ?next) ←
+  ?box = ⟪width, height⟫,
+  $_Δwidth :% (Δwidth = 3) %: false,
+  $_Δheight :% (Δheight = 4) %: false,
+  ?next = ?box ⊕ ⟪$_Δwidth, $_Δheight⟫.
+```
+
 The positional form **`?box ++ <3, 4>`** is the same update with the values
 written in the aggregate.
 
 The two aggregates must have the same length. Where both sides are labeled, the
-right-hand label (the name under the prefix of the bound delta, when the
+right-hand label (the name under the head glyph of the bound delta, when the
 component is an SSA delta variable) must be the left-hand label in that
 position. A length mismatch or a label mismatch is **ill-formed**.
 
 **Map-like.** A single named delta updates one slot. Other slots stay as they
 are, including slots with no value yet (partial knowledge). The bound form
 binds the SSA variable to the delta fact, then **`++`** consumes that
-variable. The name under the prefix of that delta selects the labeled slot.
+variable. The name under the head glyph of that delta selects the labeled slot.
 
-```rpl
+ASCII:
+
+```
 widened(?box, ?next) :-
   ?box = <width, height>,
   $_d_width :% (d_width = 3) %: false,
@@ -771,15 +795,39 @@ stepped(?box, ?step, ?next) :-
   ?next = ?box ++ $_d_width.
 ```
 
+Unicode:
+
+```
+widened(?box, ?next) ←
+  ?box = ⟪width, height⟫,
+  $_Δwidth :% (Δwidth = 3) %: false,
+  ?next = ?box ⊕ $_Δwidth.
+
+stepped(?box, ?step, ?next) ←
+  ?box = ⟪width, height⟫,
+  $_Δwidth :% (Δwidth = ?step) %: false,
+  ?next = ?box ⊕ $_Δwidth.
+```
+
 **Convenience form.** **`A ++ d_name = expr`** binds and applies the delta in
 one right operand, without writing the SSA variable in the sentence. That form
 is distinct from the bound SSA form above: **`++`** still yields the updated
 value, and the **`=`** is the delta binding (§5.6), not comparison.
 
-```rpl
+ASCII:
+
+```
 widened-inline(?box, ?next) :-
   ?box = <width, height>,
   ?next = ?box ++ d_width = 3.
+```
+
+Unicode:
+
+```
+widened-inline(?box, ?next) ←
+  ?box = ⟪width, height⟫,
+  ?next = ?box ⊕ Δwidth = 3.
 ```
 
 A name that labels no slot is **ill-formed**. **`++`** does not add a slot.
@@ -791,12 +839,24 @@ instead.
 application may sit in the body, and a match on the updated aggregate may sit
 in the tail:
 
-```rpl
+ASCII:
+
+```
 measured(?box, ?next) :-
   ?box = <width, height>,
   $_d_width :% (d_width = 1) %: false,
   ?next = ?box ++ $_d_width -:
     ?next ~ <?w, _>, ?w = 1.
+```
+
+Unicode:
+
+```
+measured(?box, ?next) ←
+  ?box = ⟪width, height⟫,
+  $_Δwidth :% (Δwidth = 1) %: false,
+  ?next = ?box ⊕ $_Δwidth ⊨
+    ?next ~ ⟪?w, _⟫, ?w = 1.
 ```
 
 `,` binds tighter than `:-` and `-:` (§5.6). The tail match collapses
@@ -814,11 +874,14 @@ form whose parts are **A** and then **B**. It continues the splice metaphor of
 a list, set, or map (§8) and is not an operator between operands.
 **`?a . ?b`** is not a term; write **`?a & ?b`**.
 
-```
-?page = ?head & ?body
-[?a] & [?b]                  -- two lists, one composite
-?page = ?head · ?body        -- glyph
-```
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `&` | · | `&` |
+
+| ASCII | Unicode |
+| --- | --- |
+| `?page = ?head & ?body` | `?page = ?head · ?body` |
+| `[?a] & [?b]                  -- two lists, one composite` | `[?a] · [?b]                  -- two lists, one composite` |
 
 **`&`** does not iterate one binding at a time (that is **`#?x`**) and it does
 not capture a remainder (that is rest, §8).
@@ -852,14 +915,14 @@ included (§4.1).
 Matching is written with equality to an lvar or by placing `~ PATTERN` in an
 argument position:
 
-```
-?x = ~ "foo {?bar}"         -- string pattern; ?bar binds suffix ('foo {?bar}' equivalent)
-?x = ~ {:key ?val}          -- map pattern; ?val binds value
-?x = ~ /(?P<a>\w+)/         -- regex; named capture ?a binds
-rel(~ "foo {?bar}")         -- in-place match in arg position
-?point ~ <?x, ?y>           -- aggregate, lvar form (§4.1)
-?point ~ <?arm, _>          -- aggregate, value form; _ discards one slot
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?x = ~ "foo {?bar}"         -- string pattern; ?bar binds suffix ('foo {?bar}' equivalent)` | `?x = ~ "foo {?bar}"         -- string pattern; ?bar binds suffix ('foo {?bar}' equivalent)` |
+| `?x = ~ {:key ?val}          -- map pattern; ?val binds value` | `?x = ~ {:key ?val}          -- map pattern; ?val binds value` |
+| `?x = ~ /(?P<a>\w+)/         -- regex; named capture ?a binds` | `?x = ~ /(?P<a>\w+)/         -- regex; named capture ?a binds` |
+| `rel(~ "foo {?bar}")         -- in-place match in arg position` | `rel(~ "foo {?bar}")         -- in-place match in arg position` |
+| `?point ~ <?x, ?y>           -- aggregate, lvar form (§4.1)` | `?point ~ ⟪?x, ?y⟫           -- aggregate, lvar form (§4.1)` |
+| `?point ~ <?arm, _>          -- aggregate, value form; _ discards one slot` | `?point ~ ⟪?arm, _⟫          -- aggregate, value form; _ discards one slot` |
 
 For regex patterns, named captures bind directly to lvars. Unnamed groups are
 discards.
@@ -881,10 +944,10 @@ The behaviour of a **set** depends on the **pattern** it is unified against:
 - If the pattern is **not** a set (e.g. `?x`), each element of the set is an
   **independent instance** — the pattern matches each element separately.
 
-```
-#{1 2 3} = ~ ?x             -- instances: ?x = 1, ?x = 2, ?x = 3
-#{1 2 3} = ~ #{& ?vals}     -- collection: ?vals binds the whole set
-```
+| ASCII | Unicode |
+| --- | --- |
+| `#{1 2 3} = ~ ?x             -- instances: ?x = 1, ?x = 2, ?x = 3` | `#{1 2 3} = ~ ?x             -- instances: ?x = 1, ?x = 2, ?x = 3` |
+| `#{1 2 3} = ~ #{& ?vals}     -- collection: ?vals binds the whole set` | `#{1 2 3} = ~ #{& ?vals}     -- collection: ?vals binds the whole set` |
 
 This applies for both **assertion** and **matching**. A ground set asserts
 multiple instances; a set of patterns matches multiple instances.
@@ -892,8 +955,19 @@ multiple instances; a set of patterns matches multiple instances.
 For **sets of sets**, behaviour is **recursive**. Each inner set is an instance;
 matching that instance against a non-set pattern distributes again:
 
+| ASCII | Unicode |
+| --- | --- |
+| `#{#{1 2} #{3 4}} = ~ ?x     -- ?x = #{1 2}, ?x = #{3 4}  (two instances)` | `#{#{1 2} #{3 4}} = ~ ?x     -- ?x = #{1 2}, ?x = #{3 4}  (two instances)` |
+ASCII:
+
 ```
-#{#{1 2} #{3 4}} = ~ ?x     -- ?x = #{1 2}, ?x = #{3 4}  (two instances)
+?x = ~ ?y                   -- ?y = 1, ?y = 2  (from #{1 2})
+                             -- ?y = 3, ?y = 4  (from #{3 4})
+```
+
+Unicode:
+
+```
 ?x = ~ ?y                   -- ?y = 1, ?y = 2  (from #{1 2})
                              -- ?y = 3, ?y = 4  (from #{3 4})
 ```
@@ -901,10 +975,10 @@ matching that instance against a non-set pattern distributes again:
 **Maps and lists** are **structural** — they unify as a single value regardless
 of the outer pattern shape:
 
-```
-{:key ?val}                  -- single value: key maps to value
-[?a ?b]                      -- single value: positional tuple
-```
+| ASCII | Unicode |
+| --- | --- |
+| `{:key ?val}                  -- single value: key maps to value` | `{:key ?val}                  -- single value: key maps to value` |
+| `[?a ?b]                      -- single value: positional tuple` | `[?a ?b]                      -- single value: positional tuple` |
 
 So `{:bindings {?g "clarity"}}` applies directly for metadata and traces — a map
 is one value; a set wrapper is only needed to assert several values each matching
@@ -919,19 +993,19 @@ the same pattern.
 Infix **`&`** between operands is the combinator (§5.9), not this rest marker,
 and **`.`** is not that combinator. **`#&`** remains collection splice (§5.7).
 
-```
-[?f . ?s & ?r]           -- list: first, second, rest
-#{?f . ?s & ?r}          -- set: one element, another, rest
-{?k ?v & ?r}             -- map: first key-value pair, rest
-```
+| ASCII | Unicode |
+| --- | --- |
+| `[?f . ?s & ?r]           -- list: first, second, rest` | `[?f . ?s & ?r]           -- list: first, second, rest` |
+| `#{?f . ?s & ?r}          -- set: one element, another, rest` | `#{?f . ?s & ?r}          -- set: one element, another, rest` |
+| `{?k ?v & ?r}             -- map: first key-value pair, rest` | `{?k ?v & ?r}             -- map: first key-value pair, rest` |
 
 Without `.` or `&`, pattern forms are as in §4:
 
-```
-[?a ?b ?c]               -- tuple: exactly three elements
-#{?a ?b}                 -- instances (§7)
-{:name ?n, :age ?a}      -- properties
-```
+| ASCII | Unicode |
+| --- | --- |
+| `[?a ?b ?c]               -- tuple: exactly three elements` | `[?a ?b ?c]               -- tuple: exactly three elements` |
+| `#{?a ?b}                 -- instances (§7)` | `#{?a ?b}                 -- instances (§7)` |
+| `{:name ?n, :age ?a}      -- properties` | `{:name ?n, :age ?a}      -- properties` |
 
 **Gathering a relation into a collection** — Collections (§4) cannot
 embed atoms. **If** you need to collect every answer of a
@@ -940,10 +1014,10 @@ that uses destructuring (`&`), not by “inlining” the relation inside `[` …
 or `#` `{` … `}` in the body. This is a **grammar-level** requirement for that
 pattern, **not** a stylistic mandate for every rule head:
 
-```
-goal-options([& ?v]) :- valid-editing-goal(?v)
-active-ids(#{& ?id}) :- user(?id, ?status), ?status = "active"
-```
+| ASCII | Unicode |
+| --- | --- |
+| `goal-options([& ?v]) :- valid-editing-goal(?v)` | `goal-options([& ?v]) ← valid-editing-goal(?v)` |
+| `active-ids(#{& ?id}) :- user(?id, ?status), ?status = "active"` | `active-ids(#{& ?id}) ← user(?id, ?status), ?status = "active"` |
 
 ---
 
@@ -975,15 +1049,13 @@ either shape; the sigil states the data flow at that site.
 
 **Naming** — relation names are declarative; they name facts, not actions:
 
-```
-name(?first, ?last)          -- correct
-editing-goal(?g)             -- correct
-collect-name(?first, ?last)  -- incorrect: imperative
-```
+| ASCII | Unicode |
+| --- | --- |
+| `name(?first, ?last)          -- correct` | `name(?first, ?last)          -- correct` |
+| `editing-goal(?g)             -- correct` | `editing-goal(?g)             -- correct` |
+| `collect-name(?first, ?last)  -- incorrect: imperative` | `collect-name(?first, ?last)  -- incorrect: imperative` |
 
-All names use **kebab-case**. The optional prime suffix **`_p`**, **`_pp`**,
-and so on is the only underscore allowed in a name (§3). **Keywords** use `:`
-(e.g. `:tel` in arguments).
+Glyphs and name slots are written as in [notation.md §2.2](notation.md#22-glyphs) and [§2.3](notation.md#23-name-slots). Relation **names** use **`NAME-STEM`** in §3 (lowercase ASCII kebab-case, as in [notation.md §6](notation.md#6-unicodeascii-compatibility-and-extending-the-notation)). Keywords use a leading colon as in [notation.md §2.1](notation.md#21-identifiers).
 
 **Namespaces** — names may be scoped with `#` (full convention in §17.7).
 
@@ -1002,18 +1074,11 @@ Rules combine **heads** and **bodies** with `:-`. A **sentence** may be:
 - `HEAD :- BODY` (implication),
 - optionally followed by `;` **abductives** (§16) and/or `-:` **TAIL** (§12).
 
-**Multi-line statements.** If a line ends still needing its right-hand side —
-after an arrow, a conjunction, `;`, or any other punctuation that splits
-clauses — the statement carries on. A multi-line statement ends with `.`. A
-single-line statement does not take one. This applies to rules, goals, and
-trace entries, including a statement spread over lines by brackets.
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `:-` | ← | `:-` |
 
-`.` is already used inside lists, sets, and maps, where it separates a head
-from a tail (§8), and in decimals (§2). The closing `.` of a multi-line
-statement is told apart by position. A cons `.` stands inside `[` `]`,
-`#{` `}`, or `{` `}`. A decimal `.` stands between the digits of a `NUMBER`.
-The closing `.` stands after the statement is complete, outside those
-brackets, and it is not followed by a digit.
+**Multi-line statements.** A multi-line statement ends with `.`. The writing rule is [notation.md §5.1](notation.md#51-statements). A continued line ends with **`:-`**, **`,`**, **`;`**, **`|`**, or another clause-splitting mark the sentence uses.
 
 ```
 RULE        = EXPR [ ';' ABDUCTIVE ]? [ '-:' TAIL ]?
@@ -1111,9 +1176,7 @@ head to tail or from tail to head.
 requiring authors to pre-populate them ([`mck.3`](../../rpl/layer/mck.md);
 [agent-mck.md](../agent-mck.md)).
 
-**Lexer.** **`^^`** is recognised before **`^`**. Spaced **`^`** or **`^^`** is
-**`METADATA-ATTACH`**. A glued **`^`** with no whitespace, **`rel^label`** or
-**`column^label`**, is a meta tag, not that attachment.
+**Lexer.** Spaced attachment and a glued meta tag are written as in [notation.md §4](notation.md#4-metadata). **`^^`** is recognised before **`^`**.
 
 **`METADATA-ATTACH`** covers the forms of this section:
 
@@ -1139,20 +1202,20 @@ an lvar, async var, `~ PATTERN`, or other permitted form.
 
 **Full map and patterns** — bind or match the whole metadata map:
 
-```
-literal ^ ?meta              -- entire metadata map -> ?meta
-literal ^ ~ {:doc ?x}        -- match :doc, bind ?x
-literal ^ ~ {:key ?v, ...}   -- destructure several fields
-```
+| ASCII | Unicode |
+| --- | --- |
+| `literal ^ ?meta              -- entire metadata map -> ?meta` | `literal ^ ?meta              -- entire metadata map -> ?meta` |
+| `literal ^ ~ {:doc ?x}        -- match :doc, bind ?x` | `literal ^ ~ {:doc ?x}        -- match :doc, bind ?x` |
+| `literal ^ ~ {:key ?v, ...}   -- destructure several fields` | `literal ^ ~ {:key ?v, ...}   -- destructure several fields` |
 
 The full EDN constant set is valid as map keys inside `~ PATTERN` **on metadata**
 (see **constant keys** below).
 
-```
-literal ^ ~ {:status ?s}     -- keyword key
-literal ^ ~ {foo ?v}         -- symbol key
-literal ^ ~ {"key" ?v}       -- string key
-```
+| ASCII | Unicode |
+| --- | --- |
+| `literal ^ ~ {:status ?s}     -- keyword key` | `literal ^ ~ {:status ?s}     -- keyword key` |
+| `literal ^ ~ {foo ?v}         -- symbol key` | `literal ^ ~ {foo ?v}         -- symbol key` |
+| `literal ^ ~ {"key" ?v}       -- string key` | `literal ^ ~ {"key" ?v}       -- string key` |
 
 **Constant keys (metadata maps)** — In a **metadata** map attached **directly**
 to a literal with **`^`** — `literal ^ {…}` and `literal ^ ~ {…}` — **every map
@@ -1173,9 +1236,9 @@ constant-key only.
 **Variable keys** — To match or enumerate by a **dynamic** key, **bind** the whole
 metadata or bindings map, then match it as an ordinary value:
 
-```rpl
-expr ^^ ?b, ?b ~ [?key, ?value]
-```
+| ASCII | Unicode |
+| --- | --- |
+| `expr ^^ ?b, ?b ~ [?key, ?value]` | `expr ^^ ?b, ?b ~ [?key, ?value]` |
 
 (Or use multiset / rest forms as needed; `~` on `?b` follows §4 / §6.)
 
@@ -1187,10 +1250,10 @@ below are only for clarity.
 - **Symbol key** — `^` *name* `VAR` with no colon: *name* is a bare **symbol** (same
   role as a map key in `^ ~ {name ?v}`), e.g. `^doc ?x`, `^draft-id ?d`.
 
-```rpl
-literal ^:scope ?s     -- same reading as: literal ^ ~ {:scope ?s}
-literal ^doc ?x        -- same reading as: literal ^ ~ {doc ?x}
-```
+| ASCII | Unicode |
+| --- | --- |
+| `literal ^:scope ?s     -- same reading as: literal ^ ~ {:scope ?s}` | `literal ^:scope ?s     -- same reading as: literal ^ ~ {:scope ?s}` |
+| `literal ^doc ?x        -- same reading as: literal ^ ~ {doc ?x}` | `literal ^doc ?x        -- same reading as: literal ^ ~ {doc ?x}` |
 
 **Bindings (`:bindings`)** — Values live under the **`:bindings`** entry in
 metadata (often written as its own map). These surface forms are **equivalent
@@ -1206,19 +1269,22 @@ readings**; pick any. **No** required expansion of `^^` into `^:bindings` or int
   *VAR* is the value, same reading as `^^ ~ {lvar VAR}` (e.g. `^^ ?a ?a`,
   `^^ ?draft-id ?draft-id`).
 
-```rpl
-literal ^^ ~ {?a ?b, ?c ?d}
-literal ^:bindings {?a ?b, ?c ?d}
-literal ^ ~ {:bindings {?a ?b, ?c ?d}}
--- the three lines above are the same meaning (illustrative equivalence)
+| ASCII | Unicode |
+| --- | --- |
+| `literal ^^ ~ {?a ?b, ?c ?d}` | `literal ^^ ~ {?a ?b, ?c ?d}` |
+| `literal ^:bindings {?a ?b, ?c ?d}` | `literal ^:bindings {?a ?b, ?c ?d}` |
+| `literal ^ ~ {:bindings {?a ?b, ?c ?d}}` | `literal ^ ~ {:bindings {?a ?b, ?c ?d}}` |
 
-literal ^^ {?a "val1", ?c "val2"}           -- ground bindings
-literal ^:bindings {?a "val1", ?c "val2"}  -- same reading
+The three lines above are the same meaning (illustrative equivalence).
 
-^^ ?a ?a
-^^ ~ {?a ?a}
--- same reading (single-slot binding pattern)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `literal ^^ {?a "val1", ?c "val2"}           -- ground bindings` | `literal ^^ {?a "val1", ?c "val2"}           -- ground bindings` |
+| `literal ^:bindings {?a "val1", ?c "val2"}  -- same reading` | `literal ^:bindings {?a "val1", ?c "val2"}  -- same reading` |
+| `^^ ?a ?a` | `^^ ?a ?a` |
+| `^^ ~ {?a ?a}` | `^^ ~ {?a ?a}` |
+
+Same reading (single-slot binding pattern).
 
 ### Meta tags on relation references {#meta-tags-on-relation-references}
 
@@ -1231,9 +1297,9 @@ tell apart several uses of the same relation in one rule. Once a fact instance i
 bound to a tag in a rule, that same instance cannot bind to another tag in the same
 rule, so differently tagged uses are always distinct facts.
 
-```rpl
-grandparent(?x, ?z) :- parent^up(?x, ?y), parent^down(?y, ?z)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `grandparent(?x, ?z) :- parent^up(?x, ?y), parent^down(?y, ?z)` | `grandparent(?x, ?z) ← parent^up(?x, ?y), parent^down(?y, ?z)` |
 
 The same reading applies when a heading or prose materialises tagged atoms.
 
@@ -1265,10 +1331,10 @@ appear in the pattern (examples use `->` as “same programme, rewritten for
 display”, not as a required step). Without parentheses, the attachment stays
 on the preceding literal: `a, b ^:given ?x` is `a, (b ^:given ?x)` (§5.6).
 
-```
-(?a, ?b) ^ ~ {foo ?a}               ->  ?a ^ ~ {foo ?a}, ?b
-(?a, ?b, ?c) ^ ~ {foo ?a, bar ?c}   ->  (?a, ?c) ^ ~ {foo ?a, bar ?c}, ?b
-```
+| ASCII | Unicode |
+| --- | --- |
+| `(?a, ?b) ^ ~ {foo ?a}               ->  ?a ^ ~ {foo ?a}, ?b` | `(?a, ?b) ^ ~ {foo ?a}               ->  ?a ^ ~ {foo ?a}, ?b` |
+| `(?a, ?b, ?c) ^ ~ {foo ?a, bar ?c}   ->  (?a, ?c) ^ ~ {foo ?a, bar ?c}, ?b` | `(?a, ?b, ?c) ^ ~ {foo ?a, bar ?c}   ->  (?a, ?c) ^ ~ {foo ?a, bar ?c}, ?b` |
 
 **Provenance** — typical metadata keys:
 
@@ -1298,11 +1364,11 @@ used when the agent can infer intent from patterns (e.g. `:config` matched with
 
 **Context-sensitive defaults**:
 
-```
-relation ^ ~ {doc ?x}      -- :doc is the primary key
-$tool ^ ~ {result ?x}      -- :result is the primary key
-%goal ^ true | false        -- truth value, not a map
-```
+| ASCII | Unicode |
+| --- | --- |
+| `relation ^ ~ {doc ?x}      -- :doc is the primary key` | `relation ^ ~ {doc ?x}      -- :doc is the primary key` |
+| `$tool ^ ~ {result ?x}      -- :result is the primary key` | `$tool ^ ~ {result ?x}      -- :result is the primary key` |
+| `%goal ^ true \| false        -- truth value, not a map` | `%goal ^ true \| false        -- truth value, not a map` |
 
 ---
 
@@ -1311,25 +1377,31 @@ $tool ^ ~ {result ?x}      -- :result is the primary key
 ### 12.1 Constraint Syntax
 
 `-:` expresses an **invariant**: under the **left-hand** conditions, the
-**right-hand** side must hold (or the stated truth value). Examples:
+**right-hand** side must hold (or the stated truth value).
 
-```
-edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)
-edit-brief(?d, ?g), editing-goal(?g), valid-editing-goal(?g) -: true
-edit-brief(?d, ?g), editing-goal(?g), valid-editing-goal(?g)
-```
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `-:` | ⊨ | `-:` |
+
+Examples:
+
+| ASCII | Unicode |
+| --- | --- |
+| `edit-brief(?d, ?g), editing-goal(?g) -: valid-editing-goal(?g)` | `edit-brief(?d, ?g), editing-goal(?g) ⊨ valid-editing-goal(?g)` |
+| `edit-brief(?d, ?g), editing-goal(?g), valid-editing-goal(?g) -: true` | `edit-brief(?d, ?g), editing-goal(?g), valid-editing-goal(?g) ⊨ true` |
+| `edit-brief(?d, ?g), editing-goal(?g), valid-editing-goal(?g)` | `edit-brief(?d, ?g), editing-goal(?g), valid-editing-goal(?g)` |
 
 Exclusion invariant:
 
-```
-rel1(?x, ?y), rel2(?y) -: false
-```
+| ASCII | Unicode |
+| --- | --- |
+| `rel1(?x, ?y), rel2(?y) -: false` | `rel1(?x, ?y), rel2(?y) ⊨ false` |
 
 Conditional invariant via metadata matching:
 
-```
-edit-brief(?d, ?g, ?notes) ^ ~ {:g "publish"} -: valid-editing-goal(?g), ?notes != ""
-```
+| ASCII | Unicode |
+| --- | --- |
+| `edit-brief(?d, ?g, ?notes) ^ ~ {:g "publish"} -: valid-editing-goal(?g), ?notes != ""` | `edit-brief(?d, ?g, ?notes) ^ ~ {:g "publish"} ⊨ valid-editing-goal(?g), ?notes != ""` |
 
 ### 12.2 Constraint Grounding
 
@@ -1369,24 +1441,24 @@ and memo entries with open variables are traces. Each trace carries the binding
 context in scope, using **`^^`** and a **`BINDING-MAP`** (§11). Lvar keys in
 that map are legal:
 
-```
-editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true
-%needs-edit ^^ {?d "draft-0", mode "line-edit"} -: true
-%needs-discovery ^ false
-```
+| ASCII | Unicode |
+| --- | --- |
+| `editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: true` | `editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} ⊨ true` |
+| `%needs-edit ^^ {?d "draft-0", mode "line-edit"} -: true` | `%needs-edit ^^ {?d "draft-0", mode "line-edit"} ⊨ true` |
+| `%needs-discovery ^ false` | `%needs-discovery ^ false` |
 
 To relate trace keys to lvars (e.g. `?g` / `?d`), bind the map and match it (§6):
 
-```rpl
-editing-goal(?g) ^^ ?b, ?b ~ {g ?g, d ?d} -: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `editing-goal(?g) ^^ ?b, ?b ~ {g ?g, d ?d} -: true` | `editing-goal(?g) ^^ ?b, ?b ~ {g ?g, d ?d} ⊨ true` |
 
 The **Log** is the ordered **history of state** (**memory**). It is a store
 that contains only traces. Ordering in that trace log is **significant**.
 Each trace holds from introduction onward. A later trace adds to earlier ones
 and does not replace them. **To log** a sentence is to write its trace.
 
-A trace entry is a statement, so a multi-line trace entry follows §10.
+A trace entry is a statement, so a multi-line trace entry follows [notation.md §5.1](notation.md#51-statements).
 
 **Canonical trace / log entry:**
 
@@ -1417,9 +1489,9 @@ S ^^ M -: false  →   false SEP M SEP S
 
 Retract by asserting the same constraint with `-: false`:
 
-```
-editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: false
-```
+| ASCII | Unicode |
+| --- | --- |
+| `editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} -: false` | `editing-goal(?g) ^^ {?g "publish", ?d "draft-0"} ⊨ false` |
 
 **`^^ {…}`** is a **`BINDING-MAP`** (§11): lvar keys are legal, as in
 **`{?g "publish", ?d "draft-0"}`**. A **`^ {…}`** metadata map still requires
@@ -1428,11 +1500,27 @@ constant keys.
 `¬A` is sugar for `A -: false` (`¬A` ≡ `A -: false`). A change of location is
 an impulse; the previous location is retracted:
 
-```rpl
+| Form | Unicode | ASCII |
+| --- | --- | --- |
+| `¬` | ¬ | sugar for `A -: false` |
+
+ASCII:
+
+```
 relocated(?who, ?to) :-
   at(?who, ?from),
   true :% move(?who, ?to) %: false,
-  ¬at(?who, ?from),
+  at(?who, ?from) -: false,
+  at(?who, ?to).
+```
+
+Unicode:
+
+```
+relocated(?who, ?to) ←
+  at(?who, ?from),
+  true :% move(?who, ?to) %: false,
+  at(?who, ?from) ⊨ false,
   at(?who, ?to).
 ```
 
@@ -1488,10 +1576,10 @@ An **async var** `$x` is a **deduced** position (§3, §9): its value is
 an lvar `?x` (**inferred**, bound in the current deductive step), `$x`
 **suspends** until a value is supplied.
 
-```
-$x           -- async var: value arrives asynchronously
-$tool(...)   -- async tool call: result arrives asynchronously
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$x           -- async var: value arrives asynchronously` | `$x           -- async var: value arrives asynchronously` |
+| `$tool(...)   -- async tool call: result arrives asynchronously` | `$tool(...)   -- async tool call: result arrives asynchronously` |
 
 **`$name`** without parentheses is a bare avar. **`$name(...)`** invokes a **tool**
 (§14). Both share `$` and the same lifecycle; `(...)` disambiguates.
@@ -1533,15 +1621,15 @@ agent orders dispatch by capability and context.
 When an avar resolves, **async novelty** (phase 1 of §18) is a trace (§12.2).
 The resolved value is ground. Example with `^^` (§11):
 
-```
-$query-db("select * from issues where state = 'open'") ^ ~ {:result "[{id: 1}]"} ^^ {?query "select * from issues where state = 'open'"} -: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$query-db("select * from issues where state = 'open'") ^ ~ {:result "[{id: 1}]"} ^^ {?query "select * from issues where state = 'open'"} -: true` | `$query-db("select * from issues where state = 'open'") ^ ~ {:result "[{id: 1}]"} ^^ {?query "select * from issues where state = 'open'"} ⊨ true` |
 
 Bare avar:
 
-```
-$answer ^ ~ {:result "I'm fine, thanks"} -: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$answer ^ ~ {:result "I'm fine, thanks"} -: true` | `$answer ^ ~ {:result "I'm fine, thanks"} ⊨ true` |
 
 Values are ground; no free variables. Those traces are the trace log for async
 history; retract with `-: false` (§12.4).
@@ -1549,10 +1637,10 @@ history; retract with `-: false` (§12.4).
 **Relational abstraction** — match tool results with **lvars** in metadata, not
 `$` in the result position:
 
-```
-ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
-%greet :- ask("How are you?", ?answer)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}` | `ask(?prompt, ?answer) ← $ask(?prompt) ^ ~ {:result ?answer}` |
+| `%greet :- ask("How are you?", ?answer)` | `%greet ← ask("How are you?", ?answer)` |
 
 The tool is implementation detail; the relation is the interface.
 
@@ -1560,15 +1648,15 @@ The tool is implementation detail; the relation is the interface.
 between an **lvar** and an **async relation** (a **tool** call `$…` or a bare
 **avar** `$x`, §13–§14), the surface form:
 
-```rpl
-?var = ASYNC_RELATION
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?var = ASYNC_RELATION` | `?var = ASYNC_RELATION` |
 
 is **sugar** for:
 
-```rpl
-ASYNC_RELATION ^ :result ?var
-```
+| ASCII | Unicode |
+| --- | --- |
+| `ASYNC_RELATION ^:result ?var` | `ASYNC_RELATION ^:result ?var` |
 
 That is the same metadata reading as `ASYNC_RELATION ^ ~ {:result ?var}` (§11).
 **`ASYNC_RELATION`** stands for any such tool call or avar on the right-hand side of `=`
@@ -1586,11 +1674,11 @@ patterns as relations and goals (§17).
 A tool call is an **avar** (§13). Dispatch is phase 8; the result arrives as a
 grounded constraint in a later phase 1 (§13.3).
 
-```
-$tool(?args)                               -- result discarded
-$tool(?args) ^ ~ {:result ?r}             -- result bound to ?r (lvar)
-$tool(?args) ^ ~ {:status ?s, :body ?b}   -- destructure via metadata
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$tool(?args)                               -- result discarded` | `$tool(?args)                               -- result discarded` |
+| `$tool(?args) ^ ~ {:result ?r}             -- result bound to ?r (lvar)` | `$tool(?args) ^ ~ {:result ?r}             -- result bound to ?r (lvar)` |
+| `$tool(?args) ^ ~ {:status ?s, :body ?b}   -- destructure via metadata` | `$tool(?args) ^ ~ {:status ?s, :body ?b}   -- destructure via metadata` |
 
 `^` follows §11. Results bind to **lvars**; the **avar** is the call itself.
 
@@ -1598,38 +1686,38 @@ $tool(?args) ^ ~ {:status ?s, :body ?b}   -- destructure via metadata
 
 **`$ask`** — open-ended user input:
 
-```
-$ask(?prompt) ^ ~ {:result ?answer}
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$ask(?prompt) ^ ~ {:result ?answer}` | `$ask(?prompt) ^ ~ {:result ?answer}` |
 
 **`$choose`** — closed choice from a list of options:
 
-```
-$choose(?desc, ?options) ^ ~ {:result ?choice}
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$choose(?desc, ?options) ^ ~ {:result ?choice}` | `$choose(?desc, ?options) ^ ~ {:result ?choice}` |
 
 Wrap in relations for goals:
 
-```
-$ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}
-$choose(?desc, ?options, ?choice) :- $choose(?desc, ?options) ^ ~ {:result ?choice}
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$ask(?prompt, ?answer) :- $ask(?prompt) ^ ~ {:result ?answer}` | `$ask(?prompt, ?answer) ← $ask(?prompt) ^ ~ {:result ?answer}` |
+| `$choose(?desc, ?options, ?choice) :- $choose(?desc, ?options) ^ ~ {:result ?choice}` | `$choose(?desc, ?options, ?choice) ← $choose(?desc, ?options) ^ ~ {:result ?choice}` |
 
 **If** a tool such as `$choose` needs a **list value** built from every answer
 of another relation, build that list via a separate rule **head** (§8)—because
 the list in the body cannot embed the atom:
 
-```
-goal-options([& ?v]) :- valid-editing-goal(?v)
-editing-goal(?g) :- goal-options(?options), choose("Select editing goal", ?options, ?g)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `goal-options([& ?v]) :- valid-editing-goal(?v)` | `goal-options([& ?v]) ← valid-editing-goal(?v)` |
+| `editing-goal(?g) :- goal-options(?options), choose("Select editing goal", ?options, ?g)` | `editing-goal(?g) ← goal-options(?options), choose("Select editing goal", ?options, ?g)` |
 
 **`$json`** — **built-in** observability tool: writes the **raw binding** of an
 lvar to the **chat** (user-visible transcript), not to an external HTTP API.
 
-```
-$json(?x)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$json(?x)` | `$json(?x)` |
 
 - **Argument** — exactly one **lvar** `?x`. The call **dispatches** only when `?x`
   is **bound** (or becomes bound before phase 8 in the same timestep, per
@@ -1651,17 +1739,17 @@ $json(?x)
 **Trace** — Like other tool calls, resolution is a trace (§13.3).
 The **chat** carries the NDJSON payload; the trace records completion, e.g.:
 
-```rpl
-$json(?x) ^ ~ {:tool :json} -: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$json(?x) ^ ~ {:tool :json} -: true` | `$json(?x) ^ ~ {:tool :json} ⊨ true` |
 
 **Example (goal body)** — emit the captured binding after a choice is fixed:
 
-```rpl
-% :- pending-choice(?value) ^^ choice ?x, $json(?x)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `% :- pending-choice(?value) ^^ {choice ?x}, $json(?x)` | `% ← pending-choice(?value) ^^ {choice ?x}, $json(?x)` |
 
-Here `^^ choice ?x` (§11) attaches the symbol key `choice` to `?x` on that literal;
+Here `^^ {choice ?x}` (§11) attaches the symbol key `choice` to `?x` on that literal;
 `$json(?x)` then prints the binding of `?x` to chat when the goal is pursued.
 
 #### 14.2.1 User contract examples (closed pure-RPL programs)
@@ -1673,10 +1761,10 @@ internal-only debug stream.
 **A. Value of a single binding**
 
 USER:
-```rpl
-user('foo')
-% :- user(?u), $json(?u)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `% :- user(?u), $json(?u)` | `% ← user(?u), $json(?u)` |
 
 AGENT:
 ```ndjson
@@ -1686,10 +1774,10 @@ AGENT:
 **B. Binding map via `^^ ?b`**
 
 USER:
-```rpl
-user('foo')
-% :- user(?u) ^^ ?b, $json(?b)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `% :- user(?u) ^^ ?b, $json(?b)` | `% ← user(?u) ^^ ?b, $json(?b)` |
 
 AGENT:
 ```ndjson
@@ -1699,11 +1787,11 @@ AGENT:
 **C. Multiple value instances**
 
 USER:
-```rpl
-user('foo')
-user('bar')
-% :- user(?u), $json(?u)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `user('bar')` | `user('bar')` |
+| `% :- user(?u), $json(?u)` | `% ← user(?u), $json(?u)` |
 
 AGENT:
 ```ndjson
@@ -1714,11 +1802,11 @@ AGENT:
 **D. Multiple binding-map instances**
 
 USER:
-```rpl
-user('foo')
-user('bar')
-% :- user(?u) ^^ ?b, $json(?b)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `user('bar')` | `user('bar')` |
+| `% :- user(?u) ^^ ?b, $json(?b)` | `% ← user(?u) ^^ ?b, $json(?b)` |
 
 AGENT:
 ```ndjson
@@ -1729,10 +1817,10 @@ AGENT:
 **E. Metadata projection (single instance)**
 
 USER:
-```rpl
-user('foo')
-% :- user(?u) ^ ?m, $json(?m)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `% :- user(?u) ^ ?m, $json(?m)` | `% ← user(?u) ^ ?m, $json(?m)` |
 
 AGENT:
 ```ndjson
@@ -1742,11 +1830,11 @@ AGENT:
 **F. Metadata projection (multiple instances)**
 
 USER:
-```rpl
-user('foo')
-user('bar')
-% :- user(?u) ^ ?m, $json(?m)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `user('foo')` | `user('foo')` |
+| `user('bar')` | `user('bar')` |
+| `% :- user(?u) ^ ?m, $json(?m)` | `% ← user(?u) ^ ?m, $json(?m)` |
 
 AGENT:
 ```ndjson
@@ -1754,9 +1842,9 @@ AGENT:
 ```
 
 Completion trace (illustrative):
-```rpl
-$json(?x) ^ ~ {:tool :json} -: true
-```
+| ASCII | Unicode |
+| --- | --- |
+| `$json(?x) ^ ~ {:tool :json} -: true` | `$json(?x) ^ ~ {:tool :json} ⊨ true` |
 
 ### 14.3 Tool Headings
 
@@ -1776,32 +1864,36 @@ has been answered.
 
 ### 15.1 Goal Syntax
 
-```
-% :- body                     -- root goal, anonymous
-%name :- body                 -- named goal
-%name(?a, ?b) :- body         -- named goal with capture args
-```
+| ASCII | Unicode |
+| --- | --- |
+| `% :- body                     -- root goal, anonymous` | `% ← body                     -- root goal, anonymous` |
+| `%name :- body                 -- named goal` | `%name ← body                 -- named goal` |
+| `%name(?a, ?b) :- body         -- named goal with capture args` | `%name(?a, ?b) ← body         -- named goal with capture args` |
 
 Capture args attach **bindings** on the grouped body (§11): **bare** argument
 names as keys, **lvars** as values. Any of the §11 **bindings** spellings is fine,
 e.g.:
 
-```
-%name(?a, ?b) :- body
--- same reading, e.g.:
-%name :- (body) ^^ ~ {?a ?a, ?b ?b}
-%name :- (body) ^:bindings {?a ?a, ?b ?b}
-%name :- (body) ^ ~ {:bindings {?a ?a, ?b ?b}}
-```
+| ASCII | Unicode |
+| --- | --- |
+| `%name(?a, ?b) :- body` | `%name(?a, ?b) ← body` |
+
+Same reading, e.g.:
+
+| ASCII | Unicode |
+| --- | --- |
+| `%name :- (body) ^^ ~ {?a ?a, ?b ?b}` | `%name ← (body) ^^ ~ {?a ?a, ?b ?b}` |
+| `%name :- (body) ^:bindings {?a ?a, ?b ?b}` | `%name ← (body) ^:bindings {?a ?a, ?b ?b}` |
+| `%name :- (body) ^ ~ {:bindings {?a ?a, ?b ?b}}` | `%name ← (body) ^ ~ {:bindings {?a ?a, ?b ?b}}` |
 
 ### 15.2 Root Goal
 
 The unnamed **`%`** is the root goal — first candidate when present. Multiple `%`
 rules **disjoin**:
 
-```
-% :- %needs-discovery | %needs-edit
-```
+| ASCII | Unicode |
+| --- | --- |
+| `% :- %needs-discovery \| %needs-edit` | `% ← %needs-discovery \| %needs-edit` |
 
 ### 15.3 Named Goals and Agent Choice
 
@@ -1812,20 +1904,20 @@ ease of satisfaction.
 
 Exclusive strategies may use **constraints** (§12):
 
-```
-% :- %needs-discovery -: !%
-% :- %needs-edit -: !%
-```
+| ASCII | Unicode |
+| --- | --- |
+| `% :- %needs-discovery -: !%` | `% ← %needs-discovery ⊨ !%` |
+| `% :- %needs-edit -: !%` | `% ← %needs-edit ⊨ !%` |
 
 Alternatively **`@when`** on the activation (§16.1).
 
 ### 15.5 Goal Truth and Negation
 
-```
-%goal ^ true     -- trace: goal satisfied
-%goal ^ false    -- trace: goal not satisfied
-!%goal           -- sugar for %goal ^ false
-```
+| ASCII | Unicode |
+| --- | --- |
+| `%goal ^ true     -- trace: goal satisfied` | `%goal ^ true     -- trace: goal satisfied` |
+| `%goal ^ false    -- trace: goal not satisfied` | `%goal ^ false    -- trace: goal not satisfied` |
+| `!%goal           -- sugar for %goal ^ false` | `!%goal           -- sugar for %goal ^ false` |
 
 ### 15.6 Stopping Condition
 
@@ -1867,7 +1959,7 @@ mode** for conforming assistants.
 when the user’s message **ends with** a **statement** whose **first
 non-whitespace character** is **`%`**. That statement is the **query**,
 parsed as RPL. A goal may span lines, and a multi-line statement ends with
-**`.`** (§10). **All preceding** lines are **context** (prose, prior facts,
+**`.`** ([notation.md §5.1](notation.md#51-statements)). **All preceding** lines are **context** (prose, prior facts,
 protocol document) unless the host specifies otherwise. Leading whitespace on the
 query statement is stripped before parsing.
 
@@ -1931,10 +2023,10 @@ Activated when `tail` holds; bindings flow into the body.
 
 **Mutual exclusion** — e.g.:
 
-```
-% :- %needs-discovery ; @when(!%)
-% :- %needs-edit ; @when(!%)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `% :- %needs-discovery ; @when(!%)` | `% ← %needs-discovery ; @when(!%)` |
+| `% :- %needs-edit ; @when(!%)` | `% ← %needs-edit ; @when(!%)` |
 
 ### 16.2 @choose
 
@@ -1979,10 +2071,10 @@ HTN is a **familiar analogy**, not a **required** semantics.
 
 Example of what the surface language allows:
 
-```
-%task(?a) :- (method-one(?a) :- tail-one(?a)) ; @when(!%task, precondition-one(?a))
-%task(?a) :- (method-two(?a) :- tail-two(?a)) ; @when(!%task, precondition-two(?a))
-```
+| ASCII | Unicode |
+| --- | --- |
+| `%task(?a) :- (method-one(?a) :- tail-one(?a)) ; @when(!%task, precondition-one(?a))` | `%task(?a) ← (method-one(?a) ← tail-one(?a)) ; @when(!%task, precondition-one(?a))` |
+| `%task(?a) :- (method-two(?a) :- tail-two(?a)) ; @when(!%task, precondition-two(?a))` | `%task(?a) ← (method-two(?a) ← tail-two(?a)) ; @when(!%task, precondition-two(?a))` |
 
 ---
 
@@ -2009,18 +2101,18 @@ specified in [§11](#meta-tags-on-relation-references).
 
 **Head-only:**
 
-```
-# Human Title - rel(?arg1, ?arg2)
-# Human Title - %goal(?arg1)
-# Human Title - $tool(?arg1)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `# Human Title - rel(?arg1, ?arg2)` | `# Human Title - rel(?arg1, ?arg2)` |
+| `# Human Title - %goal(?arg1)` | `# Human Title - %goal(?arg1)` |
+| `# Human Title - $tool(?arg1)` | `# Human Title - $tool(?arg1)` |
 
 **Partial tail:**
 
-```
-# Human Title - rel(?arg1) :- body-rel(?arg1), ...
-# Human Title - %goal(?arg1) :- rel(?arg1), ...
-```
+| ASCII | Unicode |
+| --- | --- |
+| `# Human Title - rel(?arg1) :- body-rel(?arg1), ...` | `# Human Title - rel(?arg1) ← body-rel(?arg1), ...` |
+| `# Human Title - %goal(?arg1) :- rel(?arg1), ...` | `# Human Title - %goal(?arg1) ← rel(?arg1), ...` |
 
 The heading starts the rule; the body **conjoins**:
 
@@ -2034,12 +2126,12 @@ Prose is **LLM instruction** and, after materialisation (§17 opening), part of
 the **rule**: the narrative guides the agent; emphasised spans become variable
 sites. **Where** prose contains:
 
-```
-__word__
-__multi word__
-```
+| ASCII | Unicode |
+| --- | --- |
+| `__word__` | `__word__` |
+| `__multi word__` | `__multi word__` |
 
-each span marks a variable, normalized to **kebab-case** (`__first name__` →
+each span marks a variable, normalized to kebab-case as in [notation.md §6](notation.md#6-unicodeascii-compatibility-and-extending-the-notation) (`__first name__` →
 `?first-name`). The agent uses full context to decide how to unify or collect.
 `rpl.check` may reject uninterpretable sections.
 
@@ -2061,8 +2153,7 @@ parents.
 
 Heading **level** sets scope. A heading opens its own lexical block.
 **`--`** returns to the **parent** scope only when that return is needed, and
-it does not start a new heading. Do not write **`--`** immediately followed by
-a heading: the heading already opens scope. This authoring scope is not a
+it does not start a new heading. The rule that **`--`** is never written immediately followed by a heading is [notation.md §5.2](notation.md#52-scope-mark-and-headings). This authoring scope is not a
 **graph** (§12.5) and not **`:scope`** (§11).
 
 A standalone **`$_`** or **`$_name`** binds to the enclosing **`#`** /
@@ -2086,21 +2177,20 @@ Content here is at scope 1.
 
 **`$_theme`** above is scoped to **`# Scope 1`**. The **`--`** returns the
 following content to that parent scope. **`## Scope 1.3`** opens its own
-scope; a **`--`** immediately before it would be redundant.
+scope; a **`--`** immediately before it would be redundant ([notation.md §5.2](notation.md#52-scope-mark-and-headings)).
 
 ### 17.6 Naming Conventions
 
-As in §9: declarative relation names, kebab-case, an optional prime suffix
-**`_p`**, `?` for variables, `:` for keywords, `_` anonymous.
+As in §9: declarative relation names. The writing of names, glyphs, name slots, and keywords is [notation.md §2.1](notation.md#21-identifiers), [§2.2](notation.md#22-glyphs), and [§2.3](notation.md#23-name-slots). **`NAME-STEM`** is lowercase ASCII kebab-case ([notation.md §6](notation.md#6-unicodeascii-compatibility-and-extending-the-notation)). The anonymous **`_`** wildcard is [§3](#3-variables). `?` marks a variable.
 
 ### 17.7 Namespaces
 
-```
-file.md#rel          -- relation from another file
-%file.md#goal        -- goal from another file
-$tool#action         -- tool subcommand
-$sql-select#table    -- tool with named query target
-```
+| ASCII | Unicode |
+| --- | --- |
+| `file.md#rel          -- relation from another file` | `file.md#rel          -- relation from another file` |
+| `%file.md#goal        -- goal from another file` | `%file.md#goal        -- goal from another file` |
+| `$tool#action         -- tool subcommand` | `$tool#action         -- tool subcommand` |
+| `$sql-select#table    -- tool with named query target` | `$sql-select#table    -- tool with named query target` |
 
 ### 17.8 Practice
 
@@ -2231,12 +2321,12 @@ Confirm the document identifier to edit.
 Ask the user for one focus value from __valid-focus__.
 ```
 
-```rpl
-valid-focus("unknown")
-valid-focus("clarity")
-valid-focus("structure")
-valid-focus("tone")
-```
+| ASCII | Unicode |
+| --- | --- |
+| `valid-focus("unknown")` | `valid-focus("unknown")` |
+| `valid-focus("clarity")` | `valid-focus("clarity")` |
+| `valid-focus("structure")` | `valid-focus("structure")` |
+| `valid-focus("tone")` | `valid-focus("tone")` |
 
 Key structural points:
 
@@ -2253,19 +2343,38 @@ Key structural points:
 
 Trace sketch:
 
+ASCII:
+
 ```
 (edit-brief(?d, ?focus) :-
   (draft(?draft-id) :- ...) ^^ {?draft-id "doc-42"},
   (focus($focus) :- ...) ^^ {?focus "unknown"}
 ) ^^ {?d "doc-42", ?focus "unknown"} -: true.
-%needs-discovery ^^ {?d "doc-42"} -: true
 
 (edit-brief(?d, ?focus) :-
   (draft(?draft-id) :- ...) ^^ {?draft-id "doc-42"},
   (focus($focus) :- ...) ^^ {?focus "clarity"}
 ) ^^ {?d "doc-42", ?focus "clarity"} -: true.
-%needs-edit ^^ {?d "doc-42"} -: true
 ```
+
+Unicode:
+
+```
+(edit-brief(?d, ?focus) ←
+  (draft(?draft-id) ← ...) ^^ {?draft-id "doc-42"},
+  (focus($focus) ← ...) ^^ {?focus "unknown"}
+) ^^ {?d "doc-42", ?focus "unknown"} ⊨ true.
+
+(edit-brief(?d, ?focus) ←
+  (draft(?draft-id) ← ...) ^^ {?draft-id "doc-42"},
+  (focus($focus) ← ...) ^^ {?focus "clarity"}
+) ^^ {?d "doc-42", ?focus "clarity"} ⊨ true.
+```
+
+| ASCII | Unicode |
+| --- | --- |
+| `%needs-discovery ^^ {?d "doc-42"} -: true` | `%needs-discovery ^^ {?d "doc-42"} ⊨ true` |
+| `%needs-edit ^^ {?d "doc-42"} -: true` | `%needs-edit ^^ {?d "doc-42"} ⊨ true` |
 
 Keys `d`, `focus`, `draft-id` in these maps are **constant** symbols (§11), not lvars.
 
@@ -2277,6 +2386,7 @@ Complete syntax (semantics in preceding sections).
 
 ```
 SENTENCE        = RULE | EXPR | NESTED-RULE
+-- The closing '.' rule below is normative for multi-line surface form (notation.md §5.1).
 -- A multi-line SENTENCE ends with '.'. A single-line SENTENCE does not.
 -- That closing '.' is not the cons '.' inside LIST, SET, or MAP (§8),
 -- and not the '.' inside NUMBER (§2).
@@ -2375,8 +2485,8 @@ SSA-VAR         = '$' '_' | '$' '_' NAME | '$' '_' DELTA-NAME
 -- SSA-VAR is recognised before ASYNC-VAR.
 -- DELTA-NAME is recognised by longest match before WILDCARD: 'd_width' is one
 -- DELTA-NAME, never 'd' followed by the named wildcard '_width'.
--- '?x_p' is one LVAR, never '?x' followed by the named wildcard '_p'.
--- DELTA-NAME comes first and wins over NAME: 'd_p' is the delta of 'p'.
+-- '?x-_p_' is one LVAR, never '?x' followed by a named wildcard (notation.md §2.2, §2.3).
+-- DELTA-NAME comes first and wins over NAME: 'd_p' is the delta of 'p' (§5.8).
 -- '?_p' is the unknown named 'p'. '_p' is the wildcard named 'p'.
 -- '_' NAME is a named wildcard. '_' alone is the anonymous wildcard (LVAR).
 PATTERN         = MAP | LIST | SET | AGGREGATE | STRING | REGEX
@@ -2395,9 +2505,9 @@ AGG-SLOT        = ELEMENT
 -- (lrpl.md §2). '#$' '<' EXPR '>' is that expansion, not an aggregate.
 
 DELTA-NAME      = 'd' '_' NAME
--- One token, no whitespace. Glyph Δ NAME is the same prefix, with no underscore (§5.8).
--- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p', never 'd' prime.
--- 'd_x_p' is the delta of 'x_p'. 'done' and 'draft' are ordinary names.
+-- One token, no whitespace. Glyph Δ NAME is the same glyph, with no underscore (§5.8).
+-- DELTA-NAME comes first and wins over NAME. 'd_p' is the delta of 'p'. The prime of 'd' is 'd-_p_' (§5.8).
+-- 'd_x-_p_' is the delta of 'x-_p_'. 'done' and 'draft' are ordinary names.
 -- DELTA-NAME may appear as a convenience right operand of ++, as
 -- DELTA-NAME '=' OPERAND, as a slot of an aggregate in that convenience
 -- position, and as the DELTA-NAME '=' OPERAND literal above.
@@ -2460,9 +2570,21 @@ REGEX-BODY      = [^/]+
 LVAR            = '?' NAME | '_'
 ASYNC-VAR       = '$' NAME
 -- '$' '_' is SSA-VAR, not ASYNC-VAR.
-NAME-STEM       = [a-z] [ a-z0-9\- ]*
-PRIME           = '_' 'p'+
-NAME            = NAME-STEM PRIME?
+NAME-STEM       = [a-z]
+                | [a-z] [a-z0-9\-]* [a-z0-9]
+GLYPH-KEY       = [a-z]+
+GLYPH           = GLYPH-KEY '_'
+SLOT-LOC        = 'TR' | 'BR' | 'BTM' | 'BL' | 'TL' | 'TOP'
+SLOT-ATOM       = [a-z0-9]+
+SLOT-PIECE      = GLYPH | SLOT-ATOM
+SLOT-CONTENT    = SLOT-PIECE*
+POSITIONAL-SLOT = '-' '_' SLOT-CONTENT
+NAMED-SLOT      = '-' SLOT-LOC '_' SLOT-CONTENT
+NAME            = GLYPH? NAME-STEM ( POSITIONAL-SLOT | NAMED-SLOT )*
+-- A NAME-STEM must not end in '-'. A slot may be filled at most once.
+-- POSITIONAL-SLOT advances one step clockwise: TR, BR, BTM, BL, TL, TOP.
+-- It starts at TR when no slot has been given yet, and it does not wrap past TOP.
+-- NAMED-SLOT jumps to that slot. Slot content has no hyphen.
 
 LABEL           = NAME | NS '#' NAME
 NS              = NAME | NAME '#' NS
@@ -2485,9 +2607,9 @@ when it is a surface atom, a bare lvar (value reading), **`#?x`**, or
 **`#&`** at a collection splice site (syntax reading, §3; precedence §5.7).
 
 **Paired logic arrows** — **`:-`/`-:`**, **`:%`/`%:`**, **`:~`/`~:`**, and
-**`:@`/`@:`** are **left-associative** ([§5.6](#56-operator-precedence)).
-**`A :- B -: C`** parses as **`(A :- B) -: C`**; **`true :% A %: true`** parses
-as **`(true :% A) %: true`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
+**`:@`/`@:`** are **right-associative** ([§5.6](#56-operator-precedence)).
+**`A :- B -: C`** parses as **`A :- (B -: C)`**; **`true :% A %: true`** parses
+as **`true :% (A %: true)`**. **`:%`/`%:`**, **`:~`/`~:`**, and **`:@`/`@:`** are
 left-recursive **`LOGIC-EXPR`** alternatives above ([logics.md §2](logics.md#2-additional-logic-a-existential)).
 
 **Namespaces** — `$name` without `(` `)` is an async var; `$name(` … `)` is a tool
@@ -2514,11 +2636,12 @@ associativity are §5.6. Infix **`OPERAND ~ PATTERN`** is the same reading as
 literal-scoped wildcards: co-reference of `_name` is one comma-separated body
 part (`LITERAL`). **`?_`** and **`?_name`** (`UNKNOWN`) are unknown
 values (§3). Longest match distinguishes **`?_name`**, **`?_`**, **`?name`**,
-**`_name`**, and **`_`**. **`?x_p`** is one lvar, never **`?x`** followed by
-**`_p`**. **`$_name`**, **`$_d_width`**, and **`$_`** (`SSA-VAR`) are lexical
+**`_name`**, and **`_`**. **`?x-_p_`** is one lvar, never **`?x`** followed by
+a named wildcard. **`$_name`**, **`$_d_width`**, and **`$_`** (`SSA-VAR`) are lexical
 SSA variables, recognised before **`$name`**. **`d_width`** is one `DELTA-NAME`,
 recognised before the named wildcard **`_width`**. `DELTA-NAME` comes first and
-wins over `NAME`, so **`d_p`** is the delta of **`p`**. **`^^`** is recognised
+wins over `NAME`, so **`d_p`** is the delta of **`p`**. The prime of **`d`** is
+**`d-_p_`**. **`^^`** is recognised
 before **`^`**.
 **`METADATA-ATTACH`** covers spaced **`^`** and **`^^`** forms, including
 **`^:given`**. Glued **`rel^label`** and **`column^label`** are separate.

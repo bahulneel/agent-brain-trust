@@ -22,10 +22,10 @@ The fragment is first-order logic, restricted. It does not take arbitrary quanti
 
 **Example.**
 
-```rpl
-true
-false
-```
+| ASCII | Unicode |
+| --- | --- |
+| `true` | `true` |
+| `false` | `false` |
 
 **Not.** `true` is not a command.
 
@@ -43,9 +43,9 @@ false
 
 **Example.**
 
-```rpl
-parent(?x, ?y)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `parent(?x, ?y)` | `parent(?x, ?y)` |
 
 **Not.** This layer does not fix RPL naming style or the `%` / `$` namespaces. Those are [`rpl`](rpl.md).
 
@@ -63,9 +63,9 @@ parent(?x, ?y)
 
 **Example.**
 
-```rpl
-parent(?x, ?y), ancestor(?y, ?z)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `parent(?x, ?y), ancestor(?y, ?z)` | `parent(?x, ?y), ancestor(?y, ?z)` |
 
 **Not.** Comma is not sequencing.
 
@@ -83,9 +83,9 @@ parent(?x, ?y), ancestor(?y, ?z)
 
 **Example.**
 
-```rpl
-parent(?x, ?y) | mentor(?x, ?y)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `parent(?x, ?y) \| mentor(?x, ?y)` | `parent(?x, ?y) \| mentor(?x, ?y)` |
 
 **Not.** Which eligible alternative is tried first is not a theorem of `fol`. That is [`mck`](mck.md) plus [`runtime.rpl`](runtime/rpl.md).
 
@@ -103,9 +103,9 @@ parent(?x, ?y) | mentor(?x, ?y)
 
 **Example.**
 
-```rpl
-not premium-member(?user)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `not premium-member(?user)` | `not premium-member(?user)` |
 
 **Not.** A missing fact is not automatically a proof of `not P`.
 
@@ -123,10 +123,10 @@ not premium-member(?user)
 
 **Example.**
 
-```rpl
-ancestor(?x, ?y) :- parent(?x, ?y)
-ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `ancestor(?x, ?y) :- parent(?x, ?y)` | `ancestor(?x, ?y) ← parent(?x, ?y)` |
+| `ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)` | `ancestor(?x, ?z) ← parent(?x, ?y), ancestor(?y, ?z)` |
 
 **Not.** `:-` is not a procedure call. `<=` is comparison ([rpl.md §5.1](../../docs/rpl/specification/rpl.md#51-comparison-and-arithmetic)), not implication.
 
@@ -144,9 +144,9 @@ ancestor(?x, ?z) :- parent(?x, ?y), ancestor(?y, ?z)
 
 **Example.**
 
-```rpl
-ancestor(?x, ?y) :- parent(?x, ?y)
-```
+| ASCII | Unicode |
+| --- | --- |
+| `ancestor(?x, ?y) :- parent(?x, ?y)` | `ancestor(?x, ?y) ← parent(?x, ?y)` |
 
 **Not.** `?q(?a)` is ill-formed. The predicate symbol must be a label. Syntax-reading `#?x` is [`rpl`](rpl.md).
 
@@ -164,9 +164,9 @@ ancestor(?x, ?y) :- parent(?x, ?y)
 
 **Example.**
 
-```rpl
-?g != "unknown"
-```
+| ASCII | Unicode |
+| --- | --- |
+| `?g != "unknown"` | `?g != "unknown"` |
 
 **Not.** Structural matching is [`rpl`](rpl.md) (`~ PATTERN`).
 
